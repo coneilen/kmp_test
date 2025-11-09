@@ -3,6 +3,10 @@ package com.photogallery.di
 import android.content.Context
 import com.photogallery.data.DatabaseDriverFactory
 import com.photogallery.data.PhotoDatabase
+import com.photogallery.platform.ExifExtractor
+import com.photogallery.platform.FileSystemAccess
+import com.photogallery.platform.ImageEditor
+import com.photogallery.platform.PermissionHandler
 import com.photogallery.platform.PlatformContext
 import org.koin.dsl.module
 
@@ -16,4 +20,10 @@ fun androidPlatformModule(context: Context) = module {
         val factory: DatabaseDriverFactory = get()
         factory.createDriver()
     }
+    
+    // Platform-specific implementations
+    single { FileSystemAccess(context) }
+    single { PermissionHandler(context) }
+    single { ExifExtractor(context) }
+    single { ImageEditor(context) }
 }

@@ -48,6 +48,9 @@ kotlin {
             
             // Koin
             implementation(libs.koin.android)
+            
+            // ExifInterface
+            implementation(libs.androidx.exifinterface)
         }
         
         commonMain.dependencies {

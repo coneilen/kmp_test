@@ -2,6 +2,10 @@ package com.photogallery.di
 
 import com.photogallery.data.DatabaseDriverFactory
 import com.photogallery.data.PhotoDatabase
+import com.photogallery.platform.ExifExtractor
+import com.photogallery.platform.FileSystemAccess
+import com.photogallery.platform.ImageEditor
+import com.photogallery.platform.PermissionHandler
 import com.photogallery.platform.PlatformContext
 import org.koin.dsl.module
 
@@ -15,4 +19,10 @@ fun iosPlatformModule() = module {
         val factory: DatabaseDriverFactory = get()
         factory.createDriver()
     }
+    
+    // Platform-specific implementations
+    single { FileSystemAccess() }
+    single { PermissionHandler() }
+    single { ExifExtractor() }
+    single { ImageEditor() }
 }
