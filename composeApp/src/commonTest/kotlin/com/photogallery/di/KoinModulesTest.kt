@@ -29,6 +29,23 @@ class KoinModulesTest : KoinTest {
             PhotoDatabase.Schema.create(driver)
             PhotoDatabase(driver)
         }
+        
+        // Provide mock platform abstractions for testing
+        single<com.photogallery.platform.IFileSystemAccess> {
+            object : com.photogallery.platform.IFileSystemAccess {
+                override suspend fun getPhotos(): List<com.photogallery.platform.PhotoFile> = emptyList()
+                override suspend fun readPhotoBytes(path: String): ByteArray = ByteArray(0)
+            }
+        }
+        
+        single<com.photogallery.platform.IPermissionHandler> {
+            object : com.photogallery.platform.IPermissionHandler {
+                override suspend fun checkPermission(): com.photogallery.platform.PermissionStatus = 
+                    com.photogallery.platform.PermissionStatus.Granted
+                override suspend fun requestPermission(): com.photogallery.platform.PermissionStatus = 
+                    com.photogallery.platform.PermissionStatus.Granted
+            }
+        }
     }
 
     @BeforeTest
@@ -59,9 +76,9 @@ class KoinModulesTest : KoinTest {
 
     @Test
     fun `verify domainModule can be instantiated`() {
-        // This test verifies that domainModule can be instantiated
+        // This test verifies that domainModule can be instantiated with required dependencies
         startKoin {
-            modules(domainModule)
+            modules(testPlatformModule, dataModule, domainModule)
         }
 
         // Verify the module is valid

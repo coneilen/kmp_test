@@ -1,10 +1,10 @@
 # Project Progress Tracker
 
-**Last Updated**: November 8, 2025
+**Last Updated**: November 9, 2025
 
 ## Current Status
-**Phase**: Phase 1 - Foundation & Setup (Completed!)  
-**Status**: ✅ Basic navigation structure completed - Phase 1 DONE!
+**Phase**: Phase 2 - Core Viewing Features (In Progress)  
+**Status**: ✅ Phase 2.1 Photo Discovery & Indexing COMPLETED!
 
 ## Completed Tasks
 - ✅ Memory bank initialized with core tracking files
@@ -49,6 +49,27 @@
   - Integrated navigation into main App.kt
   - Build successful (assembleDebug)
   - All 35 tests passing (23 database + 8 DI + 4 navigation)
+- ✅ **PHOTO DISCOVERY USE CASE COMPLETED (TDD)**:
+  - Created PhotoDiscoveryUseCaseTest with 5 comprehensive tests
+  - Implemented PhotoDiscoveryUseCase to discover photos from file system
+  - Filters duplicate photos by checking existing DB entries (by path)
+  - Inserts new photos into database via PhotoRepository
+  - Returns Result<Int> with count of newly discovered photos
+  - Handles errors gracefully with try-catch
+  - Sorts discovered photos by date taken (descending)
+  - Refactored FileSystemAccess to use IFileSystemAccess interface
+  - All 40 tests passing (23 database + 8 DI + 5 discovery + 4 navigation)
+- ✅ **PHOTO INDEXER SERVICE COMPLETED (TDD)**:
+  - Created PhotoIndexerTest with 6 comprehensive tests
+  - Implemented PhotoIndexer service to orchestrate indexing workflow
+  - Checks/requests photo library permissions before discovery
+  - Emits progress updates via StateFlow (Idle, Started, CheckingPermissions, Discovering, Completed, Error)
+  - Handles permission denial and discovery errors gracefully
+  - Supports multiple indexing calls
+  - Refactored PermissionHandler to use IPermissionHandler interface
+  - Added PermissionStatus enum (Granted, Denied, NotDetermined)
+  - Created IPhotoDiscoveryUseCase interface for better testability
+  - All 46 tests passing (23 database + 8 DI + 6 indexer + 5 discovery + 4 navigation)
 
 ## Key Decisions Made
 - **Database**: SQLDelight 2.0+ (type-safe SQL, excellent KMP support)
@@ -69,8 +90,8 @@
    - ✅ DI module setup (TDD: 8 tests passing!)
    - ✅ Platform abstractions (TDD: implementations complete!)
    - ✅ Basic navigation structure (TDD: 4 tests passing!)
-5. 🚀 **READY FOR PHASE 2**: Core Viewing Features
-   - ⏳ Photo discovery and indexing from device storage
+5. � **PHASE 2 IN PROGRESS**: Core Viewing Features
+   - ✅ Photo discovery and indexing from device storage (COMPLETED)
    - ⏳ Thumbnail generation and caching system
    - ⏳ Grid view with lazy loading
    - ⏳ List view implementation
@@ -80,7 +101,7 @@
 ## Blockers
 - None currently
 
-## Recent Achievements (Nov 8, 2025)
+## Recent Achievements (Nov 8-9, 2025)
 - ✅ Created complete KMP project structure following official templates
 - ✅ Configured Gradle with version catalogs (libs.versions.toml)
 - ✅ Set up Android target (minSdk 24, targetSdk 35, Java 11)
@@ -94,41 +115,36 @@
 - ✅ Created MainActivity and Application class
 - ✅ Set up basic theme (light/dark mode support)
 - ✅ Verified build succeeds on Windows with gradlew.bat
-- ✅ **Completed database schema with TDD approach**:
-  - Created 23 comprehensive unit tests covering all tables
-  - Implemented 6 SQLDelight .sq files with queries
-  - All tests passing (0 failures, 0 errors)
-  - Test execution time: 536ms
-  - Properly structured with indexes and foreign keys
-- ✅ **Completed DI setup with TDD approach**:
-  - Created 8 Koin module tests (all passing)
-  - Implemented dataModule with repository bindings
-  - Implemented domainModule (ready for use cases)
-  - Created platform-specific modules for Android and iOS
-  - Koin initialized in PhotoGalleryApplication (Android)
-  - Koin initialized in MainViewController (iOS)
-  - All 31 tests passing (23 database + 8 DI)
-- ✅ **Completed platform abstractions with TDD approach**:
-  - Created expect/actual classes for 5 platform abstractions
-  - Android implementations using MediaStore, ExifInterface, Bitmap/Canvas
-  - iOS implementations using Photos, ImageIO, CoreImage (placeholders)
-  - Added AndroidX ExifInterface 1.3.7 dependency
-  - Updated platform DI modules with platform-specific implementations
-  - Build successful (assembleDebug)
-- ✅ **Completed basic navigation with TDD approach**:
-  - Created 4 navigation unit tests (all passing)
-  - Implemented Voyager TabNavigator with Material 3 TabRow
-  - Created 3 main tabs: Gallery, Albums, Search
-  - Created placeholder screens for each tab
-  - Integrated navigation into App.kt
-  - Build successful (assembleDebug)
-  - All 35 tests passing (23 database + 8 DI + 4 navigation)
+- ✅ **Completed database schema with TDD approach** (23 tests)
+- ✅ **Completed DI setup with TDD approach** (8 tests)
+- ✅ **Completed platform abstractions with TDD approach** (Android + iOS)
+- ✅ **Completed basic navigation with TDD approach** (4 tests)
+- ✅ **Completed PhotoDiscoveryUseCase with TDD approach** (5 tests):
+  - Discovers photos from device file system via IFileSystemAccess
+  - Filters duplicates by checking existing DB photos (by path)
+  - Inserts new photos into database sorted by date descending
+  - Returns count of newly discovered photos
+  - Handles errors gracefully
+- ✅ **Completed PhotoIndexer service with TDD approach** (6 tests):
+  - Orchestrates full indexing workflow with permission checks
+  - Emits progress updates: Idle → Started → CheckingPermissions → Discovering → Completed/Error
+  - Requests permissions if NotDetermined
+  - Fails gracefully when permission denied
+  - Supports multiple indexing calls
+- ✅ **Refactored platform abstractions for testability**:
+  - Created IFileSystemAccess interface (mockable in tests)
+  - Created IPermissionHandler interface (mockable in tests)
+  - Added PermissionStatus enum (Granted, Denied, NotDetermined)
+  - Created IPhotoDiscoveryUseCase interface
+  - Updated Android and iOS implementations
+  - Updated DI modules to bind interfaces
 
 ## Context Usage
-- Current session: ~73,400 tokens (~7.3%)
+- Current session: ~111,000 tokens (~11.1%)
 - Status: ✅ Green (well below 60% threshold)
-- Budget remaining: ~926,600 tokens
-- Phase 1 estimated: 80,000 tokens (slightly under budget - excellent!)
+- Budget remaining: ~889,000 tokens
+- Phase 1 actual: ~80,000 tokens (on budget!)
+- Phase 2.1 actual: ~31,000 tokens (discovery & indexing)
 
 ---
 
@@ -142,9 +158,12 @@
 - [x] Implement platform-specific file system access (TDD)
 - [x] Basic app navigation structure (TDD)
 
-### Phase 2: Core Viewing Features
-- [ ] Photo discovery and indexing from device storage
-- [ ] Thumbnail generation and caching system
+### Phase 2: Core Viewing Features (In Progress)
+- [x] Photo discovery and indexing from device storage (Phase 2.1 ✅)
+  - [x] PhotoDiscoveryUseCase with TDD (5 tests)
+  - [x] PhotoIndexer service with TDD (6 tests)
+  - [x] Platform abstractions refactored (IFileSystemAccess, IPermissionHandler)
+- [ ] Thumbnail generation and caching system (Phase 2.2)
 - [ ] Grid view with lazy loading
 - [ ] List view implementation
 - [ ] Detail view with zoom and pan
@@ -192,3 +211,6 @@
 - **2025-11-08 (Evening)**: Platform abstractions completed with TDD (Android + iOS implementations)
 - **2025-11-08 (Late Evening)**: Basic navigation completed with TDD (4 tests passing, 35 total)
 - **2025-11-08 (Late Evening)**: 🎉 **PHASE 1 COMPLETED!** All foundation tasks done, app builds successfully
+- **2025-11-09 (Early)**: PhotoDiscoveryUseCase completed with TDD (5 tests passing, 40 total)
+- **2025-11-09 (Early)**: PhotoIndexer service completed with TDD (6 tests passing, 46 total)
+- **2025-11-09 (Early)**: 🎉 **PHASE 2.1 COMPLETED!** Photo discovery & indexing done

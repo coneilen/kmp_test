@@ -29,7 +29,16 @@ val dataModule: Module = module {
  * Provides use cases and business logic.
  */
 val domainModule: Module = module {
-    // Use cases will be added here in Phase 2
+    // Image processing
+    single { com.photogallery.domain.image.ThumbnailLoader() }
+    
+    // Use cases
+    single<com.photogallery.domain.usecase.IPhotoDiscoveryUseCase> { 
+        com.photogallery.domain.usecase.PhotoDiscoveryUseCase(get(), get()) 
+    }
+    
+    // Services
+    single { com.photogallery.domain.service.PhotoIndexer(get(), get()) }
 }
 
 /**
