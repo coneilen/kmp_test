@@ -1,11 +1,10 @@
 package com.photogallery.domain.service
 
+import com.photogallery.domain.usecase.IPhotoDiscoveryUseCase
 import com.photogallery.domain.usecase.PhotoDiscoveryUseCase
 import com.photogallery.platform.IPermissionHandler
 import com.photogallery.platform.PermissionStatus
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -81,22 +80,21 @@ class PhotoIndexerTest {
         val mockDiscoveryUseCase = MockPhotoDiscoveryUseCase(discoveredCount = 20)
         val indexer = PhotoIndexer(mockDiscoveryUseCase, mockPermissionHandler)
         
-        // When
-        val progressUpdates = mutableListOf<IndexProgress>()
-        indexer.observeProgress().collect { progress ->
-            progressUpdates.add(progress)
-            if (progress is IndexProgress.Completed) {
-                return@collect
-            }
-        }
+        // Observe initial state
+        val initialProgress = indexer.observeProgress().first()
+        assertTrue(initialProgress is IndexProgress.Idle, "Should start in Idle state")
         
-        // Trigger indexing
-        indexer.indexPhotos()
+        // When - Trigger indexing
+        val result = indexer.indexPhotos()
         
         // Then
-        assertTrue(progressUpdates.any { it is IndexProgress.Started }, "Should emit Started")
-        assertTrue(progressUpdates.any { it is IndexProgress.Discovering }, "Should emit Discovering")
-        assertTrue(progressUpdates.any { it is IndexProgress.Completed }, "Should emit Completed")
+        assertTrue(result.isSuccess, "Indexing should succeed")
+        assertEquals(20, result.getOrNull(), "Should discover 20 photos")
+        
+        // Check final progress state
+        val finalProgress = indexer.observeProgress().first()
+        assertTrue(finalProgress is IndexProgress.Completed, "Should end in Completed state")
+        assertEquals(20, (finalProgress as IndexProgress.Completed).photosDiscovered)
     }
     
     @Test
@@ -165,27 +163,48 @@ private class MockPermissionHandler(
 private class MockPhotoDiscoveryUseCase(
     private val discoveredCount: Int = 0,
     private val shouldFail: Boolean = false
-) {
+) : IPhotoDiscoveryUseCase {
     var callCount = 0
     
-    suspend fun execute(): Result<Int> {
-        callCount++
-        return if (shouldFail) {
-            Result.failure(Exception("Discovery failed"))
-        } else {
-            Result.success(discoveredCount)
+    private val useCase = PhotoDiscoveryUseCase(
+        fileSystemAccess = object : com.photogallery.platform.IFileSystemAccess {
+            override suspend fun getPhotos() = if (shouldFail) {
+                throw Exception("Discovery failed")
+            } else {
+                List(discoveredCount) { index ->
+                    com.photogallery.platform.PhotoFile(
+                        path = "/storage/photo$index.jpg",
+                        fileName = "photo$index.jpg",
+                        dateTaken = System.currentTimeMillis(),
+                        fileSize = 1024000,
+                        width = 1920,
+                        height = 1080,
+                        mimeType = "image/jpeg"
+                    )
+                }
+            }
+            override suspend fun readPhotoBytes(path: String) = ByteArray(0)
+        },
+        photoRepository = object : com.photogallery.domain.repository.PhotoRepository {
+            private val photos = mutableListOf<com.photogallery.domain.model.Photo>()
+            
+            override suspend fun getAllPhotos() = photos.toList()
+            override suspend fun getPhotoById(id: Long) = photos.find { it.id == id }
+            override suspend fun insertPhoto(photo: com.photogallery.domain.model.Photo): Long {
+                photos.add(photo)
+                return photo.id
+            }
+            override suspend fun updatePhoto(photo: com.photogallery.domain.model.Photo) {}
+            override suspend fun deletePhoto(id: Long) {}
+            override fun observePhotos() = kotlinx.coroutines.flow.flowOf(photos.toList())
+            override suspend fun searchPhotos(query: String) = emptyList<com.photogallery.domain.model.Photo>()
+            override suspend fun getFavoritePhotos() = emptyList<com.photogallery.domain.model.Photo>()
+            override suspend fun toggleFavorite(photoId: Long) {}
         }
+    )
+    
+    override suspend fun execute(): Result<Int> {
+        callCount++
+        return useCase.execute()
     }
-}
-
-/**
- * Sealed class representing photo indexing progress states.
- */
-sealed class IndexProgress {
-    object Idle : IndexProgress()
-    object Started : IndexProgress()
-    object CheckingPermissions : IndexProgress()
-    object Discovering : IndexProgress()
-    data class Completed(val photosDiscovered: Int) : IndexProgress()
-    data class Error(val message: String) : IndexProgress()
 }

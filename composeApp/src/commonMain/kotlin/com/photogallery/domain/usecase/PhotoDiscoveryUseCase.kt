@@ -17,14 +17,14 @@ import com.photogallery.platform.PhotoFile
 class PhotoDiscoveryUseCase(
     private val fileSystemAccess: IFileSystemAccess,
     private val photoRepository: PhotoRepository
-) {
+) : IPhotoDiscoveryUseCase {
     /**
      * Execute photo discovery.
      * 
      * @return Result<Int> containing the number of newly discovered photos,
      *         or a Failure if an error occurs.
      */
-    suspend fun execute(): Result<Int> {
+    override suspend fun execute(): Result<Int> {
         return try {
             // Get all photos from file system
             val photoFiles = fileSystemAccess.getPhotos()
