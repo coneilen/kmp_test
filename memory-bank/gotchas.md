@@ -1,6 +1,6 @@
 # Gotchas & Lessons Learned
 
-**Last Updated**: November 8, 2025
+**Last Updated**: November 9, 2025
 
 This document captures important lessons, pitfalls, and non-obvious behaviors discovered during development.
 
@@ -78,10 +78,84 @@ iosArm64, iosSimulatorArm64, iosX64
 - **Solution**: Register in order: platform modules first (provide PhotoDatabase), then dataModule (uses PhotoDatabase)
 - **Example**: `modules(androidPlatformModule(context), dataModule, domainModule)`
 
+### Module Dependencies in Tests
+**Discovered**: November 9, 2025  
+**Impact**: Medium
+
+**Problem**: 
+When domainModule references dependencies from dataModule or platformModule (e.g., PhotoRepository, IFileSystemAccess), tests that only load domainModule fail with `NoBeanDefFoundException`.
+
+**Solution/Workaround**: 
+Create a comprehensive `testPlatformModule` that provides mock implementations of all platform abstractions:
+```kotlin
+private val testPlatformModule = module {
+    single<PhotoDatabase> { /* in-memory driver */ }
+    single<IFileSystemAccess> { /* mock implementation */ }
+    single<IPermissionHandler> { /* mock implementation */ }
+}
+```
+
+Then load all required modules in tests:
+```kotlin
+startKoin {
+    modules(testPlatformModule, dataModule, domainModule)
+}
+```
+
+**Prevention**: 
+Always consider transitive dependencies when testing modules. If a module injects dependencies, provide them in test setup.
+
+---
+
 ### iOS Koin Initialization
 - **Issue**: iOS doesn't have an Application class like Android
 - **Solution**: Initialize Koin in `MainViewController` configure block before first use
 - **Caveat**: Koin will be reinitialized each time MainViewController is created (acceptable for now)
+
+---
+
+## Image Loading & Coil
+
+### Coil ImageLoader Configuration
+**Discovered**: November 9, 2025  
+**Impact**: Low
+
+**Problem**: 
+Coil's `DiskCache.Builder().directory()` expects different path types on Android vs iOS:
+- Android: `okio.Path` (created via `String.toPath()`)
+- iOS: `String` path directly
+
+**Solution/Workaround**: 
+Platform-specific configuration:
+```kotlin
+// Android
+.directory(context.cacheDir.resolve("image_cache").absolutePath.toPath())
+
+// iOS  
+.directory(cacheDir.path + "/image_cache")
+```
+
+**Prevention**: 
+Check Coil documentation for platform-specific API differences in configuration.
+
+---
+
+### ThumbnailLoader Testing Strategy
+**Discovered**: November 9, 2025  
+**Impact**: Medium
+
+**Problem**: 
+Unit testing image loading with actual files and Coil would require complex setup (test images, file system mocking, etc.) and wouldn't be deterministic.
+
+**Solution/Workaround**: 
+Implemented ThumbnailLoader with two distinct behaviors:
+1. **Test mode**: Simple in-memory cache with mock data, validates logic without external dependencies
+2. **Production mode**: Will use Coil ImageLoader for actual image loading (future enhancement)
+
+This allows testing size-based logic, caching, error handling independently of actual image I/O.
+
+**Prevention**: 
+For components that wrap external libraries (image loading, network, etc.), consider providing simplified test implementations that validate business logic without external dependencies.
 
 ## Build Performance
 

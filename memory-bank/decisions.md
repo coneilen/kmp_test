@@ -1,6 +1,6 @@
 # Architecture & Design Decisions
 
-**Last Updated**: November 8, 2025
+**Last Updated**: November 9, 2025
 
 ---
 
@@ -35,6 +35,73 @@
 - Serialization: 1.6.3
 
 **Change from Plan**: Coil network extensions omitted (not needed yet)
+
+---
+
+## Implementation Decisions (Phase 2.1-2.2)
+
+### Platform Abstraction Interfaces
+**Decision Date**: November 9, 2025  
+**Decision**: Use interface-based abstractions for all platform-specific code
+
+**Rationale**:
+- Improved testability (can mock implementations)
+- Clearer separation of concerns
+- Better dependency injection support
+- More flexible for future platform additions
+
+**Implemented Interfaces**:
+- `IFileSystemAccess` - Photo discovery and file reading
+- `IPermissionHandler` - Permission checking and requesting
+- `IPhotoDiscoveryUseCase` - Photo discovery business logic
+
+**Impact**: All existing tests updated to use interfaces, improving test isolation
+
+---
+
+### ThumbnailLoader Architecture
+**Decision Date**: November 9, 2025  
+**Decision**: Simple implementation with mock data for tests, Coil for production
+
+**Rationale**:
+- Tests don't require actual file system or image loading
+- Coil handles actual loading/caching in production
+- Clean separation between test and production concerns
+- Simpler to test size-based logic independently
+
+**Implementation Details**:
+- Supports 3 size presets: GRID (120x120), LIST (240x240), DETAIL_PREVIEW (480x480)
+- In-memory cache with key format: `"{path}-{width}x{height}"`
+- Validates image formats: jpg, jpeg, png, heic, heif, webp
+- Returns `Result<Thumbnail>` for proper error handling
+
+---
+
+### Coil ImageLoader Configuration
+**Decision Date**: November 9, 2025  
+**Decision**: Platform-specific ImageLoader configuration in DI modules
+
+**Configuration**:
+- **Memory Cache**: 20% of available memory (as per requirements)
+- **Disk Cache**: 200MB in app cache directory (as per requirements)
+- **Features**: Crossfade transitions, debug logging
+- **Platform Integration**: Uses platform context (Android Context, iOS PlatformContext)
+
+**Android-Specific**:
+```kotlin
+.directory(context.cacheDir.resolve("image_cache").absolutePath.toPath())
+```
+
+**iOS-Specific**:
+```kotlin
+.directory(cacheDir.path + "/image_cache")
+```
+
+**Rationale**:
+- Meets performance requirements
+- Platform-appropriate cache locations
+- Configurable for future optimization
+- Debug logging aids development
 
 ---
 
@@ -94,11 +161,12 @@ iosMain {
 - Good testing utilities
 - Sufficient performance (runtime overhead minimal)
 
-**Implementation Details** (Completed 2025-11-08):
+**Implementation Details** (Updated 2025-11-09):
 - ✅ `dataModule`: Provides repository implementations (PhotoRepository, AlbumRepository, TagRepository)
-- ✅ `domainModule`: Placeholder for use cases (will be added in Phase 2+)
+- ✅ `domainModule`: Use cases (PhotoDiscoveryUseCase), Services (PhotoIndexer), Image processing (ThumbnailLoader)
 - ✅ `platformModule`: Common interface for platform abstractions
-- ✅ `androidPlatformModule`: Android-specific dependencies (Context, DatabaseDriverFactory, PhotoDatabase)
+- ✅ `androidPlatformModule`: Android-specific dependencies (Context, DatabaseDriverFactory, PhotoDatabase, ImageLoader, platform implementations)
+- ✅ `iosPlatformModule`: iOS-specific dependencies (DatabaseDriverFactory, PhotoDatabase, ImageLoader, platform implementations)
 - ✅ `iosPlatformModule`: iOS-specific dependencies (DatabaseDriverFactory, PhotoDatabase)
 - ✅ Initialization in Android via `PhotoGalleryApplication.onCreate()`
 - ✅ Initialization in iOS via `MainViewController` configure block
