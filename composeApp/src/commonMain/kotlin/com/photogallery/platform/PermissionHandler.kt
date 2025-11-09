@@ -1,18 +1,32 @@
 package com.photogallery.platform
 
 /**
- * Platform-specific permission handler.
+ * Permission status enum.
+ */
+enum class PermissionStatus {
+    Granted,
+    Denied,
+    NotDetermined
+}
+
+/**
+ * Platform-specific permission handler interface.
  * Manages photo library access permissions.
  */
-expect class PermissionHandler {
+interface IPermissionHandler {
     /**
-     * Checks if photo library permission is granted.
+     * Checks current permission status.
      */
-    suspend fun hasPhotoLibraryPermission(): Boolean
+    suspend fun checkPermission(): PermissionStatus
     
     /**
      * Requests photo library permission.
-     * @return true if permission was granted, false otherwise
+     * @return The resulting permission status
      */
-    suspend fun requestPhotoLibraryPermission(): Boolean
+    suspend fun requestPermission(): PermissionStatus
 }
+
+/**
+ * Platform-specific permission handler implementation.
+ */
+expect class PermissionHandler(context: PlatformContext) : IPermissionHandler
