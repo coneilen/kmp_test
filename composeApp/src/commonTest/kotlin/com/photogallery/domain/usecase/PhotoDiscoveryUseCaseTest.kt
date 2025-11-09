@@ -210,6 +210,10 @@ private class MockPhotoRepository(
         return photos
     }
     
+    override suspend fun getPhotos(limit: Int, offset: Int, sortBy: com.photogallery.domain.repository.SortBy): List<Photo> {
+        return photos
+    }
+    
     override suspend fun deletePhoto(id: Long) {
         photos.removeAll { it.id == id }
     }

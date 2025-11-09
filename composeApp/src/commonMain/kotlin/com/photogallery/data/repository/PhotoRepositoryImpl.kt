@@ -5,6 +5,7 @@ import app.cash.sqldelight.coroutines.mapToList
 import com.photogallery.data.PhotoDatabase
 import com.photogallery.domain.model.Photo
 import com.photogallery.domain.repository.PhotoRepository
+import com.photogallery.domain.repository.SortBy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -20,6 +21,22 @@ class PhotoRepositoryImpl(
     
     override suspend fun getAllPhotos(): List<Photo> {
         return queries.getAllPhotos().executeAsList().map { it.toDomainModel() }
+    }
+    
+    override suspend fun getPhotos(
+        limit: Int,
+        offset: Int,
+        sortBy: SortBy
+    ): List<Photo> {
+        val results = when (sortBy) {
+            SortBy.DATE_DESC -> queries.getPhotosByDateDesc(limit.toLong(), offset.toLong())
+            SortBy.DATE_ASC -> queries.getPhotosByDateAsc(limit.toLong(), offset.toLong())
+            SortBy.NAME_ASC -> queries.getPhotosByNameAsc(limit.toLong(), offset.toLong())
+            SortBy.NAME_DESC -> queries.getPhotosByNameDesc(limit.toLong(), offset.toLong())
+            SortBy.SIZE_DESC -> queries.getPhotosBySizeDesc(limit.toLong(), offset.toLong())
+            SortBy.SIZE_ASC -> queries.getPhotosBySizeAsc(limit.toLong(), offset.toLong())
+        }
+        return results.executeAsList().map { it.toDomainModel() }
     }
     
     override suspend fun getPhotoById(id: Long): Photo? {

@@ -77,3 +77,27 @@ SELECT * FROM Photo ORDER BY dateTaken DESC LIMIT ? OFFSET ?;
 -- Search photos by file name
 searchPhotosByName:
 SELECT * FROM Photo WHERE fileName LIKE '%' || ? || '%' ORDER BY dateTaken DESC;
+
+-- Get photos with pagination and sorting by date descending
+getPhotosByDateDesc:
+SELECT * FROM Photo ORDER BY dateTaken DESC LIMIT ? OFFSET ?;
+
+-- Get photos with pagination and sorting by date ascending
+getPhotosByDateAsc:
+SELECT * FROM Photo ORDER BY dateTaken ASC LIMIT ? OFFSET ?;
+
+-- Get photos with pagination and sorting by name ascending
+getPhotosByNameAsc:
+SELECT * FROM Photo ORDER BY fileName ASC LIMIT ? OFFSET ?;
+
+-- Get photos with pagination and sorting by name descending
+getPhotosByNameDesc:
+SELECT * FROM Photo ORDER BY fileName DESC LIMIT ? OFFSET ?;
+
+-- Get photos with pagination and sorting by size descending
+getPhotosBySizeDesc:
+SELECT * FROM Photo ORDER BY fileSize DESC LIMIT ? OFFSET ?;
+
+-- Get photos with pagination and sorting by size ascending
+getPhotosBySizeAsc:
+SELECT * FROM Photo ORDER BY fileSize ASC LIMIT ? OFFSET ?;

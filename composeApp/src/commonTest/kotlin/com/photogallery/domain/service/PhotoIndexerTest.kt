@@ -189,6 +189,7 @@ private class MockPhotoDiscoveryUseCase(
             private val photos = mutableListOf<com.photogallery.domain.model.Photo>()
             
             override suspend fun getAllPhotos() = photos.toList()
+            override suspend fun getPhotos(limit: Int, offset: Int, sortBy: com.photogallery.domain.repository.SortBy) = photos.toList()
             override suspend fun getPhotoById(id: Long) = photos.find { it.id == id }
             override suspend fun insertPhoto(photo: com.photogallery.domain.model.Photo): Long {
                 photos.add(photo)
