@@ -107,11 +107,71 @@ iosArm64, iosSimulatorArm64, iosX64
 
 ## Compose Multiplatform Gotchas
 
-### To Be Discovered
-- Platform-specific rendering differences
-- Navigation edge cases
-- State management pitfalls
-- Performance characteristics
+### NavigationBarItem Not Available in commonMain
+**Discovered**: November 8, 2025  
+**Impact**: Medium
+
+**Problem**: 
+Material 3's `NavigationBarItem` component is not available in Compose Multiplatform's commonMain source set, causing compilation errors when attempting to use it for bottom navigation.
+
+**Solution/Workaround**: 
+Use Material 3's `TabRow` with `Tab` composables instead, which is fully supported in KMP. This provides similar functionality with a different visual style (tabs vs bottom navigation).
+
+```kotlin
+// Instead of NavigationBar with NavigationBarItem
+TabRow(selectedTabIndex = selectedIndex) {
+    Tab(
+        selected = condition,
+        onClick = { },
+        text = { Text("Label") },
+        icon = { Icon(...) }
+    )
+}
+```
+
+**Prevention**: 
+Check Compose Multiplatform API compatibility before using Material 3 components. Not all Android Material 3 components are available in KMP yet.
+
+---
+
+### Voyager Tab Options Must Be Composable
+**Discovered**: November 8, 2025  
+**Impact**: Low
+
+**Problem**: 
+Voyager's `TabOptions` (including icon) must be created inside a `@Composable` context, which affects how tab objects are structured.
+
+**Solution/Workaround**: 
+Override `options` as a `@Composable` getter that creates the TabOptions with `rememberVectorPainter` for icons:
+
+```kotlin
+object HomeTab : Tab {
+    override val options: TabOptions
+        @Composable
+        get() {
+            val icon = rememberVectorPainter(Icons.Filled.Home)
+            return TabOptions(index = 0u, title = "Gallery", icon = icon)
+        }
+}
+```
+
+**Prevention**: 
+Remember that Compose resources (painters, strings, etc.) require composable context.
+
+---
+
+### Material Icons Availability in KMP
+**Discovered**: November 8, 2025  
+**Impact**: Low
+
+**Problem**: 
+Not all Material Icons are available in the `androidx.compose.material.icons` package for KMP. Icons like `PhotoAlbum`, `FolderOpen`, and `Collections` that exist in Android may not compile in commonMain.
+
+**Solution/Workaround**: 
+Stick to core Material Icons that are definitely available (Home, Search, Info, etc.), or create custom vector icons.
+
+**Prevention**: 
+Test icon imports early. If an icon doesn't compile, use an alternative from the core set.
 
 ---
 

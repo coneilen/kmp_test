@@ -14,10 +14,10 @@ data class PhotoFile(
 )
 
 /**
- * Platform-specific file system access.
+ * Platform-specific file system access interface.
  * Provides access to device photo library.
  */
-expect class FileSystemAccess {
+interface IFileSystemAccess {
     /**
      * Gets all photos from the device photo library.
      * @return List of photo files
@@ -31,3 +31,8 @@ expect class FileSystemAccess {
      */
     suspend fun readPhotoBytes(path: String): ByteArray
 }
+
+/**
+ * Platform-specific file system access implementation.
+ */
+expect class FileSystemAccess(context: PlatformContext) : IFileSystemAccess

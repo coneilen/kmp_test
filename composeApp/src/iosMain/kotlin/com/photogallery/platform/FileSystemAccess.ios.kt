@@ -22,13 +22,13 @@ import platform.UIKit.UIImageJPEGRepresentation
  * Uses Photos framework to access device photo library.
  */
 @OptIn(ExperimentalForeignApi::class)
-actual class FileSystemAccess {
+actual class FileSystemAccess actual constructor(private val context: PlatformContext) : IFileSystemAccess {
     
     /**
      * Gets all photos from the device using Photos framework.
      * Note: This requires photo library permission to be granted.
      */
-    actual suspend fun getPhotos(): List<PhotoFile> = withContext(Dispatchers.IO) {
+    override suspend fun getPhotos(): List<PhotoFile> = withContext(Dispatchers.IO) {
         val photos = mutableListOf<PhotoFile>()
         
         // For iOS, we would use PHAsset to fetch photos
@@ -44,7 +44,7 @@ actual class FileSystemAccess {
     /**
      * Reads photo bytes from the given path or URL.
      */
-    actual suspend fun readPhotoBytes(path: String): ByteArray = withContext(Dispatchers.IO) {
+    override suspend fun readPhotoBytes(path: String): ByteArray = withContext(Dispatchers.IO) {
         try {
             val url = NSURL.fileURLWithPath(path)
             val data = NSData.dataWithContentsOfURL(url)

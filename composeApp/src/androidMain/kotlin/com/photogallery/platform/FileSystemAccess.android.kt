@@ -12,12 +12,14 @@ import java.io.File
  * Android implementation of FileSystemAccess.
  * Uses MediaStore to access device photos.
  */
-actual class FileSystemAccess(private val context: Context) {
+actual class FileSystemAccess actual constructor(context: PlatformContext) : IFileSystemAccess {
+    
+    private val androidContext: Context = context.getContext() as Context
     
     /**
      * Gets all photos from the device using MediaStore.
      */
-    actual suspend fun getPhotos(): List<PhotoFile> = withContext(Dispatchers.IO) {
+    override suspend fun getPhotos(): List<PhotoFile> = withContext(Dispatchers.IO) {
         val photos = mutableListOf<PhotoFile>()
         
         val projection = arrayOf(
@@ -33,7 +35,7 @@ actual class FileSystemAccess(private val context: Context) {
         
         val sortOrder = "${MediaStore.Images.Media.DATE_TAKEN} DESC"
         
-        context.contentResolver.query(
+        androidContext.contentResolver.query(
             MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
             projection,
             null,
@@ -85,12 +87,12 @@ actual class FileSystemAccess(private val context: Context) {
      * Reads photo bytes from the given path.
      * Supports both file paths and content URIs.
      */
-    actual suspend fun readPhotoBytes(path: String): ByteArray = withContext(Dispatchers.IO) {
+    override suspend fun readPhotoBytes(path: String): ByteArray = withContext(Dispatchers.IO) {
         try {
             // Try as URI first
             if (path.startsWith("content://")) {
                 val uri = Uri.parse(path)
-                context.contentResolver.openInputStream(uri)?.use { inputStream ->
+                androidContext.contentResolver.openInputStream(uri)?.use { inputStream ->
                     return@withContext inputStream.readBytes()
                 } ?: throw IllegalArgumentException("Could not open input stream for URI: $path")
             }

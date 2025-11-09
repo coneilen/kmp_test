@@ -1,0 +1,154 @@
+package com.photogallery.ui.navigation
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import cafe.adriel.voyager.core.screen.Screen
+import cafe.adriel.voyager.navigator.tab.CurrentTab
+import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
+import cafe.adriel.voyager.navigator.tab.Tab as VoyagerTab
+import cafe.adriel.voyager.navigator.tab.TabNavigator
+import cafe.adriel.voyager.navigator.tab.TabOptions
+
+/**
+ * Main navigation screen that sets up the tab-based navigation.
+ */
+class MainNavigationScreen : Screen {
+    @Composable
+    override fun Content() {
+        TabNavigator(HomeTab) {
+            Scaffold { paddingValues ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                    ) {
+                        CurrentTab()
+                    }
+                    
+                    val tabNavigator = LocalTabNavigator.current
+                    var selectedIndex by remember { mutableStateOf(0) }
+                    
+                    TabRow(
+                        selectedTabIndex = selectedIndex,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Tab(
+                            selected = tabNavigator.current == HomeTab,
+                            onClick = {
+                                selectedIndex = 0
+                                tabNavigator.current = HomeTab
+                            },
+                            text = { Text("Gallery") },
+                            icon = { Icon(rememberVectorPainter(Icons.Filled.Home), "Gallery") }
+                        )
+                        Tab(
+                            selected = tabNavigator.current == AlbumsTab,
+                            onClick = {
+                                selectedIndex = 1
+                                tabNavigator.current = AlbumsTab
+                            },
+                            text = { Text("Albums") },
+                            icon = { Icon(rememberVectorPainter(Icons.Filled.Info), "Albums") }
+                        )
+                        Tab(
+                            selected = tabNavigator.current == SearchTab,
+                            onClick = {
+                                selectedIndex = 2
+                                tabNavigator.current = SearchTab
+                            },
+                            text = { Text("Search") },
+                            icon = { Icon(rememberVectorPainter(Icons.Filled.Search), "Search") }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Home tab - displays the photo gallery grid.
+ */
+object HomeTab : VoyagerTab {
+    override val options: TabOptions
+        @Composable
+        get() {
+            val icon = rememberVectorPainter(Icons.Filled.Home)
+            return TabOptions(
+                index = 0u,
+                title = "Gallery",
+                icon = icon
+            )
+        }
+
+    @Composable
+    override fun Content() {
+        HomeScreen()
+    }
+}
+
+/**
+ * Albums tab - displays user's photo albums.
+ */
+object AlbumsTab : VoyagerTab {
+    override val options: TabOptions
+        @Composable
+        get() {
+            val icon = rememberVectorPainter(Icons.Filled.Info)
+            return TabOptions(
+                index = 1u,
+                title = "Albums",
+                icon = icon
+            )
+        }
+
+    @Composable
+    override fun Content() {
+        AlbumsScreen()
+    }
+}
+
+/**
+ * Search tab - allows searching and filtering photos.
+ */
+object SearchTab : VoyagerTab {
+    override val options: TabOptions
+        @Composable
+        get() {
+            val icon = rememberVectorPainter(Icons.Filled.Search)
+            return TabOptions(
+                index = 2u,
+                title = "Search",
+                icon = icon
+            )
+        }
+
+    @Composable
+    override fun Content() {
+        SearchScreen()
+    }
+}
