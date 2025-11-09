@@ -1,0 +1,32 @@
+package com.photogallery.platform
+
+/**
+ * EXIF metadata extracted from a photo.
+ */
+data class ExifMetadata(
+    val cameraModel: String? = null,
+    val cameraMake: String? = null,
+    val lensModel: String? = null,
+    val focalLength: String? = null,
+    val aperture: String? = null,
+    val iso: Int? = null,
+    val exposureTime: String? = null,
+    val flash: Boolean? = null,
+    val gpsLatitude: Double? = null,
+    val gpsLongitude: Double? = null,
+    val gpsAltitude: Double? = null,
+    val orientation: Int? = null
+)
+
+/**
+ * Platform-specific EXIF metadata extractor.
+ * Extracts EXIF data from photos.
+ */
+expect class ExifExtractor {
+    /**
+     * Extracts EXIF metadata from a photo.
+     * @param path The file path of the photo
+     * @return ExifMetadata with extracted information
+     */
+    suspend fun extractMetadata(path: String): ExifMetadata
+}

@@ -1,0 +1,312 @@
+# Architecture & Design Decisions
+
+**Last Updated**: November 8, 2025
+
+---
+
+## Implementation Decisions (Phase 1)
+
+### Project Setup Approach
+**Decision Date**: November 8, 2025  
+**Decision**: Manual KMP project creation following official template
+
+**Rationale**:
+- Full control over configuration
+- Uses Gradle 8.10 with version catalogs
+- Type-safe project accessors enabled
+- Follows latest KMP best practices
+
+**Key Configurations**:
+- Kotlin 2.0.20 with K2 compiler
+- Compose Multiplatform 1.7.0
+- Android: minSdk 24, targetSdk 35, Java 11
+- iOS: Framework targets for X64, Arm64, SimulatorArm64
+
+---
+
+### Dependency Versions
+**Decision Date**: November 8, 2025  
+**Versions Selected**:
+- SQLDelight: 2.0.2 (was 2.0.1+ in plan)
+- Koin: 3.5.6
+- Coil: 3.0.0-rc01
+- Voyager: 1.0.0
+- Coroutines: 1.8.1
+- Serialization: 1.6.3
+
+**Change from Plan**: Coil network extensions omitted (not needed yet)
+
+---
+
+## Technology Stack Decisions
+
+### ✅ Finalized Decisions
+
+#### 1. Database Solution
+**Status**: ✅ **DECIDED**  
+**Selected**: **SQLDelight 2.0+**
+
+**Alternatives Considered**:
+- Room (KMP) - Too new/alpha, stability concerns
+- Realm Kotlin - Overkill, unnecessary complexity
+- DataStore - Not suitable for relational data
+
+**Rationale**:
+- Mature KMP support (production-ready)
+- Excellent performance for read-heavy workloads (perfect for photo gallery)
+- Type-safe, compile-time SQL verification
+- Minimal runtime overhead
+- Flow support for reactive queries
+- Great IDE tooling
+- Used by major apps (Cash App, etc.)
+- Perfect fit for structured, relational data with indexes
+
+**Dependencies**:
+```kotlin
+commonMain {
+    implementation("app.cash.sqldelight:coroutines-extensions:2.0.1")
+}
+androidMain {
+    implementation("app.cash.sqldelight:android-driver:2.0.1")
+}
+iosMain {
+    implementation("app.cash.sqldelight:native-driver:2.0.1")
+}
+```
+
+---
+
+#### 2. Dependency Injection Framework
+**Status**: ✅ **DECIDED**  
+**Selected**: **Koin 3.5.0+**
+
+**Alternatives Considered**:
+- Kodein - More verbose, smaller community
+- Kotlin-inject - Compile-time safety nice but overkill for this project
+- Manual DI - Viable but Koin provides more value
+
+**Rationale**:
+- Designed for KMP from the ground up
+- Excellent Compose integration (`koinViewModel()`, `koinInject()`)
+- Simple DSL-based API, minimal boilerplate
+- Built-in ViewModel support and lifecycle management
+- Large community and active development
+- Good testing utilities
+- Sufficient performance (runtime overhead minimal)
+
+**Implementation Details** (Completed 2025-11-08):
+- ✅ `dataModule`: Provides repository implementations (PhotoRepository, AlbumRepository, TagRepository)
+- ✅ `domainModule`: Placeholder for use cases (will be added in Phase 2+)
+- ✅ `platformModule`: Common interface for platform abstractions
+- ✅ `androidPlatformModule`: Android-specific dependencies (Context, DatabaseDriverFactory, PhotoDatabase)
+- ✅ `iosPlatformModule`: iOS-specific dependencies (DatabaseDriverFactory, PhotoDatabase)
+- ✅ Initialization in Android via `PhotoGalleryApplication.onCreate()`
+- ✅ Initialization in iOS via `MainViewController` configure block
+- ✅ 8 tests verify module instantiation and dependency resolution
+- Easy to learn and maintain
+
+**Dependencies**:
+```kotlin
+commonMain {
+    implementation("io.insert-koin:koin-core:3.5.0")
+    implementation("io.insert-koin:koin-compose:3.5.0")
+}
+androidMain {
+    implementation("io.insert-koin:koin-android:3.5.0")
+}
+```
+
+---
+
+#### 3. Image Loading Library
+**Status**: ✅ **DECIDED**  
+**Selected**: **Coil 3 (Coil Multiplatform)**
+
+**Alternatives Considered**:
+- Kamel - Good but less mature than Coil
+- Compose ImageLoader - Smaller ecosystem, less documentation
+- Custom solution - Reinventing the wheel
+
+**Rationale**:
+- Production-ready with proven Android track record
+- Official Compose integration (`AsyncImage`)
+- Comprehensive memory + disk caching (automatic)
+- Excellent performance on Android and iOS
+- Large, active community and JetBrains support
+- Built-in transformations, placeholders, lifecycle awareness
+- Actively maintained with regular updates
+- Perfect for KMP photo gallery needs
+
+**Configuration**:
+```kotlin
+val imageLoader = ImageLoader.Builder(context)
+    .memoryCache {
+        MemoryCache.Builder(context)
+            .maxSizePercent(0.20) // 20% of available memory
+            .build()
+    }
+    .diskCache {
+        DiskCache.Builder()
+            .directory(context.cacheDir.resolve("image_cache"))
+            .maxSizeBytes(200 * 1024 * 1024) // 200 MB
+            .build()
+    }
+    .build()
+```
+
+**Dependencies**:
+```kotlin
+commonMain {
+    implementation("io.coil-kt.coil3:coil-compose:3.0.0")
+    implementation("io.coil-kt.coil3:coil-network-ktor:3.0.0")
+}
+```
+
+---
+
+#### 4. Image Editing Strategy
+**Status**: ✅ **DECIDED**  
+**Selected**: **Platform-Specific (Expect/Actual)**
+
+**Approach**: Use native APIs via expect/actual pattern
+- Android: Bitmap, Canvas, ColorMatrix APIs
+- iOS: CoreImage (CIFilter), CoreGraphics
+
+**Alternatives Considered**:
+- Skiko - Not designed for file-based editing, overkill
+- KMP image libraries - None mature enough
+- Pure Kotlin implementation - Too much work, performance concerns
+
+**Rationale**:
+- Native performance (best possible on each platform)
+- Full feature support (all editing capabilities available)
+- No third-party dependencies
+- Battle-tested platform APIs
+- Direct memory control for efficiency
+- Flexibility for platform-specific optimizations
+- Supports non-destructive edit workflow
+
+**Features Supported**:
+- Crop (with aspect ratios + freeform)
+- Rotate (90° increments + free rotation)
+- Brightness, Contrast, Saturation adjustments
+- Filters (Grayscale, Sepia, Vintage, etc.)
+- Non-destructive editing with undo/redo
+
+---
+
+#### 5. EXIF Metadata Extraction
+**Status**: ✅ **DECIDED**  
+**Selected**: **Platform-Specific (Expect/Actual)**
+
+**Approach**: Use native platform APIs via expect/actual pattern
+- Android: AndroidX ExifInterface
+- iOS: ImageIO Framework (CGImageSourceCopyPropertiesAtIndex)
+
+**Alternatives Considered**:
+- Pure Kotlin EXIF library - Not KMP-compatible
+- Minimal metadata - Insufficient for requirements
+
+**Rationale**:
+- Native APIs are comprehensive and battle-tested
+- Fast performance
+- No additional dependencies
+- Full EXIF metadata support (date, camera, GPS, etc.)
+- Database caching amortizes extraction cost
+- Background processing keeps UI responsive
+
+**Metadata Extracted**:
+- Date taken, camera model/make
+- ISO, aperture, shutter speed, focal length
+- Image dimensions, orientation
+- GPS location (if available)
+
+**Strategy**: Extract once, cache in SQLDelight database
+
+---
+
+#### 6. Navigation Library
+**Status**: ✅ **DECIDED**  
+**Selected**: **Voyager**
+
+**Alternatives Considered**:
+- Compose Navigation - Good, but less KMP-mature
+- Decompose - Overkill, too architecture-heavy
+- Appyx - Too experimental
+
+**Rationale**:
+- Built specifically for KMP
+- Screen-based navigation model (intuitive)
+- Tab navigation support (needed for bottom nav)
+- BottomSheet navigation
+- Transitions and animations
+- Android ViewModel integration
+- Mature and widely used in KMP projects
+
+**Dependencies**:
+```kotlin
+commonMain {
+    implementation("cafe.adriel.voyager:voyager-navigator:1.0.0")
+    implementation("cafe.adriel.voyager:voyager-tab-navigator:1.0.0")
+    implementation("cafe.adriel.voyager:voyager-transitions:1.0.0")
+}
+```
+
+---
+
+### Summary of Technology Stack
+
+| Category | Selection | Version | Rationale |
+|----------|-----------|---------|-----------|
+| **Database** | SQLDelight | 2.0+ | Type-safe SQL, excellent KMP support, performance |
+| **DI Framework** | Koin | 3.5+ | KMP-first, Compose integration, simple API |
+| **Image Loading** | Coil 3 | 3.0+ | Production-ready, official Compose support, caching |
+| **Navigation** | Voyager | 1.0+ | KMP-native, intuitive, tab support |
+| **Image Editing** | Platform-specific | N/A | Native performance, full features |
+| **EXIF Extraction** | Platform-specific | N/A | Comprehensive, fast, no dependencies |
+| **UI Framework** | Compose Multiplatform | 1.7+ | Official KMP UI, maximum code sharing |
+| **Language** | Kotlin | 2.0+ | K2 compiler, better performance |
+
+---
+
+## Architecture Decisions
+
+### Selected Patterns
+- **Architecture**: MVVM with Clean Architecture
+- **Layering**: Presentation → Domain → Data
+- **Platform Strategy**: Maximum code sharing with platform-specific implementations via expect/actual
+
+### Pending Decisions
+- Navigation library selection (Compose Navigation, Voyager, Decompose, etc.)
+- State management approach
+- Error handling strategy
+- Testing framework choices
+
+---
+
+## Design Decisions
+
+### UI Framework
+**Decision**: Compose Multiplatform  
+**Rationale**: Enables maximum code sharing while maintaining platform-native feel
+
+### Platform Adaptation Strategy
+**Decision**: Platform-adaptive UI (Material 3 on Android, iOS HIG on iOS)  
+**Rationale**: Respect platform conventions for better UX
+
+---
+
+## Performance Decisions
+
+### Pending Decisions
+- Thumbnail cache strategy (size limits, eviction policy)
+- Image loading priority queue implementation
+- Background task scheduling approach
+- Memory management strategy for large images
+
+---
+
+## Notes
+- All decisions marked as "Research Required" must be completed before coding begins
+- Each decision should document alternatives considered and rationale
+- Update this file as decisions are made during implementation

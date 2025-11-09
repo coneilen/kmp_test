@@ -1,0 +1,46 @@
+-- Tag table stores user-defined tags for organizing photos
+CREATE TABLE Tag (
+    id INTEGER PRIMARY KEY NOT NULL,
+    name TEXT NOT NULL UNIQUE,
+    color TEXT NOT NULL
+);
+
+-- Index for finding tags by name
+CREATE INDEX tag_name_idx ON Tag(name);
+
+-- Insert a new tag
+insertTag:
+INSERT INTO Tag (id, name, color)
+VALUES (?, ?, ?);
+
+-- Get a tag by ID
+getTagById:
+SELECT * FROM Tag WHERE id = ?;
+
+-- Get a tag by name
+getTagByName:
+SELECT * FROM Tag WHERE name = ?;
+
+-- Get all tags
+getAllTags:
+SELECT * FROM Tag ORDER BY name ASC;
+
+-- Update tag name
+updateTagName:
+UPDATE Tag SET name = ? WHERE id = ?;
+
+-- Update tag color
+updateTagColor:
+UPDATE Tag SET color = ? WHERE id = ?;
+
+-- Delete a tag
+deleteTag:
+DELETE FROM Tag WHERE id = ?;
+
+-- Get tag count
+getTagCount:
+SELECT COUNT(*) FROM Tag;
+
+-- Check if tag exists by name
+tagExistsByName:
+SELECT COUNT(*) > 0 FROM Tag WHERE name = ?;

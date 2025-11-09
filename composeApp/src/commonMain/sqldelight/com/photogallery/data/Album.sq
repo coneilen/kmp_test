@@ -1,0 +1,51 @@
+-- Album table stores collections of photos
+CREATE TABLE Album (
+    id INTEGER PRIMARY KEY NOT NULL,
+    name TEXT NOT NULL,
+    coverPhotoId INTEGER,
+    dateCreated INTEGER NOT NULL,
+    FOREIGN KEY (coverPhotoId) REFERENCES Photo(id) ON DELETE SET NULL
+);
+
+-- Index for finding albums by name
+CREATE INDEX album_name_idx ON Album(name);
+
+-- Index for sorting by date created
+CREATE INDEX album_date_created_idx ON Album(dateCreated DESC);
+
+-- Insert a new album
+insertAlbum:
+INSERT INTO Album (id, name, coverPhotoId, dateCreated)
+VALUES (?, ?, ?, ?);
+
+-- Get an album by ID
+getAlbumById:
+SELECT * FROM Album WHERE id = ?;
+
+-- Get all albums
+getAllAlbums:
+SELECT * FROM Album ORDER BY dateCreated DESC;
+
+-- Get albums sorted by name
+getAlbumsSortedByName:
+SELECT * FROM Album ORDER BY name ASC;
+
+-- Update album name
+updateAlbumName:
+UPDATE Album SET name = ? WHERE id = ?;
+
+-- Update album cover photo
+updateCoverPhoto:
+UPDATE Album SET coverPhotoId = ? WHERE id = ?;
+
+-- Delete an album
+deleteAlbum:
+DELETE FROM Album WHERE id = ?;
+
+-- Get album count
+getAlbumCount:
+SELECT COUNT(*) FROM Album;
+
+-- Search albums by name
+searchAlbumsByName:
+SELECT * FROM Album WHERE name LIKE '%' || ? || '%' ORDER BY name ASC;

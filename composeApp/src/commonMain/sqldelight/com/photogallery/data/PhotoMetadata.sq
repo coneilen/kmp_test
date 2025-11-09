@@ -1,0 +1,67 @@
+-- PhotoMetadata table stores EXIF and other metadata extracted from photos
+CREATE TABLE PhotoMetadata (
+    photoId INTEGER PRIMARY KEY NOT NULL,
+    cameraModel TEXT,
+    cameraMake TEXT,
+    lens TEXT,
+    iso INTEGER,
+    aperture TEXT,
+    shutterSpeed TEXT,
+    focalLength TEXT,
+    latitude REAL,
+    longitude REAL,
+    FOREIGN KEY (photoId) REFERENCES Photo(id) ON DELETE CASCADE
+);
+
+-- Index for finding photos by camera model
+CREATE INDEX metadata_camera_model_idx ON PhotoMetadata(cameraModel);
+
+-- Index for finding photos by location (if needed for location-based queries)
+CREATE INDEX metadata_location_idx ON PhotoMetadata(latitude, longitude);
+
+-- Insert metadata for a photo
+insertMetadata:
+INSERT OR REPLACE INTO PhotoMetadata (
+    photoId, cameraModel, cameraMake, lens, iso, 
+    aperture, shutterSpeed, focalLength, latitude, longitude
+)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+-- Get metadata for a photo
+getMetadataByPhotoId:
+SELECT * FROM PhotoMetadata WHERE photoId = ?;
+
+-- Update metadata
+updateMetadata:
+UPDATE PhotoMetadata 
+SET cameraModel = ?, cameraMake = ?, lens = ?, iso = ?,
+    aperture = ?, shutterSpeed = ?, focalLength = ?, latitude = ?, longitude = ?
+WHERE photoId = ?;
+
+-- Delete metadata for a photo
+deleteMetadata:
+DELETE FROM PhotoMetadata WHERE photoId = ?;
+
+-- Get all photos with a specific camera model
+getPhotosByCameraModel:
+SELECT Photo.* FROM Photo
+INNER JOIN PhotoMetadata ON Photo.id = PhotoMetadata.photoId
+WHERE PhotoMetadata.cameraModel = ?
+ORDER BY Photo.dateTaken DESC;
+
+-- Get all photos with location data
+getPhotosWithLocation:
+SELECT Photo.* FROM Photo
+INNER JOIN PhotoMetadata ON Photo.id = PhotoMetadata.photoId
+WHERE PhotoMetadata.latitude IS NOT NULL AND PhotoMetadata.longitude IS NOT NULL
+ORDER BY Photo.dateTaken DESC;
+
+-- Get all unique camera models
+getUniqueCameraModels:
+SELECT DISTINCT cameraModel FROM PhotoMetadata 
+WHERE cameraModel IS NOT NULL 
+ORDER BY cameraModel ASC;
+
+-- Check if metadata exists for photo
+metadataExistsForPhoto:
+SELECT COUNT(*) > 0 FROM PhotoMetadata WHERE photoId = ?;

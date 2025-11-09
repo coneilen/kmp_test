@@ -1,0 +1,58 @@
+-- PhotoTagJunction table for many-to-many relationship between photos and tags
+-- A photo can have multiple tags, and a tag can be applied to multiple photos
+CREATE TABLE PhotoTagJunction (
+    photoId INTEGER NOT NULL,
+    tagId INTEGER NOT NULL,
+    PRIMARY KEY (photoId, tagId),
+    FOREIGN KEY (photoId) REFERENCES Photo(id) ON DELETE CASCADE,
+    FOREIGN KEY (tagId) REFERENCES Tag(id) ON DELETE CASCADE
+);
+
+-- Index for finding photos with a tag
+CREATE INDEX photo_tag_tag_idx ON PhotoTagJunction(tagId);
+
+-- Index for finding tags on a photo
+CREATE INDEX photo_tag_photo_idx ON PhotoTagJunction(photoId);
+
+-- Add a tag to a photo
+addTagToPhoto:
+INSERT OR REPLACE INTO PhotoTagJunction (photoId, tagId)
+VALUES (?, ?);
+
+-- Remove a tag from a photo
+removeTagFromPhoto:
+DELETE FROM PhotoTagJunction WHERE photoId = ? AND tagId = ?;
+
+-- Remove all tags from a photo
+removeAllTagsFromPhoto:
+DELETE FROM PhotoTagJunction WHERE photoId = ?;
+
+-- Remove tag from all photos
+removeTagFromAllPhotos:
+DELETE FROM PhotoTagJunction WHERE tagId = ?;
+
+-- Get all tags for a photo
+getTagsForPhoto:
+SELECT Tag.* FROM Tag
+INNER JOIN PhotoTagJunction ON Tag.id = PhotoTagJunction.tagId
+WHERE PhotoTagJunction.photoId = ?
+ORDER BY Tag.name ASC;
+
+-- Get all photos with a specific tag
+getPhotosWithTag:
+SELECT Photo.* FROM Photo
+INNER JOIN PhotoTagJunction ON Photo.id = PhotoTagJunction.photoId
+WHERE PhotoTagJunction.tagId = ?
+ORDER BY Photo.dateTaken DESC;
+
+-- Get tag count for a photo
+getTagCountForPhoto:
+SELECT COUNT(*) FROM PhotoTagJunction WHERE photoId = ?;
+
+-- Get photo count for a tag
+getPhotoCountForTag:
+SELECT COUNT(*) FROM PhotoTagJunction WHERE tagId = ?;
+
+-- Check if photo has tag
+photoHasTag:
+SELECT COUNT(*) > 0 FROM PhotoTagJunction WHERE photoId = ? AND tagId = ?;

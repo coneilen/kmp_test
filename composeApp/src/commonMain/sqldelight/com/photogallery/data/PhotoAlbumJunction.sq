@@ -1,0 +1,55 @@
+-- PhotoAlbumJunction table for many-to-many relationship between photos and albums
+-- A photo can be in multiple albums, and an album can contain multiple photos
+CREATE TABLE PhotoAlbumJunction (
+    photoId INTEGER NOT NULL,
+    albumId INTEGER NOT NULL,
+    dateAdded INTEGER NOT NULL,
+    PRIMARY KEY (photoId, albumId),
+    FOREIGN KEY (photoId) REFERENCES Photo(id) ON DELETE CASCADE,
+    FOREIGN KEY (albumId) REFERENCES Album(id) ON DELETE CASCADE
+);
+
+-- Index for finding photos in an album
+CREATE INDEX photo_album_album_idx ON PhotoAlbumJunction(albumId);
+
+-- Index for finding albums containing a photo
+CREATE INDEX photo_album_photo_idx ON PhotoAlbumJunction(photoId);
+
+-- Add a photo to an album
+addPhotoToAlbum:
+INSERT OR REPLACE INTO PhotoAlbumJunction (photoId, albumId, dateAdded)
+VALUES (?, ?, ?);
+
+-- Remove a photo from an album
+removePhotoFromAlbum:
+DELETE FROM PhotoAlbumJunction WHERE photoId = ? AND albumId = ?;
+
+-- Remove all photos from an album
+removeAllPhotosFromAlbum:
+DELETE FROM PhotoAlbumJunction WHERE albumId = ?;
+
+-- Remove photo from all albums
+removePhotoFromAllAlbums:
+DELETE FROM PhotoAlbumJunction WHERE photoId = ?;
+
+-- Get all photos in an album
+getPhotosInAlbum:
+SELECT Photo.* FROM Photo
+INNER JOIN PhotoAlbumJunction ON Photo.id = PhotoAlbumJunction.photoId
+WHERE PhotoAlbumJunction.albumId = ?
+ORDER BY PhotoAlbumJunction.dateAdded DESC;
+
+-- Get all albums containing a specific photo
+getAlbumsContainingPhoto:
+SELECT Album.* FROM Album
+INNER JOIN PhotoAlbumJunction ON Album.id = PhotoAlbumJunction.albumId
+WHERE PhotoAlbumJunction.photoId = ?
+ORDER BY Album.name ASC;
+
+-- Get photo count in an album
+getPhotoCountInAlbum:
+SELECT COUNT(*) FROM PhotoAlbumJunction WHERE albumId = ?;
+
+-- Check if photo is in album
+isPhotoInAlbum:
+SELECT COUNT(*) > 0 FROM PhotoAlbumJunction WHERE photoId = ? AND albumId = ?;
