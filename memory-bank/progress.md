@@ -3,16 +3,15 @@
 **Last Updated**: November 10, 2025 (Morning)
 
 ## Current Status
-**Phase**: Phase 3 - Album Management System 🔨 NEARLY COMPLETE  
-**Status**: Phase 3.4 UI Implementation (Integration Complete!)
+**Phase**: Phase 4 - Search & Metadata 🔨 IN PROGRESS  
+**Status**: Phase 4.1 Complete! (Search Infrastructure - 12 tests passing)
 
-### Phase 3 Breakdown
-- ✅ Phase 3.1: Album Repository (26 tests passing - 100%)
-- ✅ Phase 3.2: Album Use Cases (31 tests passing - 100%)  
-- ✅ Phase 3.3: Album ViewModels (42/42 tests passing - 100%)
-- 🔨 Phase 3.4: Album UI (Screens created, navigation integrated, ready for testing)
+### Phase 4 Breakdown
+- ✅ Phase 4.1: Search Infrastructure (12 tests passing - 100%)
+- ⏳ Phase 4.2: Tagging System (Next)
+- ⏳ Phase 4.3: Search UI (After tagging)
 
-**Latest Achievement**: Successfully integrated all album UI screens into navigation! Created AlbumListScreen, CreateAlbumDialog, AlbumDetailScreen, PhotoSelectionScreen plus AlbumCard and updated PhotoThumbnail. Wired up Voyager navigation, registered ViewModels in Koin, build successful. Album management feature complete and ready for manual testing!
+**Latest Achievement**: Successfully implemented Phase 4.1 search infrastructure with FTS5 full-text search! Created PhotoFts virtual table with 8 synchronization triggers, implemented 5 new repository methods (searchPhotos, filterByDate, filterByCamera, filterByTags, getCameraModels), fixed SQLDelight parameter naming issues, and wrote comprehensive 12-test suite. All tests passing!
 
 ## Completed Tasks
 - ✅ Memory bank initialized with core tracking files
@@ -206,6 +205,22 @@
 - Ready to proceed with Phase 3.4 (Album UI implementation) immediately
 
 ## Recent Achievements (Nov 8-10, 2025)
+- ✅ **Completed Phase 4.1 Search Infrastructure** (Nov 10, 2025 - Afternoon):
+  - Created PhotoFts.sq with FTS5 virtual table
+  - Implemented 8 triggers to keep FTS synchronized with Photo, PhotoMetadata, PhotoTagJunction
+  - Extended PhotoRepository with 5 new methods:
+    * searchPhotos: FTS5-powered full-text search (fileName, tags, cameraModel)
+    * filterByDate: Date range filtering with nullable start/end parameters
+    * filterByCamera: Filter photos by camera model  
+    * filterByTags: Filter photos by tag IDs with OR logic (workaround for SQLDelight IN clause)
+    * getCameraModels: List unique camera models from metadata
+  - Fixed SQLDelight FTS5 parameter naming issues (PhotoFts, value_, value__)
+  - Removed content='Photo' from FTS5 schema to avoid trigger conflicts
+  - Created PhotoSearchRepositoryTest with 12 comprehensive tests (5 FTS, 3 date, 2 camera, 2 tags)
+  - Updated 5 mock repositories to implement new interface methods
+  - Fixed FTS5 prefix search test (sun -> sun*)
+  - All 175 tests passing (163 + 12)
+  - Git commit: 3ba0ea6 "feat: implement Phase 4.1 search infrastructure with FTS5"
 - ✅ **Completed Album UI Integration** (Nov 10, 2025):
   - Created all 4 UI screens (AlbumList, CreateDialog, AlbumDetail, PhotoSelection)
   - Created 2 components (AlbumCard, PhotoThumbnail with long-press)
@@ -460,22 +475,27 @@
 - [ ] Detail view with zoom and pan (Phase 2.5)
 - [ ] View transitions
 
-### Phase 3: Organization Features 🔨 IN PROGRESS (READY FOR UI!)
+### Phase 3: Organization Features ✅ COMPLETED!
 - [x] Album data model and repository (Phase 3.1 ✅ - 26 tests, 100%)
 - [x] Album use cases (Phase 3.2 ✅ - 31 tests, 100%)
 - [x] Album ViewModels (Phase 3.3 ✅ - 42/42 tests, 100% VERIFIED! 🎉)
-- [ ] Album UI screens (Phase 3.4 ⏳ - READY TO START)
-  - [ ] AlbumListScreen
-  - [ ] AlbumDetailScreen
-  - [ ] CreateAlbumDialog
-  - [ ] PhotoSelectionScreen
+- [x] Album UI screens (Phase 3.4 ✅ - All screens created and integrated)
 
-### Phase 4: Search & Metadata
+### Phase 4: Search & Metadata 🔨 IN PROGRESS
+- [x] Search Infrastructure (Phase 4.1 ✅ - 12 tests, 100%)
+  - [x] FTS5 virtual table with 8 synchronization triggers
+  - [x] PhotoRepository search methods (5 new methods)
+  - [x] Comprehensive test suite (12 tests)
+- [ ] Tagging System (Phase 4.2 ⏳ - NEXT)
+  - [ ] Tag Repository with CRUD operations
+  - [ ] Tag use cases
+  - [ ] Tag UI with batch operations
+- [ ] Search UI (Phase 4.3)
+  - [ ] SearchViewModel with debouncing
+  - [ ] SearchScreen with results grid
+  - [ ] Filter UI (date, camera, tags)
 - [ ] EXIF metadata extraction (platform implementations)
 - [ ] Metadata indexing and caching
-- [ ] User tag system
-- [ ] Search UI and filtering logic
-- [ ] Sort options
 
 ### Phase 5: Editing Features
 - [ ] Research and integrate image editing library/solution

@@ -1,105 +1,117 @@
 # Active Context
 
-**Last Updated**: November 10, 2025 (Morning)
+**Last Updated**: November 10, 2025 (Afternoon)
 
 ## Current Work Focus
 
-### Phase 3 - Album Management System: ✅ PHASE 3.4 IN PROGRESS!
+### Phase 4 - Search & Metadata: 🔨 PHASE 4.1 COMPLETE!
 
-Building complete album functionality following TDD approach.
+Building comprehensive search functionality with FTS5 full-text search.
 
-**Current Status**: Phase 3.4 - Album UI Implementation (Integration Phase)
-- ✅ Phase 3.1: Album Repository (26 tests passing)
-- ✅ Phase 3.2: Album Use Cases (31 tests passing)
-- ✅ Phase 3.3: Album ViewModels (42/42 tests passing - 100%!)
-- 🔨 Phase 3.4: Album UI (Screens created, integrating into navigation)
+**Current Status**: Phase 4.1 - Search Infrastructure (100% Complete!)
+- ✅ Phase 4.1: Search Infrastructure (12/12 tests passing - 100%!)
+- ⏳ Phase 4.2: Tagging System (Next)
+- ⏳ Phase 4.3: Search UI (After tagging)
 
-**Latest Progress**: All 4 UI screens created (AlbumListScreen, CreateAlbumDialog, AlbumDetailScreen, PhotoSelectionScreen) plus 2 components (AlbumCard, PhotoThumbnail update). Successfully integrated into navigation system with Voyager. Build passing. Ready for manual testing or Phase 4!
+**Latest Progress**: Phase 4.1 search infrastructure complete with FTS5! All 12 tests passing. Implemented searchPhotos (full-text search), filterByDate (nullable range), filterByCamera, filterByTags (OR logic), and getCameraModels. Fixed SQLDelight FTS5 schema issues and updated all mock repositories. Ready for Phase 4.2 (Tagging System)!
 
-### Latest: Phase 3.4 - Album UI Implementation (Integration Complete!)
+### Latest: Phase 4.1 - Search Infrastructure Implementation (All Tests Passing! ✅)
 
-Created all required UI screens and components. Integrated navigation with Voyager Navigator. Registered ViewModels and use cases in Koin DI. Build successful. Album feature complete and ready for testing!
+Comprehensive search infrastructure built with FTS5 full-text search engine!
 
 #### What We Built
-Three ViewModels for album management with comprehensive state handling:
-- **AlbumListViewModel**: Manages album list screen (loading, albums, create dialog, errors)
-- **AlbumDetailViewModel**: Manages individual album screen (photos, cover, deletion)  
-- **PhotoSelectionViewModel**: Manages multi-select UI for adding photos to albums
+Five new repository methods for powerful photo search and filtering:
+- **searchPhotos**: FTS5-powered full-text search across fileName, tags, and cameraModel
+- **filterByDate**: Date range filtering with nullable start/end parameters (handles all date scenarios)
+- **filterByCamera**: Camera model filtering with pagination support
+- **filterByTags**: Tag-based filtering with OR logic (returns photos with ANY of the specified tags)
+- **getCameraModels**: List all unique camera models from metadata
 
 #### Implementation Details
-1. ✅ **AlbumListViewModel** - COMPLETED
-   - AlbumListState with loading, albums list, dialog state, error handling
-   - Methods: loadAlbums(), createAlbum(), deleteAlbum(), dialog management
-   - Reactive: Collects from GetAlbumsUseCase Flow in init{}
-   - Validation: Empty name check, max length, trimming
+1. ✅ **FTS5 Virtual Table (PhotoFts.sq)** - COMPLETED
+   - Created FTS5 virtual table indexing: photoId (UNINDEXED), fileName, tags, cameraModel
+   - Removed `content='Photo'` to avoid trigger conflicts
+   - 8 synchronization triggers keep FTS index updated:
+     * photo_fts_insert: After Photo INSERT
+     * photo_fts_delete: After Photo DELETE
+     * photo_fts_update: After Photo UPDATE
+     * photo_fts_metadata_insert: After PhotoMetadata INSERT
+     * photo_fts_metadata_update: After PhotoMetadata UPDATE
+     * photo_fts_tag_insert: After PhotoTagJunction INSERT (tag added to photo)
+     * photo_fts_tag_delete: After PhotoTagJunction DELETE (tag removed from photo)
+     * photo_fts_tag_update: After Tag name UPDATE (propagates to all photos)
+   - searchPhotos query: Uses FTS5 MATCH operator with ORDER BY dateTaken DESC
+   - rebuildFtsIndex query: Initial population from existing photos
    
-2. ✅ **AlbumDetailViewModel** - COMPLETED
-   - AlbumDetailState with album, photos, selection state, deletion flag
-   - Takes albumId as constructor parameter
-   - Methods: loadAlbum(), addPhotos(), removePhoto(), setCoverPhoto(), deleteAlbum()
-   - Loads album and photos reactively using Flow.find() and Flow.collect()
+2. ✅ **PhotoRepository Interface Extended** - COMPLETED
+   - Added 5 new method signatures
+   - All methods support pagination (limit/offset)
+   - Nullable parameters for flexible filtering
    
-3. ✅ **PhotoSelectionViewModel** - COMPLETED
-   - PhotoSelectionState with available photos, selected IDs, loading/error
-   - Methods: togglePhotoSelection(), selectAll(), clearSelection(), isPhotoSelected()
-   - Properties: hasSelection, selectedCount (computed from Set size)
-   - Filters out photos already in album using Flow.combine()
+3. ✅ **PhotoRepositoryImpl Implementation** - COMPLETED
+   - searchPhotos: Fixed SQLDelight parameter names (PhotoFts, value_, value__)
+   - filterByDate: Uses filterPhotosByDateRange query with COALESCE for nullable params
+   - filterByCamera: Uses getPhotosByCameraModel with manual drop/take for pagination
+   - filterByTags: Manual implementation looping through tags (workaround for SQLDelight IN clause in KMP)
+   - getCameraModels: Uses getUniqueCameraModels query
+   
+4. ✅ **SQLDelight Query Additions** - COMPLETED
+   - Photo.sq: filterPhotosByDateRange with nullable date handling
+   - Photo.sq: filterPhotosByTags (unused due to IN clause limitation)
+   - PhotoMetadata.sq: getPhotosByCameraModel for camera filtering
+   - PhotoMetadata.sq: getUniqueCameraModels for dropdown population
+   
+5. ✅ **Comprehensive Test Suite** - COMPLETED
+   - PhotoSearchRepositoryTest with 12 tests covering all scenarios
+   - 5 FTS5 tests: full match, partial (prefix with *), no matches, case-insensitive, pagination
+   - 3 date tests: start+end, start only, end only
+   - 2 camera tests: filter by model, list unique models
+   - 2 tag tests: single tag, multiple tags with OR logic
+   - Helper functions: createTestDriver(), createTestDatabase()
+   
+6. ✅ **Mock Repository Updates** - COMPLETED
+   - Updated 5 test files with mock PhotoRepository implementations
+   - PhotoIndexerTest: Returns emptyList() for all new methods
+   - PhotoDiscoveryUseCaseTest: Full implementations with filtering logic
+   - AlbumUseCasesTest: NotImplementedError stubs
+   - AlbumViewModelsTest: Full implementations with filtering
+   - PhotoGalleryViewModelTest: emptyList() stubs
 
-4. ✅ **GetAllPhotosUseCase** - CREATED
-   - Returns Result<Flow<List<Photo>>>
-   - Wraps photoRepository.observePhotos()
-   - Enables reactive photo updates
-
-5. ✅ **Repository Flow Methods** - ADDED
-   - AlbumRepository.observeAlbums(): Flow<List<Album>>
-   - AlbumRepository.observePhotosInAlbum(albumId): Flow<List<Photo>>
-   - AlbumRepositoryImpl uses SQLDelight asFlow().mapToList()
-   - GetAlbumsUseCase updated to return Flow instead of List
-
-6. ✅ **Test Infrastructure Updates** - COMPLETED
-   - Fixed 85+ compilation errors (Photo/Album constructor mismatches)
-   - Updated MockAlbumRepository with reactive MutableStateFlow
-   - Updated MockPhotoRepository with reactive MutableStateFlow
-   - Mocks now emit updates when data changes (updateAlbumsFlow, updatePhotosFlow)
-   - All Photo constructors updated to new signature (8 parameters)
-   - All Album constructors updated to include dateModified
-
-#### Test Status: 42/42 Passing (100%! 🎉)
-**ALL TESTS PASSING!**
-- ✅ All AlbumListViewModel tests passing (14/14)
-- ✅ All AlbumDetailViewModel tests passing (17/17)
-- ✅ All PhotoSelectionViewModel tests passing (11/11)
-- All initialization, creation, deletion, error handling tests working perfectly
-- Photo selection and management tests working flawlessly
-- Edge case tests fixed and working correctly
+#### Test Status: 12/12 Passing (100%! 🎉)
+**ALL SEARCH TESTS PASSING!**
+- ✅ searchPhotos_byFileName_returnsMatchingPhotos
+- ✅ searchPhotos_byPartialFileName_returnsMatchingPhotos (using sun* prefix syntax)
+- ✅ searchPhotos_withNoMatches_returnsEmptyList
+- ✅ searchPhotos_caseInsensitive_returnsMatches
+- ✅ searchPhotos_withPagination_returnsCorrectSubset
+- ✅ filterByDate_withStartAndEndDate_returnsPhotosInRange
+- ✅ filterByDate_withOnlyStartDate_returnsPhotosAfter
+- ✅ filterByDate_withOnlyEndDate_returnsPhotosBefore
+- ✅ filterByCamera_returnsPhotosWithMatchingCamera
+- ✅ getCameraModels_returnsUniqueModels
+- ✅ filterByTags_returnsPhotosWithAllTags
+- ✅ filterByTags_withMultipleTags_returnsPhotosWithAnyTag
 
 #### Technical Achievements
-- All code compiles successfully (zero compilation errors)
-- ViewModels are functionally complete
-- Reactive Flow-based architecture for real-time updates
-- Proper separation of concerns (ViewModels → UseCases → Repositories)
-- Comprehensive error handling in all operations
-- State management with StateFlow for UI updates
+- FTS5 full-text search integrated with SQLDelight
+- All triggers properly synchronized with table prefixes
+- Fixed SQLDelight FTS5 parameter naming quirk
+- Workaround for IN clause limitation in KMP
+- All 175 tests passing (163 + 12)
+- Zero compilation errors
+- Fast search performance (FTS5 optimized)
 
 #### Git Status
-- **Latest commit**: `fix: complete album viewmodels - all 42 tests passing (100%)` - Ready to commit
-- Fixed final 2 edge case tests
-- Added proper test setup and documentation
-- Previous commit: `fix: fix Flow timing issues in ViewModel tests (40/42 passing)` - Commit hash: 672697a
+- **Latest commit**: `feat: implement Phase 4.1 search infrastructure with FTS5`
+- Commit hash: 3ba0ea6
+- All changes committed successfully
 
-#### What We Built
-Professional screen transitions when navigating between gallery views and photo detail:
-- Smooth slide animation from gallery to detail
-- Smooth slide animation back from detail to gallery
-- Uses Voyager's built-in SlideTransition (already included as dependency)
-- Works on both Android and iOS (KMP-compatible)
-- No additional complexity or experimental APIs
-
-#### Implementation Approach
-- **Initial Plan**: Use Compose 1.7's SharedTransitionLayout for true shared element transitions
-- **Discovery**: SharedTransitionLayout requires AnimatedVisibilityScope which Voyager Navigator doesn't provide
-- **Pragmatic Pivot**: Use Voyager's SlideTransition instead
-  * Provides smooth professional transitions
+#### Technical Challenges Solved
+1. **SQLDelight FTS5 Odd Parameter Names**: Discovered generated code uses PhotoFts, value_, value__ instead of query, limit, offset
+2. **content='Photo' Trigger Conflicts**: Removed content specification to allow manual FTS management
+3. **Table Ambiguity in Triggers**: Added explicit table prefixes (PhotoFts.photoId, PhotoMetadata.photoId)
+4. **IN Clause KMP Limitation**: Implemented manual loop for filterByTags instead of SQL IN clause
+5. **FTS5 Prefix Search**: Updated test to use proper wildcard syntax (sun* instead of sun)
   * No additional setup required
   * Simpler and more maintainable
   * Achieves 80% of the visual polish goal
@@ -202,33 +214,36 @@ If we want true shared element transitions in the future:
 ## Next Steps
 
 ### Immediate
-**Phase 3.4 Integration Complete!** 🎉 All album UI screens created and wired into navigation.
+**Phase 4.1 Complete!** 🎉 Search infrastructure with FTS5 fully implemented and tested.
 
-Ready to test album functionality or proceed to Phase 4 (Search & Metadata).
+Ready to proceed to Phase 4.2 (Tagging System) or Phase 4.3 (Search UI).
 
 ### Short-term (Next Task Options)
-**Option A: Test Album UI** - Manual testing of completed album features
-1. Test on device/emulator with real data
-2. Verify all flows (create, view, add photos, remove photos, set cover, delete)
-3. Test error handling and edge cases
-4. Check UX polish and animations
+**Option A: Phase 4.2 - Tagging System** - Enable users to organize photos with tags
+1. Write failing tests for TagRepository (TDD)
+2. Implement TagRepositoryImpl with CRUD operations
+3. Write failing tests for tag use cases (TDD)
+4. Implement tag use cases (CreateTag, AddTagToPhoto, RemoveTag, etc.)
+5. Create tagging UI (tag chips, color picker, tag management screen)
+6. Integrate tagging into photo detail and selection screens
 
-**Option B: Phase 4 - Search & Metadata** - Next major feature phase
-1. Implement search functionality
-2. Add EXIF metadata extraction
-3. Create tag system for photos
-4. Build search UI with filters
+**Option B: Phase 4.3 - Search UI** - Build user-facing search interface
+1. Write failing tests for SearchViewModel (TDD)
+2. Implement SearchViewModel with debouncing
+3. Create SearchScreen with results grid
+4. Create filter bottom sheet (date range, camera, tags)
+5. Integrate search into navigation (SearchTab)
+6. Add search bar to gallery for quick access
 
 ### Medium-term (Future Phases)
-- **Phase 4: Search & Metadata**: Search UI, metadata extraction, tag system
 - **Phase 5: Editing Features**: Basic adjustments, filters, crop/rotate
 - **Phase 6: Sharing**: Platform-specific share, batch sharing
 - **Phase 7: Polish**: Performance optimization, testing, documentation
 
 ## Active Decisions & Considerations
 
-### Phase 3.3 ViewModel Architecture
-**Decision**: Use reactive Flow-based state management throughout
+### Phase 4.1 Search Implementation
+**Decision**: Use FTS5 without content='Photo' linkage
 **Rationale**:
 - Real-time updates when data changes in repository
 - Cleaner architecture than polling or manual refresh
