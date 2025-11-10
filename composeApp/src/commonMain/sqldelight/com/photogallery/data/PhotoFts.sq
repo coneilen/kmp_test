@@ -2,14 +2,13 @@
 -- This table indexes photo content for fast text search across multiple fields
 
 -- Create FTS5 virtual table
--- Using content='Photo' and content_rowid='id' links this to the Photo table
+-- We don't use content='Photo' because it causes issues with triggers
+-- Instead, we manually manage the FTS content
 CREATE VIRTUAL TABLE IF NOT EXISTS PhotoFts USING fts5(
     photoId UNINDEXED,          -- Photo ID (not searchable, just for joining)
     fileName,                    -- Searchable: photo file name
     tags,                        -- Searchable: comma-separated tag names
-    cameraModel,                 -- Searchable: camera model from metadata
-    content='Photo',             -- Link to Photo table
-    content_rowid='id'           -- Use Photo.id as the rowid
+    cameraModel                  -- Searchable: camera model from metadata
 );
 
 -- Triggers to keep FTS table in sync with Photo table
@@ -18,13 +17,12 @@ CREATE VIRTUAL TABLE IF NOT EXISTS PhotoFts USING fts5(
 
 -- Trigger: After photo insert, add to FTS
 CREATE TRIGGER IF NOT EXISTS photo_fts_insert AFTER INSERT ON Photo BEGIN
-    INSERT INTO PhotoFts(rowid, photoId, fileName, tags, cameraModel)
+    INSERT INTO PhotoFts(photoId, fileName, tags, cameraModel)
     VALUES (
-        new.id,
         new.id,
         new.fileName,
         '',  -- Tags populated separately via update
-        COALESCE((SELECT cameraModel FROM PhotoMetadata WHERE photoId = new.id), '')
+        COALESCE((SELECT cameraModel FROM PhotoMetadata WHERE PhotoMetadata.photoId = new.id), '')
     );
 END;
 
@@ -35,10 +33,9 @@ END;
 
 -- Trigger: After photo update, update FTS
 CREATE TRIGGER IF NOT EXISTS photo_fts_update AFTER UPDATE ON Photo BEGIN
-    DELETE FROM PhotoFts WHERE photoId = old.id;
-    INSERT INTO PhotoFts(rowid, photoId, fileName, tags, cameraModel)
+    DELETE FROM PhotoFts WHERE PhotoFts.photoId = old.id;
+    INSERT INTO PhotoFts(photoId, fileName, tags, cameraModel)
     VALUES (
-        new.id,
         new.id,
         new.fileName,
         COALESCE((
@@ -47,16 +44,15 @@ CREATE TRIGGER IF NOT EXISTS photo_fts_update AFTER UPDATE ON Photo BEGIN
             INNER JOIN Tag ON PhotoTagJunction.tagId = Tag.id
             WHERE PhotoTagJunction.photoId = new.id
         ), ''),
-        COALESCE((SELECT cameraModel FROM PhotoMetadata WHERE photoId = new.id), '')
+        COALESCE((SELECT cameraModel FROM PhotoMetadata WHERE PhotoMetadata.photoId = new.id), '')
     );
 END;
 
 -- Trigger: After metadata insert/update, update FTS camera model
 CREATE TRIGGER IF NOT EXISTS photo_fts_metadata_insert AFTER INSERT ON PhotoMetadata BEGIN
-    DELETE FROM PhotoFts WHERE photoId = new.photoId;
-    INSERT INTO PhotoFts(rowid, photoId, fileName, tags, cameraModel)
+    DELETE FROM PhotoFts WHERE PhotoFts.photoId = new.photoId;
+    INSERT INTO PhotoFts(photoId, fileName, tags, cameraModel)
     SELECT 
-        new.photoId,
         new.photoId,
         Photo.fileName,
         COALESCE((
@@ -70,10 +66,9 @@ CREATE TRIGGER IF NOT EXISTS photo_fts_metadata_insert AFTER INSERT ON PhotoMeta
 END;
 
 CREATE TRIGGER IF NOT EXISTS photo_fts_metadata_update AFTER UPDATE ON PhotoMetadata BEGIN
-    DELETE FROM PhotoFts WHERE photoId = new.photoId;
-    INSERT INTO PhotoFts(rowid, photoId, fileName, tags, cameraModel)
+    DELETE FROM PhotoFts WHERE PhotoFts.photoId = new.photoId;
+    INSERT INTO PhotoFts(photoId, fileName, tags, cameraModel)
     SELECT 
-        new.photoId,
         new.photoId,
         Photo.fileName,
         COALESCE((
@@ -89,10 +84,9 @@ END;
 -- Trigger: After tag added to photo, update FTS tags field
 -- This trigger rebuilds the comma-separated tag list for a photo
 CREATE TRIGGER IF NOT EXISTS photo_fts_tag_insert AFTER INSERT ON PhotoTagJunction BEGIN
-    DELETE FROM PhotoFts WHERE photoId = new.photoId;
-    INSERT INTO PhotoFts(rowid, photoId, fileName, tags, cameraModel)
+    DELETE FROM PhotoFts WHERE PhotoFts.photoId = new.photoId;
+    INSERT INTO PhotoFts(photoId, fileName, tags, cameraModel)
     SELECT 
-        new.photoId,
         new.photoId,
         Photo.fileName,
         COALESCE((
@@ -101,16 +95,15 @@ CREATE TRIGGER IF NOT EXISTS photo_fts_tag_insert AFTER INSERT ON PhotoTagJuncti
             INNER JOIN Tag ON PhotoTagJunction.tagId = Tag.id
             WHERE PhotoTagJunction.photoId = new.photoId
         ), ''),
-        COALESCE((SELECT cameraModel FROM PhotoMetadata WHERE photoId = new.photoId), '')
+        COALESCE((SELECT cameraModel FROM PhotoMetadata WHERE PhotoMetadata.photoId = new.photoId), '')
     FROM Photo WHERE Photo.id = new.photoId;
 END;
 
 -- Trigger: After tag removed from photo, update FTS tags field
 CREATE TRIGGER IF NOT EXISTS photo_fts_tag_delete AFTER DELETE ON PhotoTagJunction BEGIN
-    DELETE FROM PhotoFts WHERE photoId = old.photoId;
-    INSERT INTO PhotoFts(rowid, photoId, fileName, tags, cameraModel)
+    DELETE FROM PhotoFts WHERE PhotoFts.photoId = old.photoId;
+    INSERT INTO PhotoFts(photoId, fileName, tags, cameraModel)
     SELECT 
-        old.photoId,
         old.photoId,
         Photo.fileName,
         COALESCE((
@@ -119,18 +112,17 @@ CREATE TRIGGER IF NOT EXISTS photo_fts_tag_delete AFTER DELETE ON PhotoTagJuncti
             INNER JOIN Tag ON PhotoTagJunction.tagId = Tag.id
             WHERE PhotoTagJunction.photoId = old.photoId
         ), ''),
-        COALESCE((SELECT cameraModel FROM PhotoMetadata WHERE photoId = old.photoId), '')
+        COALESCE((SELECT cameraModel FROM PhotoMetadata WHERE PhotoMetadata.photoId = old.photoId), '')
     FROM Photo WHERE Photo.id = old.photoId;
 END;
 
 -- Trigger: After tag name changes, update all photos with that tag
 CREATE TRIGGER IF NOT EXISTS photo_fts_tag_update AFTER UPDATE OF name ON Tag BEGIN
-    DELETE FROM PhotoFts WHERE photoId IN (
+    DELETE FROM PhotoFts WHERE PhotoFts.photoId IN (
         SELECT photoId FROM PhotoTagJunction WHERE tagId = new.id
     );
-    INSERT INTO PhotoFts(rowid, photoId, fileName, tags, cameraModel)
+    INSERT INTO PhotoFts(photoId, fileName, tags, cameraModel)
     SELECT 
-        Photo.id,
         Photo.id,
         Photo.fileName,
         COALESCE((
@@ -139,7 +131,7 @@ CREATE TRIGGER IF NOT EXISTS photo_fts_tag_update AFTER UPDATE OF name ON Tag BE
             INNER JOIN Tag ON PhotoTagJunction.tagId = Tag.id
             WHERE PhotoTagJunction.photoId = Photo.id
         ), ''),
-        COALESCE((SELECT cameraModel FROM PhotoMetadata WHERE photoId = Photo.id), '')
+        COALESCE((SELECT cameraModel FROM PhotoMetadata WHERE PhotoMetadata.photoId = Photo.id), '')
     FROM Photo 
     WHERE Photo.id IN (
         SELECT photoId FROM PhotoTagJunction WHERE tagId = new.id
@@ -161,9 +153,8 @@ LIMIT ? OFFSET ?;
 -- Rebuild FTS index (useful for initial population or recovery)
 -- This query repopulates the FTS table from scratch
 rebuildFtsIndex:
-INSERT INTO PhotoFts(rowid, photoId, fileName, tags, cameraModel)
+INSERT INTO PhotoFts(photoId, fileName, tags, cameraModel)
 SELECT 
-    Photo.id,
     Photo.id,
     Photo.fileName,
     COALESCE(
@@ -174,7 +165,7 @@ SELECT
         ''
     ),
     COALESCE(
-        (SELECT cameraModel FROM PhotoMetadata WHERE photoId = Photo.id),
+        (SELECT cameraModel FROM PhotoMetadata WHERE PhotoMetadata.photoId = Photo.id),
         ''
     )
 FROM Photo;

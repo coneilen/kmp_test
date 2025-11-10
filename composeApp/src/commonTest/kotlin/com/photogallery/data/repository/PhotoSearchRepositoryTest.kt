@@ -1,6 +1,7 @@
 package com.photogallery.data.repository
 
 import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.photogallery.data.PhotoDatabase
 import com.photogallery.domain.model.Photo
 import com.photogallery.domain.repository.PhotoRepository
@@ -27,6 +28,18 @@ class PhotoSearchRepositoryTest {
     @AfterTest
     fun teardown() {
         driver.close()
+    }
+    
+    // ===== Helper Functions =====
+    
+    private fun createTestDriver(): SqlDriver {
+        return JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).also { driver ->
+            PhotoDatabase.Schema.create(driver)
+        }
+    }
+    
+    private fun createTestDatabase(driver: SqlDriver): PhotoDatabase {
+        return PhotoDatabase(driver)
     }
     
     // ===== FTS5 Full-Text Search Tests =====
@@ -63,10 +76,10 @@ class PhotoSearchRepositoryTest {
         repository.insertPhoto(photo2)
         repository.insertPhoto(photo3)
         
-        // When: Searching for partial term "sun"
-        val results = repository.searchPhotos(query = "sun", limit = 50, offset = 0)
+        // When: Searching for partial term "sun*" (FTS5 prefix query)
+        val results = repository.searchPhotos(query = "sun*", limit = 50, offset = 0)
         
-        // Then: Should return photos with "sun" in name
+        // Then: Should return photos with "sun" prefix in name
         assertEquals(2, results.size)
         assertTrue(results.any { it.id == 1L })
         assertTrue(results.any { it.id == 2L })

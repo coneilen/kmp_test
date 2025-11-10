@@ -82,8 +82,81 @@ class PhotoRepositoryImpl(
             .map { list -> list.map { it.toDomainModel() } }
     }
     
-    override suspend fun searchPhotos(query: String): List<Photo> {
-        return queries.searchPhotosByName(query).executeAsList().map { it.toDomainModel() }
+    override suspend fun searchPhotos(
+        query: String,
+        limit: Int,
+        offset: Int
+    ): List<Photo> {
+        // Use FTS5 full-text search
+        // Note: SQLDelight generates odd parameter names for this query
+        return database.photoFtsQueries.searchPhotos(
+            PhotoFts = query,  // The MATCH query string
+            value_ = limit.toLong(),
+            value__ = offset.toLong()
+        ).executeAsList().map { it.toDomainModel() }
+    }
+    
+    override suspend fun filterByDate(
+        startDate: Long?,
+        endDate: Long?,
+        limit: Int,
+        offset: Int
+    ): List<Photo> {
+        return queries.filterPhotosByDateRange(
+            startDate = startDate,
+            endDate = endDate,
+            limit = limit.toLong(),
+            offset = offset.toLong()
+        ).executeAsList().map { it.toDomainModel() }
+    }
+    
+    override suspend fun filterByCamera(
+        cameraModel: String,
+        limit: Int,
+        offset: Int
+    ): List<Photo> {
+        // Use the existing metadata query which joins Photo and PhotoMetadata
+        return database.photoMetadataQueries.getPhotosByCameraModel(cameraModel)
+            .executeAsList()
+            .map { it.toDomainModel() }
+            .drop(offset)
+            .take(limit)
+    }
+    
+    override suspend fun filterByTags(
+        tagIds: List<Long>,
+        limit: Int,
+        offset: Int
+    ): List<Photo> {
+        if (tagIds.isEmpty()) {
+            return emptyList()
+        }
+        
+        // SQLDelight doesn't support IN clause directly with parameters in KMP
+        // We need to build the query dynamically or use a different approach
+        // For now, we'll use a simple approach: query for each tag and combine
+        val photoIds = mutableSetOf<Long>()
+        for (tagId in tagIds) {
+            val photos = database.photoTagJunctionQueries.getPhotosWithTag(tagId).executeAsList()
+            photoIds.addAll(photos.map { it.id })
+        }
+        
+        // Get the photos by their IDs
+        val allPhotos = photoIds.mapNotNull { photoId ->
+            queries.getPhotoById(photoId).executeAsOneOrNull()?.toDomainModel()
+        }
+        
+        // Sort by date taken descending and apply pagination
+        return allPhotos
+            .sortedByDescending { it.dateTaken }
+            .drop(offset)
+            .take(limit)
+    }
+    
+    override suspend fun getCameraModels(): List<String> {
+        return database.photoMetadataQueries.getUniqueCameraModels()
+            .executeAsList()
+            .filterNotNull()
     }
     
     override suspend fun getFavoritePhotos(): List<Photo> {

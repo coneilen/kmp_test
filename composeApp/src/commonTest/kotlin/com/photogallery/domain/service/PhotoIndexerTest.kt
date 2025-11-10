@@ -198,7 +198,11 @@ private class MockPhotoDiscoveryUseCase(
             override suspend fun updatePhoto(photo: com.photogallery.domain.model.Photo) {}
             override suspend fun deletePhoto(id: Long) {}
             override fun observePhotos() = kotlinx.coroutines.flow.flowOf(photos.toList())
-            override suspend fun searchPhotos(query: String) = emptyList<com.photogallery.domain.model.Photo>()
+            override suspend fun searchPhotos(query: String, limit: Int, offset: Int) = emptyList<com.photogallery.domain.model.Photo>()
+            override suspend fun filterByDate(startDate: Long?, endDate: Long?, limit: Int, offset: Int) = emptyList<com.photogallery.domain.model.Photo>()
+            override suspend fun filterByCamera(cameraModel: String, limit: Int, offset: Int) = emptyList<com.photogallery.domain.model.Photo>()
+            override suspend fun filterByTags(tagIds: List<Long>, limit: Int, offset: Int) = emptyList<com.photogallery.domain.model.Photo>()
+            override suspend fun getCameraModels() = emptyList<String>()
             override suspend fun getFavoritePhotos() = emptyList<com.photogallery.domain.model.Photo>()
             override suspend fun toggleFavorite(photoId: Long) {}
         }

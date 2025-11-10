@@ -229,8 +229,29 @@ private class MockPhotoRepository(
         return flowOf(photos)
     }
     
-    override suspend fun searchPhotos(query: String): List<Photo> {
+    override suspend fun searchPhotos(query: String, limit: Int, offset: Int): List<Photo> {
         return photos.filter { it.fileName.contains(query, ignoreCase = true) }
+            .drop(offset)
+            .take(limit)
+    }
+    
+    override suspend fun filterByDate(startDate: Long?, endDate: Long?, limit: Int, offset: Int): List<Photo> {
+        return photos.filter { photo ->
+            (startDate == null || photo.dateTaken >= startDate) &&
+            (endDate == null || photo.dateTaken <= endDate)
+        }.drop(offset).take(limit)
+    }
+    
+    override suspend fun filterByCamera(cameraModel: String, limit: Int, offset: Int): List<Photo> {
+        return emptyList()
+    }
+    
+    override suspend fun filterByTags(tagIds: List<Long>, limit: Int, offset: Int): List<Photo> {
+        return emptyList()
+    }
+    
+    override suspend fun getCameraModels(): List<String> {
+        return emptyList()
     }
     
     override suspend fun getFavoritePhotos(): List<Photo> {

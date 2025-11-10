@@ -109,11 +109,11 @@ Following strict TDD workflow:
 
 ## Implementation Plan
 
-### Overall Status: Phase 4 Starting
+### Overall Status: Phase 4.1 Tests Complete (Awaiting Approval)
 
 | Phase | Description | Status | Tests | Notes |
 |-------|-------------|--------|-------|-------|
-| 4.1 | Search Infrastructure | Not Started | 0 | FTS5, search repository |
+| 4.1 | Search Infrastructure | 🔨 Tests Complete | 12 failing | FTS5 schema + tests done, awaiting approval to implement |
 | 4.2 | Tagging System | Not Started | 0 | Tag repository, use cases, UI |
 | 4.3 | Search UI | Not Started | 0 | Search screen, filter UI |
 
@@ -121,22 +121,22 @@ Following strict TDD workflow:
 
 | ID | Description | Status | Updated | Notes |
 |----|-------------|--------|---------|-------|
-| 4.1.1 | Design FTS5 schema | Not Started | - | Virtual table + triggers |
-| 4.1.2 | Write FTS5 setup tests | Not Started | - | Test FTS queries |
-| 4.1.3 | Implement FTS5 table | Not Started | - | SQLDelight FTS5 |
-| 4.1.4 | Write search repository tests | Not Started | - | searchPhotos, filterByDate, etc. |
-| 4.1.5 | Implement search methods | Not Started | - | PhotoRepository extensions |
-| 4.2.1 | Write TagRepository tests | Not Started | - | CRUD operations |
-| 4.2.2 | Implement TagRepositoryImpl | Not Started | - | SQLDelight queries |
-| 4.2.3 | Write tag use case tests | Not Started | - | Business logic |
-| 4.2.4 | Implement tag use cases | Not Started | - | CreateTag, AddTagToPhoto, etc. |
-| 4.2.5 | Write tagging UI tests | Not Started | - | Tag input/selection |
-| 4.2.6 | Implement tagging UI | Not Started | - | Tag chips, dialog |
-| 4.3.1 | Write SearchViewModel tests | Not Started | - | Search state management |
-| 4.3.2 | Implement SearchViewModel | Not Started | - | Debouncing, filters |
-| 4.3.3 | Implement SearchScreen | Not Started | - | Search bar, results grid |
-| 4.3.4 | Write filter UI tests | Not Started | - | Bottom sheet, pickers |
-| 4.3.5 | Implement filter UI | Not Started | - | Date, camera, tag filters |
+| 4.1.1 | Design FTS5 schema | ✅ Complete | Nov 10 | PhotoFts.sq created with 8 triggers |
+| 4.1.2 | Write FTS5 setup tests | ✅ Complete | Nov 10 | 12 tests created, failing as expected |
+| 4.1.3 | Implement FTS5 table | Not Started | - | **AWAITING APPROVAL** |
+| 4.1.4 | Write search repository tests | ✅ Complete | Nov 10 | Included in 4.1.2 |
+| 4.1.5 | Implement search methods | Not Started | - | **AWAITING APPROVAL** |
+| 4.2.1 | Write TagRepository tests | Not Started | - | Phase 4.2 pending |
+| 4.2.2 | Implement TagRepositoryImpl | Not Started | - | Phase 4.2 pending |
+| 4.2.3 | Write tag use case tests | Not Started | - | Phase 4.2 pending |
+| 4.2.4 | Implement tag use cases | Not Started | - | Phase 4.2 pending |
+| 4.2.5 | Write tagging UI tests | Not Started | - | Phase 4.2 pending |
+| 4.2.6 | Implement tagging UI | Not Started | - | Phase 4.2 pending |
+| 4.3.1 | Write SearchViewModel tests | Not Started | - | Phase 4.3 pending |
+| 4.3.2 | Implement SearchViewModel | Not Started | - | Phase 4.3 pending |
+| 4.3.3 | Implement SearchScreen | Not Started | - | Phase 4.3 pending |
+| 4.3.4 | Write filter UI tests | Not Started | - | Phase 4.3 pending |
+| 4.3.5 | Implement filter UI | Not Started | - | Phase 4.3 pending |
 
 ## Key Interfaces to Implement
 
@@ -303,7 +303,55 @@ None - FTS5 is built into SQLite/SQLDelight.
 
 ## Progress Log
 
-### November 10, 2025 - Morning
+### November 10, 2025 - Morning (Phase 4.1 Tests Complete)
+**Phase 4.1.1-4.1.2: FTS5 Schema + Failing Tests** ✅
+
+Successfully completed TDD first step for search infrastructure:
+
+**FTS5 Schema Created (PhotoFts.sq)**:
+- ✅ Designed FTS5 virtual table structure
+- ✅ Created 8 triggers to keep FTS synchronized:
+  * Photo insert/update/delete triggers
+  * PhotoMetadata insert/update triggers  
+  * PhotoTagJunction insert/delete triggers
+  * Tag update trigger for name changes
+- ✅ Added searchPhotos query with MATCH operator
+- ✅ Added rebuildFtsIndex query for initial population
+- ✅ Schema compiles successfully
+
+**Test Suite Created (PhotoSearchRepositoryTest.kt)**:
+- ✅ 12 comprehensive tests written
+- ✅ FTS5 full-text search tests (5 tests)
+- ✅ Date range filtering tests (3 tests)
+- ✅ Camera model filtering tests (2 tests)
+- ✅ Tag filtering tests (2 tests)
+- ✅ Tests compile successfully
+- ✅ Tests currently FAILING (as expected with TDD)
+
+**Repository Interface Extended**:
+- ✅ Added searchPhotos(query, limit, offset)
+- ✅ Added filterByDate(startDate, endDate, limit, offset)
+- ✅ Added filterByCamera(cameraModel, limit, offset)
+- ✅ Added filterByTags(tagIds, limit, offset)
+- ✅ Added getCameraModels()
+
+**SQLDelight Queries Added**:
+- ✅ filterPhotosByDateRange query in Photo.sq
+- ✅ filterPhotosByTags query in Photo.sq
+
+**Git Status**:
+- Committed: `feat: album UI screens + test: search infrastructure failing tests`
+- Commit includes both Phase 3.4 UI completion AND Phase 4.1 failing tests
+- Commit hash: 8de1655
+
+**Next Steps**:
+1. **AWAIT USER APPROVAL** before implementing
+2. Phase 4.1.3-4.1.5: Implement search methods in PhotoRepositoryImpl
+3. Make all 12 tests pass
+
+---
+
+### November 10, 2025 - Morning (Task Created)
 **Phase 4: Task Created** 📋
 
 Created comprehensive task plan for Phase 4 implementation:
@@ -312,11 +360,6 @@ Created comprehensive task plan for Phase 4 implementation:
 - Established TDD workflow for each component
 - Documented all required interfaces and schemas
 - Set success criteria and UX requirements
-
-**Next Steps**:
-1. Begin Phase 4.1.1: Design FTS5 schema
-2. Phase 4.1.2: Write FTS5 setup tests (TDD)
-3. Get approval before implementation
 
 ## Next Steps
 

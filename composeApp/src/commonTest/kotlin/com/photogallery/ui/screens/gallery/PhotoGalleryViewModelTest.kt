@@ -539,7 +539,11 @@ private class MockPhotoRepository(
     override suspend fun updatePhoto(photo: Photo) {}
     override suspend fun deletePhoto(id: Long) {}
     override fun observePhotos(): Flow<List<Photo>> = flowOf(photos)
-    override suspend fun searchPhotos(query: String): List<Photo> = emptyList()
+    override suspend fun searchPhotos(query: String, limit: Int, offset: Int): List<Photo> = emptyList()
+    override suspend fun filterByDate(startDate: Long?, endDate: Long?, limit: Int, offset: Int): List<Photo> = emptyList()
+    override suspend fun filterByCamera(cameraModel: String, limit: Int, offset: Int): List<Photo> = emptyList()
+    override suspend fun filterByTags(tagIds: List<Long>, limit: Int, offset: Int): List<Photo> = emptyList()
+    override suspend fun getCameraModels(): List<String> = emptyList()
     override suspend fun getFavoritePhotos(): List<Photo> = emptyList()
     override suspend fun toggleFavorite(photoId: Long) {}
 }
