@@ -30,13 +30,16 @@ class AlbumRepositoryImpl(
     }
     
     override suspend fun insertAlbum(album: Album): Long {
+        // Generate new ID by getting current max + 1
+        val newId = (albumQueries.getAlbumCount().executeAsOne() + 1)
+        
         albumQueries.insertAlbum(
-            id = album.id,
+            id = newId,
             name = album.name,
             coverPhotoId = album.coverPhotoId,
             dateCreated = album.dateCreated
         )
-        return album.id
+        return newId
     }
     
     override suspend fun updateAlbum(album: Album) {
@@ -45,19 +48,15 @@ class AlbumRepositoryImpl(
             name = album.name,
             id = album.id
         )
-        // Update cover photo if provided
-        if (album.coverPhotoId != null) {
-            albumQueries.updateCoverPhoto(
-                coverPhotoId = album.coverPhotoId,
-                id = album.id
-            )
-        }
+        // Update cover photo (handles both setting and clearing)
+        albumQueries.updateCoverPhoto(
+            coverPhotoId = album.coverPhotoId,
+            id = album.id
+        )
     }
     
     override suspend fun deleteAlbum(id: Long) {
-        // First delete all photo-album associations
-        junctionQueries.removeAllPhotosFromAlbum(id)
-        // Then delete the album
+        // Foreign key CASCADE will automatically delete photo-album junctions
         albumQueries.deleteAlbum(id)
     }
     

@@ -22,11 +22,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import cafe.adriel.voyager.core.screen.Screen
+import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.tab.CurrentTab
 import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
 import cafe.adriel.voyager.navigator.tab.Tab as VoyagerTab
 import cafe.adriel.voyager.navigator.tab.TabNavigator
 import cafe.adriel.voyager.navigator.tab.TabOptions
+import cafe.adriel.voyager.transitions.SlideTransition
 
 /**
  * Main navigation screen that sets up the tab-based navigation.
@@ -92,6 +94,7 @@ class MainNavigationScreen : Screen {
 
 /**
  * Home tab - displays the photo gallery grid.
+ * Wraps content in a Navigator with slide transitions to support navigation to detail view.
  */
 object HomeTab : VoyagerTab {
     override val options: TabOptions
@@ -105,6 +108,20 @@ object HomeTab : VoyagerTab {
             )
         }
 
+    @Composable
+    override fun Content() {
+        // Wrap in Navigator with SlideTransition for smooth screen transitions
+        Navigator(HomeTabScreen) { navigator ->
+            SlideTransition(navigator)
+        }
+    }
+}
+
+/**
+ * Screen for the home tab content.
+ * Allows navigation to photo detail view.
+ */
+object HomeTabScreen : Screen {
     @Composable
     override fun Content() {
         HomeScreen()

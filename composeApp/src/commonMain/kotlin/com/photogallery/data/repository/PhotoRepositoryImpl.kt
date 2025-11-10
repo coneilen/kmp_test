@@ -44,8 +44,11 @@ class PhotoRepositoryImpl(
     }
     
     override suspend fun insertPhoto(photo: Photo): Long {
+        // Generate new ID by getting current max + 1
+        val newId = (queries.getPhotoCount().executeAsOne() + 1)
+        
         queries.insertPhoto(
-            id = photo.id,
+            id = newId,
             path = photo.path,
             fileName = photo.fileName,
             dateTaken = photo.dateTaken,
@@ -56,7 +59,7 @@ class PhotoRepositoryImpl(
             mimeType = photo.mimeType,
             isFavorite = if (photo.isFavorite) 1L else 0L
         )
-        return photo.id
+        return newId
     }
     
     override suspend fun updatePhoto(photo: Photo) {

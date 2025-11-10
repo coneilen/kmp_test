@@ -1,10 +1,209 @@
 # Architecture & Design Decisions
 
-**Last Updated**: November 9, 2025
+**Last Updated**: November 9, 2025 (Evening - Phase 2.5 Complete)
 
 ---
 
-## Implementation Decisions (Phase 1)
+## Implementation Decisions (Phase 2.5)
+
+### Zoom and Pan Implementation
+**Decision Date**: November 9, 2025  
+**Decision**: Use built-in Compose `Modifier.transformable` with `rememberTransformableState`
+
+**Alternatives Considered**:
+- Accompanist Pager (deprecated for HorizontalPager)
+- Custom gesture detection with `Modifier.pointerInput`
+- Third-party zoom libraries
+
+**Rationale**:
+- KMP-compatible (works on both Android and iOS)
+- No external dependencies required
+- Built into Compose Foundation
+- Simple and performant
+- Supports both zoom and pan naturally
+- Properly handles gesture conflicts
+
+**Implementation Details**:
+- Scale range: 1x (no zoom out) to 5x (max zoom in)
+- Pan bounds calculated dynamically based on current scale
+- Offset resets to (0, 0) when scale returns to 1x
+- Applied via `graphicsLayer` for smooth, hardware-accelerated transforms
+
+**Code Pattern**:
+```kotlin
+val transformableState = rememberTransformableState { zoomChange, panChange, _ ->
+    scale = (scale * zoomChange).coerceIn(1f, 5f)
+    if (scale > 1f) {
+        offset = Offset(
+            x = (offset.x + panChange.x).coerceIn(-maxOffsetX, maxOffsetX),
+            y = (offset.y + panChange.y).coerceIn(-maxOffsetY, maxOffsetY)
+        )
+    }
+}
+```
+
+---
+
+### Navigation Architecture for Detail View
+**Decision Date**: November 9, 2025  
+**Decision**: Nest regular Navigator inside TabNavigator for detail screen navigation
+
+**Rationale**:
+- TabNavigator manages tabs (Gallery, Albums, Search)
+- Regular Navigator manages screen stack within each tab
+- Allows pushing detail screen while maintaining tab structure
+- Back button properly pops from stack
+- Clean separation of concerns
+
+**Implementation**:
+```kotlin
+object HomeTab : VoyagerTab {
+    @Composable
+    override fun Content() {
+        Navigator(HomeTabScreen)  // Wraps content in Navigator
+    }
+}
+```
+
+**Benefits**:
+- Maintains tab selection when returning from detail
+- Supports deep navigation within each tab
+- Standard Voyager pattern for nested navigation
+
+---
+
+## Implementation Decisions (Phase 2.4)
+
+### View Mode Architecture
+**Decision Date**: November 9, 2025  
+**Decision**: ViewMode enum with preference persistence via PreferencesRepository
+
+**Implementation**:
+```kotlin
+enum class ViewMode {
+    GRID, LIST;
+    companion object {
+        val DEFAULT = GRID
+    }
+}
+```
+
+**Rationale**:
+- Simple two-state enum (GRID/LIST)
+- Explicit default value (GRID)
+- Stored in PreferencesRepository for persistence
+- Loaded on ViewModel init
+- Included in PhotoGalleryUiState for UI rendering
+
+**Alternative Considered**: Boolean flag (isListView)
+**Why Rejected**: Less readable, harder to extend if more view modes added
+
+---
+
+### List View Layout Design
+**Decision Date**: November 9, 2025  
+**Decision**: Row layout with 80dp thumbnail and metadata column
+
+**Design Choices**:
+- **Thumbnail Size**: 80dp (larger than grid's default for better visibility)
+- **Metadata Display**: Filename, date, file size, dimensions
+- **Date Format**: "MMM d, yyyy" (e.g., "Nov 9, 2025")
+- **File Size Format**: Adaptive (B/KB/MB/GB) based on actual size
+- **Row Padding**: 16dp horizontal, 8dp vertical
+- **Layout**: LazyColumn for efficient scrolling
+
+**Rationale**:
+- Larger thumbnails provide better preview than grid
+- Metadata visible at a glance without opening detail
+- Same pagination as grid (20 items per page)
+- Consistent performance characteristics
+
+---
+
+## Implementation Decisions (Phase 2.3)
+
+### Preference Storage Architecture
+**Decision Date**: November 9, 2025  
+**Decision**: Interface-based PreferencesRepository with in-memory implementation
+
+**Rationale**:
+- Interface allows easy swap to DataStore or other implementations
+- In-memory implementation simple for MVP
+- Sufficient for column count and sort preferences
+- Can be enhanced later without changing ViewModels
+
+**Future Migration Path**:
+- DataStore dependency already added
+- Can implement `DataStorePreferencesRepository` and swap in DI
+- No ViewModel changes needed
+
+---
+
+### Column Configuration
+**Decision Date**: November 9, 2025  
+**Decision**: GridColumns enum with 2-5 columns, default THREE
+
+**Implementation**:
+```kotlin
+enum class GridColumns(val count: Int) {
+    TWO(2), THREE(3), FOUR(4), FIVE(5);
+    companion object {
+        fun fromCount(count: Int) = entries.find { it.count == count } ?: THREE
+    }
+}
+```
+
+**Rationale**:
+- Type-safe column count
+- Default to 3 (balanced visibility and detail)
+- Easy to validate range
+- Descriptive enum names
+
+---
+
+### Pull-to-Refresh Implementation
+**Decision Date**: November 9, 2025  
+**Decision**: Material3 `PullToRefreshBox` (ExperimentalMaterial3Api)
+
+**Rationale**:
+- Official Material3 component
+- Standard Android pattern
+- Works well on iOS too (standard gesture)
+- Simple to integrate
+
+**Implementation Notes**:
+- Shows `isRefreshing` indicator during reload
+- Resets to first page (20 photos)
+- Maintains column and sort preferences
+- Does NOT show Loading state (uses isRefreshing flag instead)
+
+---
+
+### Sort Menu UI
+**Decision Date**: November 9, 2025  
+**Decision**: Modal bottom sheet with radio button selection
+
+**Alternatives Considered**:
+- Dropdown menu (too small for 6 options)
+- Top bar buttons (too cluttered)
+- Separate sort screen (overkill)
+
+**Rationale**:
+- Bottom sheet is mobile-friendly
+- Radio buttons clearly show current selection
+- Material3 ModalBottomSheet is standard
+- Easy to dismiss (tap outside or swipe down)
+- Floating Action Button (FAB) with sort icon (⇅) for access
+
+**Behavior**:
+- Opens on FAB click
+- Closes automatically after selection
+- Closes on outside tap or back button
+- Updates sort order and refreshes grid
+
+---
+
+## Implementation Decisions (Phase 2.1-2.2)
 
 ### Project Setup Approach
 **Decision Date**: November 8, 2025  

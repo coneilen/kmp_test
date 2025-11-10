@@ -1,0 +1,231 @@
+package com.photogallery.ui.screens.gallery
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.photogallery.domain.model.GridColumns
+import com.photogallery.domain.model.ViewMode
+import com.photogallery.domain.repository.PhotoRepository
+import com.photogallery.domain.repository.PreferencesRepository
+import com.photogallery.domain.repository.SortBy
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+/**
+ * ViewModel for the Photo Gallery screen.
+ * Manages photo loading, pagination, sorting, view mode, and grid configuration.
+ */
+class PhotoGalleryViewModel(
+    private val photoRepository: PhotoRepository,
+    private val preferencesRepository: PreferencesRepository
+) : ViewModel() {
+    
+    private val _uiState = MutableStateFlow<PhotoGalleryUiState>(PhotoGalleryUiState.Loading)
+    val uiState: StateFlow<PhotoGalleryUiState> = _uiState.asStateFlow()
+    
+    private var currentPage = 0
+    private var currentSortBy = SortBy.DATE_DESC
+    private var currentColumns = GridColumns.THREE
+    private var currentViewMode = ViewMode.DEFAULT
+    private var hasMorePhotos = true
+    private val loadedPhotos = mutableListOf<com.photogallery.domain.model.Photo>()
+    
+    companion object {
+        private const val PAGE_SIZE = 20
+    }
+    
+    init {
+        viewModelScope.launch {
+            // Load saved preferences
+            currentColumns = preferencesRepository.getGridColumns()
+            currentViewMode = preferencesRepository.getViewMode()
+        }
+        loadPhotos()
+    }
+    
+    /**
+     * Load photos from repository.
+     * This will reset the page and load from the beginning.
+     */
+    fun loadPhotos() {
+        viewModelScope.launch {
+            try {
+                _uiState.value = PhotoGalleryUiState.Loading
+                currentPage = 0
+                loadedPhotos.clear()
+                hasMorePhotos = true
+                
+                val photos = photoRepository.getPhotos(
+                    limit = PAGE_SIZE,
+                    offset = 0,
+                    sortBy = currentSortBy
+                )
+                
+                loadedPhotos.addAll(photos)
+                hasMorePhotos = photos.size == PAGE_SIZE
+                
+                _uiState.value = PhotoGalleryUiState.Loaded(
+                    photos = loadedPhotos.toList(),
+                    isLoadingMore = false,
+                    columns = currentColumns,
+                    viewMode = currentViewMode,
+                    currentSort = currentSortBy
+                )
+            } catch (e: Exception) {
+                _uiState.value = PhotoGalleryUiState.Error(
+                    message = e.message ?: "Failed to load photos"
+                )
+            }
+        }
+    }
+    
+    /**
+     * Load more photos (next page).
+     * Only loads if there are more photos to load.
+     */
+    fun loadMore() {
+        if (!hasMorePhotos) return
+        
+        val currentState = _uiState.value
+        if (currentState !is PhotoGalleryUiState.Loaded || currentState.isLoadingMore) {
+            return
+        }
+        
+        viewModelScope.launch {
+            try {
+                _uiState.value = currentState.copy(isLoadingMore = true)
+                currentPage++
+                
+                val newPhotos = photoRepository.getPhotos(
+                    limit = PAGE_SIZE,
+                    offset = currentPage * PAGE_SIZE,
+                    sortBy = currentSortBy
+                )
+                
+                loadedPhotos.addAll(newPhotos)
+                hasMorePhotos = newPhotos.size == PAGE_SIZE
+                
+                _uiState.value = PhotoGalleryUiState.Loaded(
+                    photos = loadedPhotos.toList(),
+                    isLoadingMore = false,
+                    columns = currentColumns,
+                    viewMode = currentViewMode,
+                    currentSort = currentSortBy
+                )
+            } catch (e: Exception) {
+                _uiState.value = PhotoGalleryUiState.Error(
+                    message = e.message ?: "Failed to load more photos"
+                )
+            }
+        }
+    }
+    
+    /**
+     * Change the sort order and reload photos.
+     */
+    fun changeSortOrder(sortBy: SortBy) {
+        if (currentSortBy == sortBy) {
+            // Just close the menu if same sort selected
+            toggleSortMenu()
+            return
+        }
+        
+        currentSortBy = sortBy
+        // Close the menu
+        val currentState = _uiState.value
+        if (currentState is PhotoGalleryUiState.Loaded) {
+            _uiState.value = currentState.copy(showSortMenu = false)
+        }
+        loadPhotos()
+    }
+    
+    /**
+     * Toggle the sort menu visibility.
+     */
+    fun toggleSortMenu() {
+        val currentState = _uiState.value
+        if (currentState is PhotoGalleryUiState.Loaded) {
+            _uiState.value = currentState.copy(showSortMenu = !currentState.showSortMenu)
+        }
+    }
+    
+    /**
+     * Refresh photos from the beginning.
+     * Sets isRefreshing flag during the refresh operation.
+     */
+    fun refresh() {
+        viewModelScope.launch {
+            try {
+                // Set refreshing state if we have loaded photos
+                val currentState = _uiState.value
+                if (currentState is PhotoGalleryUiState.Loaded) {
+                    _uiState.value = currentState.copy(isRefreshing = true)
+                }
+                
+                // Reset pagination and reload
+                currentPage = 0
+                loadedPhotos.clear()
+                hasMorePhotos = true
+                
+                val photos = photoRepository.getPhotos(
+                    limit = PAGE_SIZE,
+                    offset = 0,
+                    sortBy = currentSortBy
+                )
+                
+                loadedPhotos.addAll(photos)
+                hasMorePhotos = photos.size == PAGE_SIZE
+                
+                _uiState.value = PhotoGalleryUiState.Loaded(
+                    photos = loadedPhotos.toList(),
+                    isLoadingMore = false,
+                    isRefreshing = false,
+                    columns = currentColumns,
+                    viewMode = currentViewMode,
+                    currentSort = currentSortBy
+                )
+            } catch (e: Exception) {
+                _uiState.value = PhotoGalleryUiState.Error(
+                    message = e.message ?: "Failed to refresh photos"
+                )
+            }
+        }
+    }
+    
+    /**
+     * Change the number of columns in the grid.
+     */
+    fun changeColumns(columns: GridColumns) {
+        if (currentColumns == columns) return
+        
+        viewModelScope.launch {
+            currentColumns = columns
+            preferencesRepository.setGridColumns(columns)
+            
+            // Update current state with new column count
+            val currentState = _uiState.value
+            if (currentState is PhotoGalleryUiState.Loaded) {
+                _uiState.value = currentState.copy(columns = columns)
+            }
+        }
+    }
+    
+    /**
+     * Change the view mode (Grid or List).
+     */
+    fun changeViewMode(mode: ViewMode) {
+        if (currentViewMode == mode) return
+        
+        viewModelScope.launch {
+            currentViewMode = mode
+            preferencesRepository.setViewMode(mode)
+            
+            // Update current state with new view mode
+            val currentState = _uiState.value
+            if (currentState is PhotoGalleryUiState.Loaded) {
+                _uiState.value = currentState.copy(viewMode = mode)
+            }
+        }
+    }
+}

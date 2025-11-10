@@ -88,6 +88,9 @@ kotlin {
             implementation(libs.voyager.tab.navigator)
             implementation(libs.voyager.transitions)
             implementation(libs.voyager.koin)
+            
+            // DataStore
+            implementation(libs.androidx.datastore.preferences)
         }
         
         commonTest.dependencies {
@@ -95,6 +98,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.sqldelight.sqlite.driver)
             implementation(libs.koin.test)
+            implementation(libs.turbine)
         }
         
         iosMain.dependencies {
