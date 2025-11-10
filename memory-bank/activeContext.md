@@ -1,6 +1,6 @@
 # Active Context
 
-**Last Updated**: November 10, 2025 (Evening)
+**Last Updated**: November 10, 2025 (Afternoon)
 
 ## Current Work Focus
 
@@ -10,12 +10,89 @@ Building comprehensive search functionality with tagging system.
 
 **Current Status**: Phase 4.2 - Tagging System (100% Complete!)
 - ✅ Phase 4.1: Search Infrastructure (12/12 tests passing - 100%!)
-- ✅ Phase 4.2: Tagging System (28/28 tests passing - 100%!)
+- ✅ Phase 4.2: Tagging System (45/45 tests passing - 100%!)
 - ⏳ Phase 4.3: Search UI (Next phase)
 
-**Latest Progress**: Phase 4.2 TagRepository complete with all 28 tests passing! Implemented full CRUD operations for tags, photo-tag relationships, case-insensitive duplicate checking, and pagination. Updated Tag schema with dateCreated column. All 203 tests passing across entire project. Ready for Phase 4.2.3 (Tag Use Cases)!
+**Latest Progress**: Phase 4.2 Tag Use Cases complete with all 17 tests passing! Implemented 5 use cases (GetTags, CreateTag, AddTagToPhoto, RemoveTagFromPhoto, DeleteTag) with comprehensive validation and error handling. All 220 tests passing across entire project. Ready for Phase 4.2.5 (Tagging UI) or Phase 4.3 (Search UI)!
 
-### Latest: Phase 4.2 - Tagging System Implementation (All Tests Passing! ✅)
+### Latest: Phase 4.2.3-4.2.4 - Tag Use Cases Implementation (All Tests Passing! ✅)
+
+Comprehensive tag use cases built with full validation!
+
+#### What We Built
+5 tag use cases with 17 tests covering all functionality:
+- **GetTagsUseCase**: Retrieve all tags (2 tests)
+- **CreateTagUseCase**: Create new tag with validation (5 tests)
+- **AddTagToPhotoUseCase**: Associate tag with photo (4 tests)
+- **RemoveTagFromPhotoUseCase**: Remove tag from photo (3 tests)
+- **DeleteTagUseCase**: Delete tag with cascade (3 tests)
+
+#### Implementation Details
+1. ✅ **Use Case Pattern** - COMPLETED
+   - All use cases follow Result<T> pattern
+   - Operator invoke() for clean syntax
+   - Delegate to TagRepository for data operations
+   - Business logic validation at use case layer
+   
+2. ✅ **CreateTagUseCase Validation** - COMPLETED
+   - Empty/blank name check
+   - Color format validation (hex: #RRGGBB)
+   - Whitespace trimming
+   - Duplicate checking delegated to repository
+   
+3. ✅ **Photo-Tag Association** - COMPLETED
+   - AddTagToPhotoUseCase with existence validation
+   - RemoveTagFromPhotoUseCase with idempotent behavior
+   - Error handling for non-existent entities
+   
+4. ✅ **Comprehensive Test Suite** - COMPLETED
+   - 17 tests covering all scenarios
+   - Mock repository with realistic behavior
+   - All validation edge cases tested
+   - Error handling verified
+
+#### Test Status: 17/17 Passing (100%! 🎉)
+**ALL TAG USE CASE TESTS PASSING!**
+- ✅ getTagsUseCase_returnsAllTags
+- ✅ getTagsUseCase_handlesError
+- ✅ createTagUseCase_withValidData_createsTag
+- ✅ createTagUseCase_withEmptyName_fails
+- ✅ createTagUseCase_withBlankName_fails
+- ✅ createTagUseCase_withInvalidColor_fails
+- ✅ createTagUseCase_trimsWhitespace
+- ✅ addTagToPhotoUseCase_withValidData_addsTag
+- ✅ addTagToPhotoUseCase_withNonExistentTag_fails
+- ✅ addTagToPhotoUseCase_withNonExistentPhoto_fails
+- ✅ addTagToPhotoUseCase_whenAlreadyAdded_succeeds
+- ✅ removeTagFromPhotoUseCase_removesTag
+- ✅ removeTagFromPhotoUseCase_whenNotAssociated_succeeds
+- ✅ removeTagFromPhotoUseCase_handlesError
+- ✅ deleteTagUseCase_deletesTag
+- ✅ deleteTagUseCase_withNonExistentTag_fails
+- ✅ deleteTagUseCase_handlesError
+
+#### Technical Achievements
+- Clean separation of concerns (use case vs repository)
+- Result<T> pattern for error handling
+- Regex validation for color format
+- Idempotent operations (add/remove)
+- All 220 tests passing (203 + 17)
+- Zero compilation errors
+
+#### Git Status
+- **Commit 1**: `test: Phase 4.2.3 tag use cases failing tests (17 tests, TDD red phase)`
+- Commit hash: 76eddcc
+- **Commit 2**: `feat: Phase 4.2.3 tag use cases implementation complete (17/17 tests passing)`
+- Commit hash: 8cb05cb
+- All changes committed successfully
+
+#### Code Organization
+- Use cases in `com.photogallery.domain.tag` package
+- 5 use case files (GetTags, CreateTag, AddTagToPhoto, RemoveTagFromPhoto, DeleteTag)
+- Test file: `com.photogallery.domain.TagUseCasesTest`
+- All following consistent structure
+
+### Previous: Phase 4.2.1-4.2.2 - TagRepository Implementation (All Tests Passing! ✅)
 
 Comprehensive tagging system built with TagRepository!
 
