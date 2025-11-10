@@ -89,12 +89,12 @@ Following strict TDD workflow:
 
 ## Implementation Plan
 
-### Overall Status: Not Started - Planning Complete
+### Overall Status: Phase 3.1 Complete - Starting 3.2
 
 | Phase | Description | Status | Tests | Notes |
 |-------|-------------|--------|-------|-------|
-| 3.1 | Album Repository | Not Started | 0 | CRUD operations, junction table |
-| 3.2 | Album Use Cases | Not Started | 0 | Business logic layer |
+| 3.1 | Album Repository | ✅ Complete | 26 passing | CRUD, junction table, cover photos |
+| 3.2 | Album Use Cases | In Progress | 0 | Business logic layer - NEXT |
 | 3.3 | Album ViewModels | Not Started | 0 | UI state management |
 | 3.4 | Album UI | Not Started | 0 | Screens and components |
 
@@ -102,11 +102,11 @@ Following strict TDD workflow:
 
 | ID | Description | Status | Updated | Notes |
 |----|-------------|--------|---------|-------|
-| 3.1.1 | Write AlbumRepository interface tests | Not Started | - | Test getAlbums, createAlbum, updateAlbum, deleteAlbum |
-| 3.1.2 | Write Photo-Album junction tests | Not Started | - | Test addPhotoToAlbum, removePhotoFromAlbum, getPhotosInAlbum |
-| 3.1.3 | Implement AlbumRepositoryImpl | Not Started | - | SQLDelight queries implementation |
-| 3.1.4 | Test album cover photo logic | Not Started | - | Test default cover selection |
-| 3.2.1 | Write GetAlbumsUseCase tests | Not Started | - | Test sorting and filtering |
+| 3.1.1 | Write AlbumRepository interface tests | ✅ Complete | Nov 9 | 26 tests written |
+| 3.1.2 | Write Photo-Album junction tests | ✅ Complete | Nov 9 | Included in 26 tests |
+| 3.1.3 | Implement AlbumRepositoryImpl | ✅ Complete | Nov 9 | All tests passing |
+| 3.1.4 | Test album cover photo logic | ✅ Complete | Nov 9 | Included in tests |
+| 3.2.1 | Write GetAlbumsUseCase tests | In Progress | Nov 9 | Starting now |
 | 3.2.2 | Write CreateAlbumUseCase tests | Not Started | - | Test validation and creation |
 | 3.2.3 | Write AddPhotoToAlbumUseCase tests | Not Started | - | Test business rules |
 | 3.2.4 | Write RemovePhotoFromAlbumUseCase tests | Not Started | - | Test removal logic |
@@ -220,14 +220,21 @@ None - all required dependencies are already in place.
 
 ## Progress Log
 
-### November 9, 2025
-- Created task breakdown for Phase 3
-- Analyzed implementation plan and existing database schema
-- Defined technical approach and TDD workflow
-- Identified 25+ subtasks across 4 phases
-- Defined repository interface and use cases
-- Documented UI state classes
-- Ready to begin implementation with Phase 3.1 (Album Repository tests)
+### November 9, 2025 - Evening
+**Phase 3.1 COMPLETED!** ✅
+
+- Created 26 comprehensive tests for AlbumRepository (TDD first step)
+- Committed failing tests: `test: album repository failing tests`
+- Got user approval to proceed with implementation
+- Implemented AlbumRepositoryImpl with all methods:
+  - Fixed insertAlbum() to generate new IDs using album count
+  - Fixed updateAlbum() to handle both setting/clearing cover photos
+  - Simplified deleteAlbum() to rely on CASCADE foreign keys
+  - Fixed PhotoRepositoryImpl insertPhoto() ID generation issue
+- All 26 AlbumRepository tests passing
+- All 104 total tests passing (78 previous + 26 new)
+- Committed implementation: `feat: album repository implementation`
+- **Ready for Phase 3.2: Album Use Cases**
 
 ## Next Steps
 

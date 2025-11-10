@@ -415,8 +415,8 @@ class AlbumUseCasesTest {
     @Test
     fun `UpdateAlbumCoverUseCase sets cover photo successfully`() = runTest {
         // Given
-        val albumRepository = MockAlbumRepository()
         val photoRepository = MockPhotoRepository()
+        val albumRepository = MockAlbumRepository(photoRepository = photoRepository)
         
         val album = createTestAlbum(1, "Test Album")
         val photo = createTestPhoto(1)
@@ -545,7 +545,8 @@ class AlbumUseCasesTest {
  * Mock AlbumRepository for testing use cases.
  */
 class MockAlbumRepository(
-    private val shouldThrowError: Boolean = false
+    private val shouldThrowError: Boolean = false,
+    private val photoRepository: MockPhotoRepository? = null
 ) : AlbumRepository {
     val albums = mutableListOf<Album>()
     val junctions = mutableListOf<Pair<Long, Long>>() // (photoId, albumId)
@@ -584,7 +585,9 @@ class MockAlbumRepository(
 
     override suspend fun getPhotosInAlbum(albumId: Long): List<Photo> {
         if (shouldThrowError) throw Exception("Repository error")
-        return emptyList() // Not needed for use case tests
+        // Return photos that are in this album based on junctions
+        val photoIds = junctions.filter { it.second == albumId }.map { it.first }
+        return photoRepository?.photos?.filter { it.id in photoIds } ?: emptyList()
     }
 
     override suspend fun addPhotoToAlbum(photoId: Long, albumId: Long) {
