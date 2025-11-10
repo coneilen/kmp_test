@@ -2,7 +2,8 @@
 CREATE TABLE Tag (
     id INTEGER PRIMARY KEY NOT NULL,
     name TEXT NOT NULL UNIQUE,
-    color TEXT NOT NULL
+    color TEXT NOT NULL,
+    dateCreated INTEGER NOT NULL
 );
 
 -- Index for finding tags by name
@@ -10,8 +11,8 @@ CREATE INDEX tag_name_idx ON Tag(name);
 
 -- Insert a new tag
 insertTag:
-INSERT INTO Tag (id, name, color)
-VALUES (?, ?, ?);
+INSERT INTO Tag (id, name, color, dateCreated)
+VALUES (?, ?, ?, ?);
 
 -- Get a tag by ID
 getTagById:

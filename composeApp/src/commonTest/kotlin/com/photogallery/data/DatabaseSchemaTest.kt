@@ -291,10 +291,12 @@ class DatabaseSchemaTest {
         val db = createTestDatabase()
         val tagQueries = db.tagQueries
         
+        val now = System.currentTimeMillis()
         tagQueries.insertTag(
             id = 1L,
             name = "Nature",
-            color = "#4CAF50"
+            color = "#4CAF50",
+            dateCreated = now
         )
         
         val tag = tagQueries.getTagById(1L).executeAsOne()
@@ -308,9 +310,10 @@ class DatabaseSchemaTest {
         val db = createTestDatabase()
         val tagQueries = db.tagQueries
         
-        tagQueries.insertTag(1L, "Nature", "#4CAF50")
-        tagQueries.insertTag(2L, "Travel", "#2196F3")
-        tagQueries.insertTag(3L, "Food", "#FF9800")
+        val now = System.currentTimeMillis()
+        tagQueries.insertTag(1L, "Nature", "#4CAF50", now)
+        tagQueries.insertTag(2L, "Travel", "#2196F3", now)
+        tagQueries.insertTag(3L, "Food", "#FF9800", now)
         
         val tags = tagQueries.getAllTags().executeAsList()
         assertEquals(3, tags.size)
@@ -321,7 +324,7 @@ class DatabaseSchemaTest {
         val db = createTestDatabase()
         val tagQueries = db.tagQueries
         
-        tagQueries.insertTag(1L, "Nature", "#4CAF50")
+        tagQueries.insertTag(1L, "Nature", "#4CAF50", System.currentTimeMillis())
         
         var tags = tagQueries.getAllTags().executeAsList()
         assertEquals(1, tags.size)
@@ -344,7 +347,7 @@ class DatabaseSchemaTest {
         val photoTagQueries = db.photoTagJunctionQueries
         
         photoQueries.insertPhoto(1L, "/path/1.jpg", "1.jpg", 1000L, 1000L, 100L, 800L, 600L, "image/jpeg", 0)
-        tagQueries.insertTag(1L, "Nature", "#4CAF50")
+        tagQueries.insertTag(1L, "Nature", "#4CAF50", System.currentTimeMillis())
         
         photoTagQueries.addTagToPhoto(1L, 1L)
         
@@ -362,7 +365,7 @@ class DatabaseSchemaTest {
         
         photoQueries.insertPhoto(1L, "/path/1.jpg", "1.jpg", 1000L, 1000L, 100L, 800L, 600L, "image/jpeg", 0)
         photoQueries.insertPhoto(2L, "/path/2.jpg", "2.jpg", 2000L, 2000L, 200L, 800L, 600L, "image/jpeg", 0)
-        tagQueries.insertTag(1L, "Nature", "#4CAF50")
+        tagQueries.insertTag(1L, "Nature", "#4CAF50", System.currentTimeMillis())
         
         photoTagQueries.addTagToPhoto(1L, 1L)
         photoTagQueries.addTagToPhoto(2L, 1L)
@@ -379,7 +382,7 @@ class DatabaseSchemaTest {
         val photoTagQueries = db.photoTagJunctionQueries
         
         photoQueries.insertPhoto(1L, "/path/1.jpg", "1.jpg", 1000L, 1000L, 100L, 800L, 600L, "image/jpeg", 0)
-        tagQueries.insertTag(1L, "Nature", "#4CAF50")
+        tagQueries.insertTag(1L, "Nature", "#4CAF50", System.currentTimeMillis())
         photoTagQueries.addTagToPhoto(1L, 1L)
         
         var tags = photoTagQueries.getTagsForPhoto(1L).executeAsList()

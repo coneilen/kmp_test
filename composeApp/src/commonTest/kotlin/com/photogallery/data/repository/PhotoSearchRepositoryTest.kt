@@ -339,9 +339,10 @@ class PhotoSearchRepositoryTest {
         repository.insertPhoto(photo3)
         
         // Create tags
-        database.tagQueries.insertTag(id = 1, name = "Vacation", color = "#FF5722")
-        database.tagQueries.insertTag(id = 2, name = "Beach", color = "#2196F3")
-        database.tagQueries.insertTag(id = 3, name = "Family", color = "#4CAF50")
+        val now = System.currentTimeMillis()
+        database.tagQueries.insertTag(id = 1, name = "Vacation", color = "#FF5722", dateCreated = now)
+        database.tagQueries.insertTag(id = 2, name = "Beach", color = "#2196F3", dateCreated = now)
+        database.tagQueries.insertTag(id = 3, name = "Family", color = "#4CAF50", dateCreated = now)
         
         // Tag photos
         database.photoTagJunctionQueries.addTagToPhoto(photoId = 1, tagId = 1) // Vacation
@@ -373,9 +374,10 @@ class PhotoSearchRepositoryTest {
         repository.insertPhoto(photo3)
         
         // Create tags
-        database.tagQueries.insertTag(id = 1, name = "Vacation", color = "#FF5722")
-        database.tagQueries.insertTag(id = 2, name = "Beach", color = "#2196F3")
-        database.tagQueries.insertTag(id = 3, name = "Family", color = "#4CAF50")
+        val now = System.currentTimeMillis()
+        database.tagQueries.insertTag(id = 1, name = "Vacation", color = "#FF5722", dateCreated = now)
+        database.tagQueries.insertTag(id = 2, name = "Beach", color = "#2196F3", dateCreated = now)
+        database.tagQueries.insertTag(id = 3, name = "Family", color = "#4CAF50", dateCreated = now)
         
         // Tag photos
         database.photoTagJunctionQueries.addTagToPhoto(photoId = 1, tagId = 1)
