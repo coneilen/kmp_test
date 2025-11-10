@@ -25,6 +25,10 @@ SELECT * FROM Tag WHERE name = ?;
 getAllTags:
 SELECT * FROM Tag ORDER BY name ASC;
 
+-- Update tag
+updateTag:
+UPDATE Tag SET name = ?, color = ? WHERE id = ?;
+
 -- Update tag name
 updateTagName:
 UPDATE Tag SET name = ? WHERE id = ?;
@@ -36,6 +40,10 @@ UPDATE Tag SET color = ? WHERE id = ?;
 -- Delete a tag
 deleteTag:
 DELETE FROM Tag WHERE id = ?;
+
+-- Delete all tags (for testing)
+deleteAllTags:
+DELETE FROM Tag;
 
 -- Get tag count
 getTagCount:

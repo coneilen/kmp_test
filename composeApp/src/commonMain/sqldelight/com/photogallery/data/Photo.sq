@@ -119,3 +119,7 @@ INNER JOIN PhotoTagJunction ON Photo.id = PhotoTagJunction.photoId
 WHERE PhotoTagJunction.tagId IN ?
 ORDER BY Photo.dateTaken DESC
 LIMIT ? OFFSET ?;
+
+-- Delete all photos (for testing)
+deleteAllPhotos:
+DELETE FROM Photo;

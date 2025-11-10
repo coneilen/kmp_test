@@ -1,55 +1,60 @@
 package com.photogallery.domain.repository
 
+import com.photogallery.domain.model.Photo
 import com.photogallery.domain.model.Tag
-import kotlinx.coroutines.flow.Flow
 
-/**
- * Repository interface for tag operations.
- * Defines the contract for accessing and managing tag data.
- */
 interface TagRepository {
     /**
-     * Get all tags.
+     * Get all tags, sorted by name alphabetically
      */
     suspend fun getAllTags(): List<Tag>
-
+    
     /**
-     * Get a tag by its ID.
+     * Get a tag by ID
+     * @return Tag if found, null otherwise
      */
     suspend fun getTagById(id: Long): Tag?
-
+    
     /**
-     * Insert a new tag.
+     * Create a new tag
+     * @return Result with created tag or error
      */
-    suspend fun insertTag(tag: Tag): Long
-
+    suspend fun createTag(name: String, color: String): Result<Tag>
+    
     /**
-     * Update an existing tag.
+     * Update an existing tag
+     * @return Result with success or error
      */
-    suspend fun updateTag(tag: Tag)
-
+    suspend fun updateTag(tag: Tag): Result<Unit>
+    
     /**
-     * Delete a tag by ID.
+     * Delete a tag by ID
+     * @return Result with success or error
      */
-    suspend fun deleteTag(id: Long)
-
+    suspend fun deleteTag(id: Long): Result<Unit>
+    
     /**
-     * Get all tags for a photo.
+     * Add a tag to a photo
+     * @return Result with success or error
+     */
+    suspend fun addTagToPhoto(photoId: Long, tagId: Long): Result<Unit>
+    
+    /**
+     * Remove a tag from a photo
+     * @return Result with success or error
+     */
+    suspend fun removeTagFromPhoto(photoId: Long, tagId: Long): Result<Unit>
+    
+    /**
+     * Get all tags for a photo
      */
     suspend fun getTagsForPhoto(photoId: Long): List<Tag>
-
+    
     /**
-     * Add a tag to a photo.
+     * Get all photos with a specific tag
+     * @param tagId ID of the tag
+     * @param limit Maximum number of photos to return
+     * @param offset Number of photos to skip
      */
-    suspend fun addTagToPhoto(photoId: Long, tagId: Long)
-
-    /**
-     * Remove a tag from a photo.
-     */
-    suspend fun removeTagFromPhoto(photoId: Long, tagId: Long)
-
-    /**
-     * Get tags as a Flow for reactive updates.
-     */
-    fun observeTags(): Flow<List<Tag>>
+    suspend fun getPhotosForTag(tagId: Long, limit: Int, offset: Int): List<Photo>
 }

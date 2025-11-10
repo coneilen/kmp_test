@@ -5,11 +5,11 @@ import com.photogallery.data.PhotoDatabase
 import com.photogallery.data.repository.AlbumRepositoryImpl
 import com.photogallery.data.repository.InMemoryPreferencesRepository
 import com.photogallery.data.repository.PhotoRepositoryImpl
-import com.photogallery.data.repository.TagRepositoryImpl
 import com.photogallery.domain.repository.AlbumRepository
 import com.photogallery.domain.repository.PhotoRepository
 import com.photogallery.domain.repository.PreferencesRepository
 import com.photogallery.domain.repository.TagRepository
+import com.photogallery.domain.repository.TagRepositoryImpl
 import com.photogallery.platform.PlatformContext
 import org.koin.core.module.Module
 import org.koin.dsl.module

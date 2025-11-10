@@ -45,6 +45,14 @@ INNER JOIN PhotoTagJunction ON Photo.id = PhotoTagJunction.photoId
 WHERE PhotoTagJunction.tagId = ?
 ORDER BY Photo.dateTaken DESC;
 
+-- Get photos with a specific tag (paginated)
+getPhotosWithTagPaginated:
+SELECT Photo.* FROM Photo
+INNER JOIN PhotoTagJunction ON Photo.id = PhotoTagJunction.photoId
+WHERE PhotoTagJunction.tagId = ?
+ORDER BY Photo.dateTaken DESC
+LIMIT ? OFFSET ?;
+
 -- Get tag count for a photo
 getTagCountForPhoto:
 SELECT COUNT(*) FROM PhotoTagJunction WHERE photoId = ?;
