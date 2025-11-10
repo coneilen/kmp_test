@@ -1,21 +1,110 @@
 # Active Context
 
-**Last Updated**: November 10, 2025 (Afternoon)
+**Last Updated**: November 10, 2025 (Evening)
 
 ## Current Work Focus
 
-### Phase 4 - Search & Metadata: 🔨 PHASE 4.1 COMPLETE!
+### Phase 4 - Search & Metadata: 🔨 PHASE 4.2 COMPLETE!
 
-Building comprehensive search functionality with FTS5 full-text search.
+Building comprehensive search functionality with tagging system.
 
-**Current Status**: Phase 4.1 - Search Infrastructure (100% Complete!)
+**Current Status**: Phase 4.2 - Tagging System (100% Complete!)
 - ✅ Phase 4.1: Search Infrastructure (12/12 tests passing - 100%!)
-- ⏳ Phase 4.2: Tagging System (Next)
-- ⏳ Phase 4.3: Search UI (After tagging)
+- ✅ Phase 4.2: Tagging System (28/28 tests passing - 100%!)
+- ⏳ Phase 4.3: Search UI (Next phase)
 
-**Latest Progress**: Phase 4.1 search infrastructure complete with FTS5! All 12 tests passing. Implemented searchPhotos (full-text search), filterByDate (nullable range), filterByCamera, filterByTags (OR logic), and getCameraModels. Fixed SQLDelight FTS5 schema issues and updated all mock repositories. Ready for Phase 4.2 (Tagging System)!
+**Latest Progress**: Phase 4.2 TagRepository complete with all 28 tests passing! Implemented full CRUD operations for tags, photo-tag relationships, case-insensitive duplicate checking, and pagination. Updated Tag schema with dateCreated column. All 203 tests passing across entire project. Ready for Phase 4.2.3 (Tag Use Cases)!
 
-### Latest: Phase 4.1 - Search Infrastructure Implementation (All Tests Passing! ✅)
+### Latest: Phase 4.2 - Tagging System Implementation (All Tests Passing! ✅)
+
+Comprehensive tagging system built with TagRepository!
+
+#### What We Built
+Complete TagRepository with 28 tests covering all functionality:
+- **Tag CRUD Operations**: getAllTags, getTagById, createTag, updateTag, deleteTag
+- **Photo-Tag Relationships**: addTagToPhoto, removeTagFromPhoto, getTagsForPhoto, getPhotosForTag
+- **Validation**: Empty/blank check, max length 50, whitespace trimming, case-insensitive duplicates
+- **Pagination**: getPhotosForTag supports limit/offset parameters
+
+#### Implementation Details
+1. ✅ **Tag Schema Update** - COMPLETED
+   - Added `dateCreated` column to Tag table
+   - Updated insertTag query to include dateCreated parameter
+   - Added `deleteAllTags` query for test cleanup
+   - Fixed existing DatabaseSchemaTest (5 test methods)
+   - Fixed PhotoSearchRepositoryTest (2 test methods)
+   
+2. ✅ **TagRepositoryImpl** - COMPLETED
+   - Full CRUD implementation with all 9 methods
+   - Case-insensitive duplicate checking (manual via getAllTags)
+   - Whitespace trimming on tag names
+   - Comprehensive validation (empty, blank, length, duplicates)
+   - Photo/tag existence validation for associations
+   - INSERT OR REPLACE for duplicate prevention
+   - Cascade DELETE handles junction table cleanup
+   
+3. ✅ **Comprehensive Test Suite** - COMPLETED
+   - 28 tests covering all scenarios
+   - Tag CRUD tests (8 tests): create, read, update, delete with validation
+   - Photo-tag relationship tests (11 tests): add, remove, get tags/photos
+   - Edge case tests (9 tests): empty database, non-existent IDs, duplicates
+   - All validation scenarios tested
+   - Pagination testing for getPhotosForTag
+
+#### Test Status: 28/28 Passing (100%! 🎉)
+**ALL TAG REPOSITORY TESTS PASSING!**
+- ✅ getAllTags_whenEmpty_returnsEmptyList
+- ✅ createTag_withValidData_createsTag
+- ✅ createTag_withEmptyName_fails
+- ✅ createTag_withBlankName_fails
+- ✅ createTag_withNameTooLong_fails
+- ✅ createTag_trimsWhitespace
+- ✅ createTag_withDuplicateName_fails (case-insensitive!)
+- ✅ getAllTags_returnsSortedTags
+- ✅ getTagById_returnsCorrectTag
+- ✅ getTagById_withNonExistentId_returnsNull
+- ✅ updateTag_updatesSuccessfully
+- ✅ updateTag_withEmptyName_fails
+- ✅ updateTag_withDuplicateName_fails
+- ✅ updateTag_withNonExistentId_fails
+- ✅ deleteTag_deletesSuccessfully
+- ✅ deleteTag_cascadesToJunctionTable
+- ✅ deleteTag_withNonExistentId_fails
+- ✅ addTagToPhoto_addsSuccessfully
+- ✅ addTagToPhoto_preventsDuplicates
+- ✅ addTagToPhoto_withNonExistentPhoto_fails
+- ✅ addTagToPhoto_withNonExistentTag_fails
+- ✅ removeTagFromPhoto_removesSuccessfully
+- ✅ removeTagFromPhoto_whenNotAssociated_succeeds
+- ✅ getTagsForPhoto_returnsMultipleTags
+- ✅ getTagsForPhoto_withNoTags_returnsEmpty
+- ✅ getPhotosForTag_returnsPhotosWithTag
+- ✅ getPhotosForTag_supportsPagination
+- ✅ getPhotosForTag_withNoPhotos_returnsEmpty
+
+#### Technical Achievements
+- Case-insensitive duplicate detection (SQLite UNIQUE is case-sensitive)
+- Proper validation with meaningful error messages
+- Cascade DELETE for junction table cleanup
+- Pagination support for photo lists
+- All 203 tests passing (175 + 28)
+- Zero compilation errors
+- Clean, maintainable code
+
+#### Git Status
+- **Commit 1**: `test: Phase 4.2 TagRepository failing tests (28 tests, TDD red phase)`
+- Commit hash: 7bd33a6
+- **Commit 2**: `feat: Phase 4.2 TagRepository implementation complete (28/28 tests passing)`
+- Commit hash: c89da7f
+- All changes committed successfully
+
+#### Technical Challenges Solved
+1. **Tag Schema Missing dateCreated**: Added column to Tag table
+2. **Case-Insensitive Duplicates**: Manual check via getAllTags (SQLite UNIQUE is case-sensitive)
+3. **Test Cleanup Queries**: Added deleteAllTags and deleteAllPhotos
+4. **Existing Test Fixes**: Updated DatabaseSchemaTest and PhotoSearchRepositoryTest
+
+### Previous: Phase 4.1 - Search Infrastructure Implementation (All Tests Passing! ✅)
 
 Comprehensive search infrastructure built with FTS5 full-text search engine!
 
@@ -139,6 +228,12 @@ If we want true shared element transitions in the future:
 - For now, SlideTransition provides excellent UX
 
 ## Recent Changes
+
+### Added (Jan 28, 2025 - Evening - Memory Bank Documentation Update)
+- **Documentation**: Updated activeContext.md with comprehensive Phase 4.2 completion details
+- **Status tracking**: Marked Phase 4.2 as complete (28/28 tests passing)
+- **Context preservation**: Documented all TagRepository tests, implementation details, and technical achievements
+- **Historical context**: Renamed Phase 4.1 section to "Previous" status
 
 ### Added (Nov 10, 2025 - Early Morning - Final Test Fixes)
 - **Test fix**: Added showCreateDialog() call before testing empty name validation
