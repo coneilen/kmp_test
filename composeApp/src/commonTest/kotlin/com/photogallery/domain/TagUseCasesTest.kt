@@ -1,8 +1,13 @@
 package com.photogallery.domain
 
-import com.photogallery.data.repository.ITagRepository
-import com.photogallery.data.model.Tag
-import com.photogallery.data.model.Photo
+import com.photogallery.domain.repository.TagRepository
+import com.photogallery.domain.model.Tag
+import com.photogallery.domain.model.Photo
+import com.photogallery.domain.tag.GetTagsUseCase
+import com.photogallery.domain.tag.CreateTagUseCase
+import com.photogallery.domain.tag.AddTagToPhotoUseCase
+import com.photogallery.domain.tag.RemoveTagFromPhotoUseCase
+import com.photogallery.domain.tag.DeleteTagUseCase
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -40,8 +45,8 @@ class TagUseCasesTest {
         assertTrue(result.isSuccess)
         val tags = result.getOrNull()!!
         assertEquals(2, tags.size)
-        assertEquals("Vacation", tags[0].name)
-        assertEquals("Family", tags[1].name)
+        assertEquals("Family", tags[0].name) // Sorted alphabetically
+        assertEquals("Vacation", tags[1].name)
     }
     
     @Test
@@ -245,7 +250,7 @@ class TagUseCasesTest {
     
     // ========== Mock Repository ==========
     
-    private class MockTagRepository : ITagRepository {
+    private class MockTagRepository : TagRepository {
         val tags = mutableListOf<Tag>()
         val photoTagMap = mutableMapOf<Long, MutableList<Long>>() // photoId -> list of tagIds
         var shouldThrowError = false
