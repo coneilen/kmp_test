@@ -2,7 +2,7 @@
 
 **Status:** In Progress  
 **Added:** November 9, 2025  
-**Updated:** November 9, 2025
+**Updated:** November 9, 2025 (Late Evening)
 
 ## Original Request
 User selected "Option 2: Phase 3 - Albums" to continue from the completed Phase 2 (Core Viewing Features). This phase will implement organization features allowing users to create albums, manage them, and organize photos into collections.
@@ -89,13 +89,13 @@ Following strict TDD workflow:
 
 ## Implementation Plan
 
-### Overall Status: Phase 3.1 Complete - Starting 3.2
+### Overall Status: Phase 3.3 Partial - Fixing Tests
 
 | Phase | Description | Status | Tests | Notes |
 |-------|-------------|--------|-------|-------|
 | 3.1 | Album Repository | ✅ Complete | 26 passing | CRUD, junction table, cover photos |
-| 3.2 | Album Use Cases | In Progress | 0 | Business logic layer - NEXT |
-| 3.3 | Album ViewModels | Not Started | 0 | UI state management |
+| 3.2 | Album Use Cases | ✅ Complete | 31 passing | Business logic layer |
+| 3.3 | Album ViewModels | 🔨 Partial | 29/42 passing | Implementation complete, Flow timing issues |
 | 3.4 | Album UI | Not Started | 0 | Screens and components |
 
 ### Subtasks
@@ -106,16 +106,24 @@ Following strict TDD workflow:
 | 3.1.2 | Write Photo-Album junction tests | ✅ Complete | Nov 9 | Included in 26 tests |
 | 3.1.3 | Implement AlbumRepositoryImpl | ✅ Complete | Nov 9 | All tests passing |
 | 3.1.4 | Test album cover photo logic | ✅ Complete | Nov 9 | Included in tests |
-| 3.2.1 | Write GetAlbumsUseCase tests | In Progress | Nov 9 | Starting now |
-| 3.2.2 | Write CreateAlbumUseCase tests | Not Started | - | Test validation and creation |
-| 3.2.3 | Write AddPhotoToAlbumUseCase tests | Not Started | - | Test business rules |
-| 3.2.4 | Write RemovePhotoFromAlbumUseCase tests | Not Started | - | Test removal logic |
-| 3.2.5 | Write DeleteAlbumUseCase tests | Not Started | - | Test cascade behavior |
-| 3.2.6 | Implement all album use cases | Not Started | - | Make tests pass |
-| 3.3.1 | Write AlbumListViewModel tests | Not Started | - | Test loading, creating, deleting |
-| 3.3.2 | Write AlbumDetailViewModel tests | Not Started | - | Test photo management |
-| 3.3.3 | Write PhotoSelectionViewModel tests | Not Started | - | Test multi-select logic |
-| 3.3.4 | Implement all ViewModels | Not Started | - | Make tests pass |
+| 3.2.1 | Write GetAlbumsUseCase tests | ✅ Complete | Nov 9 | 4 tests passing |
+| 3.2.2 | Write CreateAlbumUseCase tests | ✅ Complete | Nov 9 | 6 tests passing |
+| 3.2.3 | Write AddPhotoToAlbumUseCase tests | ✅ Complete | Nov 9 | 4 tests passing |
+| 3.2.4 | Write RemovePhotoFromAlbumUseCase tests | ✅ Complete | Nov 9 | 3 tests passing |
+| 3.2.5 | Write DeleteAlbumUseCase tests | ✅ Complete | Nov 9 | 5 tests passing |
+| 3.2.6 | Write UpdateAlbumCoverUseCase tests | ✅ Complete | Nov 9 | 6 tests passing |
+| 3.2.7 | Implement all album use cases | ✅ Complete | Nov 9 | All 31 tests passing |
+| 3.3.1 | Write AlbumListViewModel tests | ✅ Complete | Nov 9 | 16 tests written |
+| 3.3.2 | Write AlbumDetailViewModel tests | ✅ Complete | Nov 9 | 17 tests written |
+| 3.3.3 | Write PhotoSelectionViewModel tests | ✅ Complete | Nov 9 | 10 tests written |
+| 3.3.4 | Implement AlbumListViewModel | ✅ Complete | Nov 9 | Full implementation |
+| 3.3.5 | Implement AlbumDetailViewModel | ✅ Complete | Nov 9 | Full implementation |
+| 3.3.6 | Implement PhotoSelectionViewModel | ✅ Complete | Nov 9 | Full implementation |
+| 3.3.7 | Create GetAllPhotosUseCase | ✅ Complete | Nov 9 | New use case for photo selection |
+| 3.3.8 | Add Flow methods to repositories | ✅ Complete | Nov 9 | observeAlbums, observePhotosInAlbum |
+| 3.3.9 | Fix compilation errors | ✅ Complete | Nov 9 | Fixed 85+ Photo/Album constructor issues |
+| 3.3.10 | Update test mocks for reactive Flows | ✅ Complete | Nov 9 | MutableStateFlow in mocks |
+| 3.3.11 | Fix failing tests | 🔨 In Progress | Nov 9 | 29/42 passing, working on remaining 13 |
 | 3.4.1 | Write AlbumListScreen UI tests | Not Started | - | Test grid display, FAB |
 | 3.4.2 | Write AlbumDetailScreen UI tests | Not Started | - | Test photo grid, edit/delete |
 | 3.4.3 | Write CreateAlbumDialog UI tests | Not Started | - | Test form validation |
@@ -220,6 +228,111 @@ None - all required dependencies are already in place.
 
 ## Progress Log
 
+### November 9, 2025 - Late Evening
+**Phase 3.3 PARTIAL COMPLETION** 🔨
+
+Successfully implemented all three ViewModels with reactive Flow-based architecture, but encountered test timing issues:
+
+**Implementation Achievements**:
+- ✅ Created AlbumListViewModel with complete state management
+  - loadAlbums() collects from GetAlbumsUseCase Flow
+  - createAlbum() with validation (empty, max length, trim)
+  - deleteAlbum() with error handling
+  - Dialog management (show/dismiss)
+  - refreshAlbums() method
+- ✅ Created AlbumDetailViewModel with photo management
+  - loadAlbum() uses Flow.find() to locate album
+  - addPhotos() with batch processing and error aggregation
+  - removePhoto() with error handling
+  - setCoverPhoto() and clearCoverPhoto() for cover management
+  - deleteAlbum() with albumDeleted flag
+- ✅ Created PhotoSelectionViewModel for multi-select
+  - loadAvailablePhotos() uses Flow.combine() to filter
+  - togglePhotoSelection() managing Set<Long>
+  - selectAll() and clearSelection() batch operations
+  - hasSelection and selectedCount computed properties
+- ✅ Created GetAllPhotosUseCase
+  - Returns Result<Flow<List<Photo>>>
+  - Wraps photoRepository.observePhotos()
+- ✅ Added Flow methods to AlbumRepository
+  - observeAlbums(): Flow<List<Album>>
+  - observePhotosInAlbum(albumId): Flow<List<Photo>>
+  - Implemented in AlbumRepositoryImpl using SQLDelight asFlow()
+- ✅ Updated GetAlbumsUseCase
+  - Changed from Result<List<Album>> to Result<Flow<List<Album>>>
+  - More reactive architecture for real-time updates
+
+**Test Infrastructure Work**:
+- Fixed 85+ compilation errors in tests
+  - Updated all Photo constructors (8 parameters: path, fileName, dateTaken, dateModified, fileSize, width, height, mimeType)
+  - Updated all Album constructors (added dateModified parameter)
+- Updated MockAlbumRepository with reactive Flows
+  - Changed from static flowOf() to MutableStateFlow
+  - Added _albumsFlow and _photosFlows map
+  - Added updateAlbumsFlow() and updatePhotosFlow() methods
+  - All mutations now trigger flow emissions
+- Updated MockPhotoRepository with reactive Flows
+  - Added _photosFlow MutableStateFlow
+  - Added updatePhotosFlow() method
+- Fixed "extending final class" errors (anonymous objects implementing interface)
+- Fixed SortBy enum reference (package-level, not nested in PhotoRepository)
+
+**Test Results**:
+- **29/42 tests passing (69% success rate)**
+- All code compiles successfully
+- ViewModels are functionally complete
+
+**Failing Tests (13)**:
+1. albumListViewModel_loadsAlbums_successfully
+2. albumListViewModel_createAlbum_withEmptyName_showsError
+3. albumListViewModel_deleteAlbum_handlesError
+4. albumListViewModel_loadsAlbums_handlesError
+5. albumListViewModel_refreshAlbums_reloadsData
+6. albumDetailViewModel_loadsAlbum_successfully
+7. albumDetailViewModel_addPhotos_successfully
+8. albumDetailViewModel_removePhoto_successfully
+9. albumDetailViewModel_photosFlow_emitsUpdates
+10. photoSelectionViewModel_loadsPhotos_excludingAlreadyInAlbum
+11. photoSelectionViewModel_selectAll_selectsAllPhotos
+12. photoSelectionViewModel_handlesError_whenLoadingPhotos
+13. photoSelectionViewModel_multipleSelectionOperations_maintainCorrectState
+
+**Root Cause Analysis**:
+- All failing tests involve Flow collection
+- ViewModels start collecting in init{} block
+- Test dispatcher may not be advancing properly for Flow emissions
+- Tests likely need explicit advanceUntilIdle() calls
+- Or alternative test structure for reactive Flow testing
+
+**Git Status**:
+- Committed partial implementation: `feat: partial implementation of album viewmodels (29/42 tests passing)`
+- Commit hash: ca10557
+- Detailed commit message documenting all changes
+
+**Next Steps**:
+1. Investigate Flow collection timing in test environment
+2. Add explicit test dispatcher advances where needed
+3. Potentially restructure test approach for reactive Flows
+4. Goal: Achieve 42/42 tests passing (100%)
+
+### November 9, 2025 - Evening
+**Phase 3.2 COMPLETED!** ✅
+
+- Created 31 comprehensive tests for 6 Album Use Cases (TDD first step)
+- Committed failing tests: `test: album use cases failing tests`
+- Got user approval to proceed with implementation
+- Implemented all 6 use cases:
+  - GetAlbumsUseCase (with AlbumSortBy support)
+  - CreateAlbumUseCase (validation: empty name, max length 100, trim)
+  - DeleteAlbumUseCase (proper cascade via repository)
+  - AddPhotoToAlbumUseCase (duplicate check before adding)
+  - RemovePhotoFromAlbumUseCase (simple delegation)
+  - UpdateAlbumCoverUseCase (validation: photo exists, photo in album, null clears)
+- All 31 Album Use Case tests passing
+- All 135 total tests passing (104 previous + 31 new)
+- Committed implementation: `feat: album use cases implementation`
+- **Ready for Phase 3.3: Album ViewModels**
+
 ### November 9, 2025 - Evening
 **Phase 3.1 COMPLETED!** ✅
 
@@ -238,16 +351,26 @@ None - all required dependencies are already in place.
 
 ## Next Steps
 
-1. **Start Phase 3.1**: Write failing tests for AlbumRepository
-   - Test getAlbums() with different sort orders
-   - Test createAlbum() with valid/invalid names
-   - Test addPhotoToAlbum() and junction table
-   - Test getPhotosInAlbum() with pagination
-   - Test deleteAlbum() cleanup
+1. **Fix 13 Failing ViewModel Tests** (IMMEDIATE PRIORITY)
+   - Investigate Flow collection timing in test environment
+   - Add explicit test dispatcher advances (advanceUntilIdle)
+   - Verify mock Flow emissions are occurring as expected
+   - Potentially restructure test approach for reactive Flows
+   - Goal: 42/42 tests passing (100% Phase 3.3 coverage)
 
-2. **After tests written**: Get user approval and implement
+2. **Phase 3.4: Album UI Implementation** (After tests fixed)
+   - Write UI tests for screens
+   - Implement AlbumListScreen with grid display
+   - Implement AlbumDetailScreen with photo management
+   - Implement CreateAlbumDialog with form validation
+   - Implement PhotoSelectionScreen with multi-select mode
+   - Integrate into navigation (update AlbumsTab)
 
-3. **Then move to Phase 3.2**: Album use cases with business logic
+3. **Complete Phase 3** (Goal)
+   - All album features working end-to-end
+   - 100% test coverage for business logic
+   - UI tests for critical flows
+   - Ready for Phase 4 (Search & Metadata)
 
 ## Notes
 

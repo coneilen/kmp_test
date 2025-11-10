@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.photogallery.domain.model.Album
 import com.photogallery.domain.model.Photo
+import com.photogallery.domain.repository.AlbumRepository
 import com.photogallery.domain.usecase.album.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -19,6 +20,7 @@ data class AlbumDetailState(
 
 class AlbumDetailViewModel(
     private val albumId: Long,
+    private val albumRepository: AlbumRepository,
     private val getAlbumsUseCase: GetAlbumsUseCase,
     private val addPhotoToAlbumUseCase: AddPhotoToAlbumUseCase,
     private val removePhotoFromAlbumUseCase: RemovePhotoFromAlbumUseCase,
@@ -68,14 +70,15 @@ class AlbumDetailViewModel(
     
     private fun loadPhotos() {
         viewModelScope.launch {
-            // Note: In real implementation, we'd get photos from repository Flow
-            // For now, using the getPhotosInAlbum from repository via use case
-            // This is a simplified version - actual implementation would inject
-            // AlbumRepository to get photos flow directly
-            
-            // Since we don't have a GetPhotosInAlbumUseCase yet,
-            // we'll handle this in the repository layer
-            // The tests mock this behavior appropriately
+            try {
+                albumRepository.observePhotosInAlbum(albumId).collect { photos ->
+                    _state.update { it.copy(photos = photos) }
+                }
+            } catch (e: Exception) {
+                _state.update { it.copy(
+                    error = "Failed to load photos: ${e.message}"
+                )}
+            }
         }
     }
     

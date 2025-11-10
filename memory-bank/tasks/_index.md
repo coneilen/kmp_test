@@ -1,7 +1,7 @@
 # Tasks Index
 
 ## In Progress
-- [TASK004] Implement Album Management System (Phase 3) - Starting with Album Repository tests
+- [TASK004] Implement Album Management System (Phase 3) - Phase 3.3 partial: 29/42 ViewModel tests passing, fixing Flow timing issues
 
 ## Pending
 
