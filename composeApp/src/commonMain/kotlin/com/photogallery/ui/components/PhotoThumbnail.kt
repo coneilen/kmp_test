@@ -1,7 +1,9 @@
 package com.photogallery.ui.components
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,18 +29,29 @@ import com.photogallery.domain.model.Photo
  *
  * @param photo The photo to display
  * @param onClick Callback when the thumbnail is clicked
+ * @param onLongClick Optional callback when the thumbnail is long-pressed
  * @param modifier Modifier to be applied to the thumbnail
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PhotoThumbnail(
     photo: Photo,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null
 ) {
+    val clickModifier = if (onLongClick != null) {
+        modifier.combinedClickable(
+            onClick = onClick,
+            onLongClick = onLongClick
+        )
+    } else {
+        modifier.clickable(onClick = onClick)
+    }
+    
     Box(
-        modifier = modifier
+        modifier = clickModifier
             .aspectRatio(1f) // Square aspect ratio for grid
-            .clickable(onClick = onClick)
             .background(MaterialTheme.colorScheme.surfaceVariant)
     ) {
         SubcomposeAsyncImage(

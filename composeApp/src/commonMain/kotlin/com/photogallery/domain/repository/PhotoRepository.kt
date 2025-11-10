@@ -52,9 +52,67 @@ interface PhotoRepository {
     fun observePhotos(): Flow<List<Photo>>
 
     /**
-     * Search photos by query.
+     * Search photos using full-text search (FTS5).
+     * Searches across fileName, tags, and camera model.
+     * @param query Search term(s)
+     * @param limit Maximum number of results
+     * @param offset Number of results to skip (pagination)
+     * @return List of matching photos sorted by date taken (descending)
      */
-    suspend fun searchPhotos(query: String): List<Photo>
+    suspend fun searchPhotos(
+        query: String,
+        limit: Int = 50,
+        offset: Int = 0
+    ): List<Photo>
+    
+    /**
+     * Filter photos by date range.
+     * @param startDate Optional start date (inclusive). If null, no lower bound.
+     * @param endDate Optional end date (inclusive). If null, no upper bound.
+     * @param limit Maximum number of results
+     * @param offset Number of results to skip (pagination)
+     * @return List of photos within the date range
+     */
+    suspend fun filterByDate(
+        startDate: Long?,
+        endDate: Long?,
+        limit: Int = 50,
+        offset: Int = 0
+    ): List<Photo>
+    
+    /**
+     * Filter photos by camera model.
+     * @param cameraModel Camera model to filter by
+     * @param limit Maximum number of results
+     * @param offset Number of results to skip (pagination)
+     * @return List of photos taken with the specified camera
+     */
+    suspend fun filterByCamera(
+        cameraModel: String,
+        limit: Int = 50,
+        offset: Int = 0
+    ): List<Photo>
+    
+    /**
+     * Filter photos by tags.
+     * Returns photos that have ANY of the specified tags.
+     * @param tagIds List of tag IDs to filter by
+     * @param limit Maximum number of results
+     * @param offset Number of results to skip (pagination)
+     * @return List of photos with at least one of the specified tags
+     */
+    suspend fun filterByTags(
+        tagIds: List<Long>,
+        limit: Int = 50,
+        offset: Int = 0
+    ): List<Photo>
+    
+    /**
+     * Get all unique camera models from metadata.
+     * Useful for filter UI to show available camera options.
+     * @return List of unique camera model names, sorted alphabetically
+     */
+    suspend fun getCameraModels(): List<String>
 
     /**
      * Get favorite photos.

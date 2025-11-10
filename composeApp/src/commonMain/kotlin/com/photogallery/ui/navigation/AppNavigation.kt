@@ -130,6 +130,7 @@ object HomeTabScreen : Screen {
 
 /**
  * Albums tab - displays user's photo albums.
+ * Wraps content in a Navigator with slide transitions to support navigation between album screens.
  */
 object AlbumsTab : VoyagerTab {
     override val options: TabOptions
@@ -145,7 +146,21 @@ object AlbumsTab : VoyagerTab {
 
     @Composable
     override fun Content() {
-        AlbumsScreen()
+        // Wrap in Navigator with SlideTransition for smooth screen transitions
+        Navigator(AlbumsTabScreen) { navigator ->
+            SlideTransition(navigator)
+        }
+    }
+}
+
+/**
+ * Screen for the albums tab content.
+ * Allows navigation to album detail and photo selection views.
+ */
+object AlbumsTabScreen : Screen {
+    @Composable
+    override fun Content() {
+        com.photogallery.ui.screens.album.AlbumListScreenVoyager().Content()
     }
 }
 

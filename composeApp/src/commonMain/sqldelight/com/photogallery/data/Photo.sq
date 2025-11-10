@@ -101,3 +101,21 @@ SELECT * FROM Photo ORDER BY fileSize DESC LIMIT ? OFFSET ?;
 -- Get photos with pagination and sorting by size ascending
 getPhotosBySizeAsc:
 SELECT * FROM Photo ORDER BY fileSize ASC LIMIT ? OFFSET ?;
+
+-- Filter photos by date range
+-- If startDate is NULL, no lower bound. If endDate is NULL, no upper bound.
+filterPhotosByDateRange:
+SELECT * FROM Photo 
+WHERE (:startDate IS NULL OR dateTaken >= :startDate)
+  AND (:endDate IS NULL OR dateTaken <= :endDate)
+ORDER BY dateTaken DESC
+LIMIT :limit OFFSET :offset;
+
+-- Filter photos by tag(s) - returns photos with ANY of the specified tags
+-- Uses DISTINCT because a photo could match multiple tags
+filterPhotosByTags:
+SELECT DISTINCT Photo.* FROM Photo
+INNER JOIN PhotoTagJunction ON Photo.id = PhotoTagJunction.photoId
+WHERE PhotoTagJunction.tagId IN ?
+ORDER BY Photo.dateTaken DESC
+LIMIT ? OFFSET ?;

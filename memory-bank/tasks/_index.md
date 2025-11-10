@@ -1,7 +1,8 @@
 # Tasks Index
 
 ## In Progress
-- [TASK004] Implement Album Management System (Phase 3) - Phase 3.3 partial: 29/42 ViewModel tests passing, fixing Flow timing issues
+- [TASK004] Implement Album Management System (Phase 3) - Phase 3.4 nearly complete: UI screens created and integrated into navigation, ready for testing
+- [TASK005] Implement Search & Metadata (Phase 4) - Just started, planning FTS5 schema and search infrastructure
 
 ## Pending
 

@@ -35,17 +35,47 @@ val domainModule: Module = module {
     // Image processing
     single { com.photogallery.domain.image.ThumbnailLoader() }
     
-    // Use cases
+    // Photo use cases
     single<com.photogallery.domain.usecase.IPhotoDiscoveryUseCase> { 
         com.photogallery.domain.usecase.PhotoDiscoveryUseCase(get(), get()) 
     }
+    single { com.photogallery.domain.usecase.photo.GetAllPhotosUseCase(get()) }
+    
+    // Album use cases
+    single { com.photogallery.domain.usecase.album.GetAlbumsUseCase(get()) }
+    single { com.photogallery.domain.usecase.album.CreateAlbumUseCase(get()) }
+    single { com.photogallery.domain.usecase.album.DeleteAlbumUseCase(get()) }
+    single { com.photogallery.domain.usecase.album.AddPhotoToAlbumUseCase(get(), get()) }
+    single { com.photogallery.domain.usecase.album.RemovePhotoFromAlbumUseCase(get()) }
+    single { com.photogallery.domain.usecase.album.UpdateAlbumCoverUseCase(get(), get()) }
     
     // Services
     single { com.photogallery.domain.service.PhotoIndexer(get(), get()) }
     
-    // ViewModels
+    // Photo ViewModels
     factory { com.photogallery.ui.screens.gallery.PhotoGalleryViewModel(get(), get()) }
     factory { com.photogallery.presentation.detail.PhotoDetailViewModel(get()) }
+    
+    // Album ViewModels
+    factory { com.photogallery.ui.album.AlbumListViewModel(get(), get(), get()) }
+    factory { (albumId: Long) -> 
+        com.photogallery.ui.album.AlbumDetailViewModel(
+            albumId = albumId,
+            albumRepository = get(),
+            getAlbumsUseCase = get(),
+            addPhotoToAlbumUseCase = get(),
+            removePhotoFromAlbumUseCase = get(),
+            updateAlbumCoverUseCase = get(),
+            deleteAlbumUseCase = get()
+        )
+    }
+    factory { (albumId: Long) ->
+        com.photogallery.ui.album.PhotoSelectionViewModel(
+            albumId = albumId,
+            getAllPhotosUseCase = get(),
+            albumRepository = get()
+        )
+    }
 }
 
 /**
