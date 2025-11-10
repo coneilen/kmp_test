@@ -186,8 +186,8 @@ fun AlbumsScreen() {
 }
 
 /**
- * Placeholder screen for the Search tab.
- * This will be replaced with the actual search UI in Phase 4.
+ * Search tab screen.
+ * Displays search functionality with filters.
  */
 @Composable
 fun SearchScreen() {
@@ -209,10 +209,8 @@ fun SearchScreen() {
             Text("Manage Tags")
         }
         
-        Text(
-            text = "Search functionality coming soon...",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Button(onClick = { navigator.push(com.photogallery.presentation.search.SearchScreenVoyager()) }) {
+            Text("Search Photos")
+        }
     }
 }

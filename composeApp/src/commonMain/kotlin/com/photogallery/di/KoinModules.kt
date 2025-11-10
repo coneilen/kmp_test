@@ -87,6 +87,9 @@ val domainModule: Module = module {
     // Tag ViewModels
     factory { com.photogallery.presentation.tags.TagManagementViewModel(get(), get(), get()) }
     factory { com.photogallery.presentation.tags.PhotoTaggingViewModel(get(), get(), get(), get(), get()) }
+    
+    // Search ViewModels
+    factory { com.photogallery.presentation.search.SearchViewModel(get(), get()) }
 }
 
 /**
