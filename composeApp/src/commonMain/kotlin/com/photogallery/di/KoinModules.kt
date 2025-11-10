@@ -49,6 +49,13 @@ val domainModule: Module = module {
     single { com.photogallery.domain.usecase.album.RemovePhotoFromAlbumUseCase(get()) }
     single { com.photogallery.domain.usecase.album.UpdateAlbumCoverUseCase(get(), get()) }
     
+    // Tag use cases
+    single { com.photogallery.domain.tag.GetTagsUseCase(get()) }
+    single { com.photogallery.domain.tag.CreateTagUseCase(get()) }
+    single { com.photogallery.domain.tag.AddTagToPhotoUseCase(get()) }
+    single { com.photogallery.domain.tag.RemoveTagFromPhotoUseCase(get()) }
+    single { com.photogallery.domain.tag.DeleteTagUseCase(get()) }
+    
     // Services
     single { com.photogallery.domain.service.PhotoIndexer(get(), get()) }
     
@@ -76,6 +83,10 @@ val domainModule: Module = module {
             albumRepository = get()
         )
     }
+    
+    // Tag ViewModels
+    factory { com.photogallery.presentation.tags.TagManagementViewModel(get(), get(), get()) }
+    factory { com.photogallery.presentation.tags.PhotoTaggingViewModel(get(), get(), get(), get(), get()) }
 }
 
 /**

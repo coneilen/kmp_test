@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.*
@@ -17,6 +18,7 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import com.photogallery.domain.model.ViewMode
 import com.photogallery.presentation.detail.PhotoDetailScreen
+import com.photogallery.presentation.tags.TagManagementScreen
 import com.photogallery.ui.screens.gallery.PhotoGalleryUiState
 import com.photogallery.ui.screens.gallery.PhotoGalleryViewModel
 import com.photogallery.ui.screens.gallery.PhotoGridScreen
@@ -189,13 +191,28 @@ fun AlbumsScreen() {
  */
 @Composable
 fun SearchScreen() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
+    val navigator = LocalNavigator.currentOrThrow
+    
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "Search",
+            text = "Search & Organization",
             style = MaterialTheme.typography.headlineMedium
+        )
+        
+        Button(onClick = { navigator.push(TagManagementScreen()) }) {
+            Text("Manage Tags")
+        }
+        
+        Text(
+            text = "Search functionality coming soon...",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

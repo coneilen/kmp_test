@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
@@ -24,6 +25,7 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import coil3.compose.SubcomposeAsyncImage
 import com.photogallery.domain.model.Photo
+import com.photogallery.presentation.tags.PhotoTaggingScreen
 import org.koin.compose.koinInject
 
 /**
@@ -53,7 +55,8 @@ data class PhotoDetailScreen(
             is PhotoDetailUiState.Loaded -> {
                 PhotoDetailContent(
                     photo = currentState.photo,
-                    onBack = { navigator.pop() }
+                    onBack = { navigator.pop() },
+                    onManageTags = { navigator.push(PhotoTaggingScreen(photoId)) }
                 )
             }
             is PhotoDetailUiState.Error -> {
@@ -69,7 +72,8 @@ data class PhotoDetailScreen(
 @Composable
 private fun PhotoDetailContent(
     photo: Photo,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onManageTags: () -> Unit
 ) {
     // State for zoom and pan transformations
     var scale by remember { mutableStateOf(1f) }
@@ -136,6 +140,20 @@ private fun PhotoDetailContent(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "Back",
                 tint = Color.White
+            )
+        }
+        
+        // Tags button overlay
+        IconButton(
+            onClick = onManageTags,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .systemBarsPadding()
+                .padding(8.dp)
+        ) {
+            Text(
+                text = "🏷️",
+                style = MaterialTheme.typography.headlineSmall
             )
         }
     }
