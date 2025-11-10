@@ -606,7 +606,10 @@ class MockAlbumRepository(
         junctions.removeIf { it.first == photoId && it.second == albumId }
     }
 
-    override fun observeAlbums() = kotlinx.coroutines.flow.flowOf(albums.toList())
+    override fun observeAlbums(): kotlinx.coroutines.flow.Flow<List<Album>> {
+        if (shouldThrowError) throw Exception("Repository error")
+        return kotlinx.coroutines.flow.flowOf(albums.toList())
+    }
     
     override fun observePhotosInAlbum(albumId: Long): kotlinx.coroutines.flow.Flow<List<Photo>> {
         val photoIds = junctions.filter { it.second == albumId }.map { it.first }
