@@ -44,7 +44,9 @@ class AlbumUseCasesTest {
 
         // Then
         assertTrue(result.isSuccess)
-        assertEquals(2, result.getOrNull()?.size)
+        val albums = mutableListOf<Album>()
+        result.getOrNull()?.collect { albums.addAll(it) }
+        assertEquals(2, albums.size)
     }
 
     @Test
@@ -58,7 +60,9 @@ class AlbumUseCasesTest {
 
         // Then
         assertTrue(result.isSuccess)
-        assertTrue(result.getOrNull()?.isEmpty() == true)
+        val albums = mutableListOf<Album>()
+        result.getOrNull()?.collect { albums.addAll(it) }
+        assertTrue(albums.isEmpty())
     }
 
     @Test
@@ -602,8 +606,15 @@ class MockAlbumRepository(
         junctions.removeIf { it.first == photoId && it.second == albumId }
     }
 
-    override fun observeAlbums() = throw NotImplementedError()
-    override suspend fun getAlbumCountForPhoto(photoId: Long) = throw NotImplementedError()
+    override fun observeAlbums() = kotlinx.coroutines.flow.flowOf(albums.toList())
+    
+    override fun observePhotosInAlbum(albumId: Long): kotlinx.coroutines.flow.Flow<List<Photo>> {
+        val photoIds = junctions.filter { it.second == albumId }.map { it.first }
+        val photos = photoRepository?.photos?.filter { it.id in photoIds } ?: emptyList()
+        return kotlinx.coroutines.flow.flowOf(photos)
+    }
+    
+    override suspend fun getAlbumCountForPhoto(photoId: Long) = junctions.count { it.first == photoId }
 }
 
 /**

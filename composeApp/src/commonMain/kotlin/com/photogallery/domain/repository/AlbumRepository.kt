@@ -13,6 +13,11 @@ interface AlbumRepository {
      * Get all albums.
      */
     suspend fun getAllAlbums(): List<Album>
+    
+    /**
+     * Get albums as a Flow for reactive updates.
+     */
+    fun observeAlbums(): Flow<List<Album>>
 
     /**
      * Get an album by its ID.
@@ -38,6 +43,11 @@ interface AlbumRepository {
      * Get all photos in an album.
      */
     suspend fun getPhotosInAlbum(albumId: Long): List<Photo>
+    
+    /**
+     * Get photos in an album as a Flow for reactive updates.
+     */
+    fun observePhotosInAlbum(albumId: Long): Flow<List<Photo>>
 
     /**
      * Add a photo to an album.
@@ -48,11 +58,6 @@ interface AlbumRepository {
      * Remove a photo from an album.
      */
     suspend fun removePhotoFromAlbum(photoId: Long, albumId: Long)
-
-    /**
-     * Get albums as a Flow for reactive updates.
-     */
-    fun observeAlbums(): Flow<List<Album>>
 
     /**
      * Get album count for a photo.

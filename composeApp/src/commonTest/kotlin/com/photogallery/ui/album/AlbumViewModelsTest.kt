@@ -23,7 +23,23 @@ class AlbumViewModelsTest {
         val junctions = mutableMapOf<Long, MutableList<Long>>() // albumId -> list of photoIds
         var shouldThrowError = false
         
-        override fun getAllAlbums(): Flow<List<Album>> = flowOf(albums.sortedByDescending { it.dateCreated })
+        private val _albumsFlow = MutableStateFlow<List<Album>>(emptyList())
+        private val _photosFlows = mutableMapOf<Long, MutableStateFlow<List<Photo>>>()
+        
+        override suspend fun getAllAlbums(): List<Album> {
+            if (shouldThrowError) throw Exception("Database error")
+            return albums.sortedByDescending { it.dateCreated }
+        }
+        
+        override fun observeAlbums(): Flow<List<Album>> = _albumsFlow
+        
+        private fun updateAlbumsFlow() {
+            _albumsFlow.value = albums.sortedByDescending { it.dateCreated }
+        }
+        
+        private fun updatePhotosFlow(albumId: Long) {
+            _photosFlows[albumId]?.value = getPhotosInAlbumSync(albumId)
+        }
         
         override suspend fun getAlbumById(id: Long): Album? {
             if (shouldThrowError) throw Exception("Database error")
@@ -35,6 +51,7 @@ class AlbumViewModelsTest {
             val newId = (albums.maxOfOrNull { it.id } ?: 0) + 1
             val newAlbum = album.copy(id = newId)
             albums.add(newAlbum)
+            updateAlbumsFlow()
             return newId
         }
         
@@ -43,6 +60,7 @@ class AlbumViewModelsTest {
             val index = albums.indexOfFirst { it.id == album.id }
             if (index != -1) {
                 albums[index] = album
+                updateAlbumsFlow()
             }
         }
         
@@ -50,33 +68,51 @@ class AlbumViewModelsTest {
             if (shouldThrowError) throw Exception("Database error")
             albums.removeAll { it.id == id }
             junctions.remove(id)
+            updateAlbumsFlow()
         }
         
         override suspend fun addPhotoToAlbum(photoId: Long, albumId: Long) {
             if (shouldThrowError) throw Exception("Database error")
             junctions.getOrPut(albumId) { mutableListOf() }.add(photoId)
+            updatePhotosFlow(albumId)
         }
         
         override suspend fun removePhotoFromAlbum(photoId: Long, albumId: Long) {
             if (shouldThrowError) throw Exception("Database error")
             junctions[albumId]?.remove(photoId)
+            updatePhotosFlow(albumId)
         }
         
-        override fun getPhotosInAlbum(albumId: Long): Flow<List<Photo>> {
+        private fun getPhotosInAlbumSync(albumId: Long): List<Photo> {
             val photoIds = junctions[albumId] ?: emptyList()
-            // Return dummy photos for testing
-            val photos = photoIds.map { photoId ->
+            return photoIds.map { photoId ->
                 Photo(
                     id = photoId,
-                    filePath = "photo_$photoId.jpg",
-                    dateAdded = System.currentTimeMillis(),
+                    path = "photo_$photoId.jpg",
+                    fileName = "photo_$photoId.jpg",
                     dateTaken = System.currentTimeMillis(),
+                    dateModified = System.currentTimeMillis(),
+                    fileSize = 1024000,
                     width = 1920,
                     height = 1080,
-                    size = 1024000
+                    mimeType = "image/jpeg"
                 )
             }
-            return flowOf(photos)
+        }
+        
+        override suspend fun getPhotosInAlbum(albumId: Long): List<Photo> {
+            if (shouldThrowError) throw Exception("Database error")
+            return getPhotosInAlbumSync(albumId)
+        }
+        
+        override fun observePhotosInAlbum(albumId: Long): Flow<List<Photo>> {
+            return _photosFlows.getOrPut(albumId) {
+                MutableStateFlow(getPhotosInAlbumSync(albumId))
+            }
+        }
+        
+        override suspend fun getAlbumCountForPhoto(photoId: Long): Int {
+            return junctions.count { (_, photos) -> photoId in photos }
         }
     }
     
@@ -84,7 +120,18 @@ class AlbumViewModelsTest {
         val photos = mutableListOf<Photo>()
         var shouldThrowError = false
         
-        override fun getAllPhotos(): Flow<List<Photo>> = flowOf(photos)
+        private val _photosFlow = MutableStateFlow<List<Photo>>(emptyList())
+        
+        private fun updatePhotosFlow() {
+            _photosFlow.value = photos.toList()
+        }
+        
+        override suspend fun getAllPhotos(): List<Photo> {
+            if (shouldThrowError) throw Exception("Database error")
+            return photos
+        }
+        
+        override fun observePhotos(): Flow<List<Photo>> = _photosFlow
         
         override suspend fun getPhotoById(id: Long): Photo? {
             if (shouldThrowError) throw Exception("Database error")
@@ -96,12 +143,42 @@ class AlbumViewModelsTest {
             val newId = (photos.maxOfOrNull { it.id } ?: 0) + 1
             val newPhoto = photo.copy(id = newId)
             photos.add(newPhoto)
+            updatePhotosFlow()
             return newId
+        }
+        
+        override suspend fun updatePhoto(photo: Photo) {
+            if (shouldThrowError) throw Exception("Database error")
+            val index = photos.indexOfFirst { it.id == photo.id }
+            if (index != -1) {
+                photos[index] = photo
+                updatePhotosFlow()
+            }
         }
         
         override suspend fun deletePhoto(id: Long) {
             if (shouldThrowError) throw Exception("Database error")
             photos.removeAll { it.id == id }
+            updatePhotosFlow()
+        }
+        
+        override suspend fun getPhotos(limit: Int, offset: Int, sortBy: com.photogallery.domain.repository.SortBy): List<Photo> {
+            return photos
+        }
+        
+        override suspend fun searchPhotos(query: String): List<Photo> {
+            return photos.filter { it.path.contains(query, ignoreCase = true) }
+        }
+        
+        override suspend fun getFavoritePhotos(): List<Photo> {
+            return photos.filter { it.isFavorite }
+        }
+        
+        override suspend fun toggleFavorite(photoId: Long) {
+            val index = photos.indexOfFirst { it.id == photoId }
+            if (index != -1) {
+                photos[index] = photos[index].copy(isFavorite = !photos[index].isFavorite)
+            }
         }
     }
     
@@ -154,8 +231,8 @@ class AlbumViewModelsTest {
     @Test
     fun albumListViewModel_loadsAlbums_successfully() = runTest {
         // Setup albums
-        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L))
-        mockAlbumRepo.albums.add(Album(2, "Family", null, 2000L))
+        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L, 1000L))
+        mockAlbumRepo.albums.add(Album(2, "Family", null, 2000L, 2000L))
         
         val viewModel = AlbumListViewModel(getAlbumsUseCase, createAlbumUseCase, deleteAlbumUseCase)
         advanceUntilIdle()
@@ -245,8 +322,8 @@ class AlbumViewModelsTest {
     
     @Test
     fun albumListViewModel_deleteAlbum_successfully() = runTest {
-        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L))
-        mockAlbumRepo.albums.add(Album(2, "Family", null, 2000L))
+        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L, 1000L))
+        mockAlbumRepo.albums.add(Album(2, "Family", null, 2000L, 2000L))
         
         val viewModel = AlbumListViewModel(getAlbumsUseCase, createAlbumUseCase, deleteAlbumUseCase)
         advanceUntilIdle()
@@ -262,7 +339,7 @@ class AlbumViewModelsTest {
     
     @Test
     fun albumListViewModel_deleteAlbum_handlesError() = runTest {
-        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L))
+        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L, 1000L))
         val viewModel = AlbumListViewModel(getAlbumsUseCase, createAlbumUseCase, deleteAlbumUseCase)
         advanceUntilIdle()
         
@@ -294,7 +371,7 @@ class AlbumViewModelsTest {
         assertEquals(0, viewModel.state.value.albums.size)
         
         // Add albums after initial load
-        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L))
+        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L, 1000L))
         
         viewModel.refreshAlbums()
         advanceUntilIdle()
@@ -306,8 +383,18 @@ class AlbumViewModelsTest {
     fun albumListViewModel_albumsFlow_emitsUpdates() = runTest {
         // Create mock that emits flow updates
         val albumsFlow = MutableStateFlow<List<Album>>(emptyList())
-        val mockRepo = object : MockAlbumRepository() {
-            override fun getAllAlbums(): Flow<List<Album>> = albumsFlow
+        val mockRepo = object : com.photogallery.domain.repository.AlbumRepository {
+            override suspend fun getAllAlbums() = albumsFlow.value
+            override fun observeAlbums() = albumsFlow
+            override suspend fun getAlbumById(id: Long) = null
+            override suspend fun insertAlbum(album: Album) = 0L
+            override suspend fun updateAlbum(album: Album) {}
+            override suspend fun deleteAlbum(id: Long) {}
+            override suspend fun getPhotosInAlbum(albumId: Long) = emptyList<Photo>()
+            override fun observePhotosInAlbum(albumId: Long) = flowOf(emptyList<Photo>())
+            override suspend fun addPhotoToAlbum(photoId: Long, albumId: Long) {}
+            override suspend fun removePhotoFromAlbum(photoId: Long, albumId: Long) {}
+            override suspend fun getAlbumCountForPhoto(photoId: Long) = 0
         }
         
         val useCase = GetAlbumsUseCase(mockRepo)
@@ -315,7 +402,7 @@ class AlbumViewModelsTest {
         advanceUntilIdle()
         
         // Emit new albums
-        albumsFlow.value = listOf(Album(1, "Vacation", null, 1000L))
+        albumsFlow.value = listOf(Album(1, "Vacation", null, 1000L, 1000L))
         advanceUntilIdle()
         
         assertEquals(1, viewModel.state.value.albums.size)
@@ -369,7 +456,7 @@ class AlbumViewModelsTest {
     
     @Test
     fun albumDetailViewModel_loadsAlbum_successfully() = runTest {
-        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L))
+        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L, 1000L))
         mockAlbumRepo.junctions[1] = mutableListOf(10, 20)
         
         val viewModel = AlbumDetailViewModel(
@@ -411,7 +498,7 @@ class AlbumViewModelsTest {
     
     @Test
     fun albumDetailViewModel_showPhotoSelection_updatesState() = runTest {
-        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L))
+        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L, 1000L))
         
         val viewModel = AlbumDetailViewModel(
             albumId = 1,
@@ -430,7 +517,7 @@ class AlbumViewModelsTest {
     
     @Test
     fun albumDetailViewModel_dismissPhotoSelection_updatesState() = runTest {
-        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L))
+        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L, 1000L))
         
         val viewModel = AlbumDetailViewModel(
             albumId = 1,
@@ -450,9 +537,9 @@ class AlbumViewModelsTest {
     
     @Test
     fun albumDetailViewModel_addPhotos_successfully() = runTest {
-        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L))
-        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", 1000L, 1000L, 1920, 1080, 1024000))
-        mockPhotoRepo.photos.add(Photo(20, "photo20.jpg", 2000L, 2000L, 1920, 1080, 1024000))
+        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L, 1000L))
+        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", "photo10.jpg", 1000L, 1000L, 1024000, 1920, 1080, "image/jpeg"))
+        mockPhotoRepo.photos.add(Photo(20, "photo20.jpg", "photo20.jpg", 2000L, 2000L, 1024000, 1920, 1080, "image/jpeg"))
         
         val viewModel = AlbumDetailViewModel(
             albumId = 1,
@@ -475,7 +562,7 @@ class AlbumViewModelsTest {
     
     @Test
     fun albumDetailViewModel_addPhotos_withInvalidPhoto_showsError() = runTest {
-        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L))
+        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L, 1000L))
         
         val viewModel = AlbumDetailViewModel(
             albumId = 1,
@@ -498,10 +585,10 @@ class AlbumViewModelsTest {
     
     @Test
     fun albumDetailViewModel_removePhoto_successfully() = runTest {
-        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L))
+        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L, 1000L))
         mockAlbumRepo.junctions[1] = mutableListOf(10, 20)
-        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", 1000L, 1000L, 1920, 1080, 1024000))
-        mockPhotoRepo.photos.add(Photo(20, "photo20.jpg", 2000L, 2000L, 1920, 1080, 1024000))
+        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", "photo10.jpg", 1000L, 1000L, 1024000, 1920, 1080, "image/jpeg"))
+        mockPhotoRepo.photos.add(Photo(20, "photo20.jpg", "photo20.jpg", 2000L, 2000L, 1024000, 1920, 1080, "image/jpeg"))
         
         val viewModel = AlbumDetailViewModel(
             albumId = 1,
@@ -525,9 +612,9 @@ class AlbumViewModelsTest {
     
     @Test
     fun albumDetailViewModel_setCoverPhoto_successfully() = runTest {
-        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L))
+        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L, 1000L))
         mockAlbumRepo.junctions[1] = mutableListOf(10, 20)
-        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", 1000L, 1000L, 1920, 1080, 1024000))
+        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", "photo10.jpg", 1000L, 1000L, 1024000, 1920, 1080, "image/jpeg"))
         
         val viewModel = AlbumDetailViewModel(
             albumId = 1,
@@ -549,8 +636,8 @@ class AlbumViewModelsTest {
     
     @Test
     fun albumDetailViewModel_setCoverPhoto_photoNotInAlbum_showsError() = runTest {
-        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L))
-        mockPhotoRepo.photos.add(Photo(999, "photo999.jpg", 1000L, 1000L, 1920, 1080, 1024000))
+        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L, 1000L))
+        mockPhotoRepo.photos.add(Photo(999, "photo999.jpg", "photo999.jpg", 1000L, 1000L, 1024000, 1920, 1080, "image/jpeg"))
         
         val viewModel = AlbumDetailViewModel(
             albumId = 1,
@@ -572,7 +659,7 @@ class AlbumViewModelsTest {
     
     @Test
     fun albumDetailViewModel_clearCoverPhoto_successfully() = runTest {
-        mockAlbumRepo.albums.add(Album(1, "Vacation", 10L, 1000L))
+        mockAlbumRepo.albums.add(Album(1, "Vacation", 10L, 1000L, 1000L))
         
         val viewModel = AlbumDetailViewModel(
             albumId = 1,
@@ -594,7 +681,7 @@ class AlbumViewModelsTest {
     
     @Test
     fun albumDetailViewModel_deleteAlbum_successfully() = runTest {
-        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L))
+        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L, 1000L))
         
         val viewModel = AlbumDetailViewModel(
             albumId = 1,
@@ -616,7 +703,7 @@ class AlbumViewModelsTest {
     
     @Test
     fun albumDetailViewModel_deleteAlbum_handlesError() = runTest {
-        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L))
+        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L, 1000L))
         
         val viewModel = AlbumDetailViewModel(
             albumId = 1,
@@ -639,7 +726,7 @@ class AlbumViewModelsTest {
     
     @Test
     fun albumDetailViewModel_clearError_clearsError() = runTest {
-        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L))
+        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L, 1000L))
         
         val viewModel = AlbumDetailViewModel(
             albumId = 999,
@@ -661,10 +748,21 @@ class AlbumViewModelsTest {
     fun albumDetailViewModel_photosFlow_emitsUpdates() = runTest {
         // Create mock that emits flow updates
         val photosFlow = MutableStateFlow<List<Photo>>(emptyList())
-        val mockRepo = object : MockAlbumRepository() {
-            override fun getPhotosInAlbum(albumId: Long): Flow<List<Photo>> = photosFlow
+        val mockRepo = object : com.photogallery.domain.repository.AlbumRepository {
+            val albums = mutableListOf<Album>()
+            override suspend fun getAllAlbums() = albums.toList()
+            override fun observeAlbums() = flowOf(albums.toList())
+            override suspend fun getAlbumById(id: Long) = albums.find { it.id == id }
+            override suspend fun insertAlbum(album: Album) = 0L
+            override suspend fun updateAlbum(album: Album) {}
+            override suspend fun deleteAlbum(id: Long) {}
+            override suspend fun getPhotosInAlbum(albumId: Long) = photosFlow.value
+            override fun observePhotosInAlbum(albumId: Long) = photosFlow
+            override suspend fun addPhotoToAlbum(photoId: Long, albumId: Long) {}
+            override suspend fun removePhotoFromAlbum(photoId: Long, albumId: Long) {}
+            override suspend fun getAlbumCountForPhoto(photoId: Long) = 0
         }
-        mockRepo.albums.add(Album(1, "Vacation", null, 1000L))
+        mockRepo.albums.add(Album(1, "Vacation", null, 1000L, 1000L))
         
         val useCase = GetAlbumsUseCase(mockRepo)
         val viewModel = AlbumDetailViewModel(
@@ -678,7 +776,7 @@ class AlbumViewModelsTest {
         advanceUntilIdle()
         
         // Emit new photos
-        photosFlow.value = listOf(Photo(10, "photo10.jpg", 1000L, 1000L, 1920, 1080, 1024000))
+        photosFlow.value = listOf(Photo(10, "photo10.jpg", "photo10.jpg", 1000L, 1000L, 1024000, 1920, 1080, "image/jpeg"))
         advanceUntilIdle()
         
         assertEquals(1, viewModel.state.value.photos.size)
@@ -686,9 +784,9 @@ class AlbumViewModelsTest {
     
     @Test
     fun albumDetailViewModel_multipleOperations_maintainCorrectState() = runTest {
-        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L))
-        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", 1000L, 1000L, 1920, 1080, 1024000))
-        mockPhotoRepo.photos.add(Photo(20, "photo20.jpg", 2000L, 2000L, 1920, 1080, 1024000))
+        mockAlbumRepo.albums.add(Album(1, "Vacation", null, 1000L, 1000L))
+        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", "photo10.jpg", 1000L, 1000L, 1024000, 1920, 1080, "image/jpeg"))
+        mockPhotoRepo.photos.add(Photo(20, "photo20.jpg", "photo20.jpg", 2000L, 2000L, 1024000, 1920, 1080, "image/jpeg"))
         
         val viewModel = AlbumDetailViewModel(
             albumId = 1,
@@ -721,9 +819,9 @@ class AlbumViewModelsTest {
     
     @Test
     fun albumDetailViewModel_removeCoverPhoto_clearsCover() = runTest {
-        mockAlbumRepo.albums.add(Album(1, "Vacation", 10L, 1000L))
+        mockAlbumRepo.albums.add(Album(1, "Vacation", 10L, 1000L, 1000L))
         mockAlbumRepo.junctions[1] = mutableListOf(10)
-        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", 1000L, 1000L, 1920, 1080, 1024000))
+        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", "photo10.jpg", 1000L, 1000L, 1024000, 1920, 1080, "image/jpeg"))
         
         val viewModel = AlbumDetailViewModel(
             albumId = 1,
@@ -764,9 +862,9 @@ class AlbumViewModelsTest {
     
     @Test
     fun photoSelectionViewModel_loadsPhotos_excludingAlreadyInAlbum() = runTest {
-        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", 1000L, 1000L, 1920, 1080, 1024000))
-        mockPhotoRepo.photos.add(Photo(20, "photo20.jpg", 2000L, 2000L, 1920, 1080, 1024000))
-        mockPhotoRepo.photos.add(Photo(30, "photo30.jpg", 3000L, 3000L, 1920, 1080, 1024000))
+        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", "photo10.jpg", 1000L, 1000L, 1024000, 1920, 1080, "image/jpeg"))
+        mockPhotoRepo.photos.add(Photo(20, "photo20.jpg", "photo20.jpg", 2000L, 2000L, 1024000, 1920, 1080, "image/jpeg"))
+        mockPhotoRepo.photos.add(Photo(30, "photo30.jpg", "photo30.jpg", 3000L, 3000L, 1024000, 1920, 1080, "image/jpeg"))
         mockAlbumRepo.junctions[1] = mutableListOf(10) // Photo 10 already in album
         
         val getAllPhotosUseCase = com.photogallery.domain.usecase.photo.GetAllPhotosUseCase(mockPhotoRepo)
@@ -782,7 +880,7 @@ class AlbumViewModelsTest {
     
     @Test
     fun photoSelectionViewModel_toggleSelection_addsPhoto() = runTest {
-        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", 1000L, 1000L, 1920, 1080, 1024000))
+        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", "photo10.jpg", 1000L, 1000L, 1024000, 1920, 1080, "image/jpeg"))
         
         val getAllPhotosUseCase = com.photogallery.domain.usecase.photo.GetAllPhotosUseCase(mockPhotoRepo)
         val viewModel = PhotoSelectionViewModel(albumId = 1, getAllPhotosUseCase, mockAlbumRepo)
@@ -795,7 +893,7 @@ class AlbumViewModelsTest {
     
     @Test
     fun photoSelectionViewModel_toggleSelection_removesPhoto() = runTest {
-        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", 1000L, 1000L, 1920, 1080, 1024000))
+        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", "photo10.jpg", 1000L, 1000L, 1024000, 1920, 1080, "image/jpeg"))
         
         val getAllPhotosUseCase = com.photogallery.domain.usecase.photo.GetAllPhotosUseCase(mockPhotoRepo)
         val viewModel = PhotoSelectionViewModel(albumId = 1, getAllPhotosUseCase, mockAlbumRepo)
@@ -810,8 +908,8 @@ class AlbumViewModelsTest {
     
     @Test
     fun photoSelectionViewModel_selectAll_selectsAllPhotos() = runTest {
-        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", 1000L, 1000L, 1920, 1080, 1024000))
-        mockPhotoRepo.photos.add(Photo(20, "photo20.jpg", 2000L, 2000L, 1920, 1080, 1024000))
+        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", "photo10.jpg", 1000L, 1000L, 1024000, 1920, 1080, "image/jpeg"))
+        mockPhotoRepo.photos.add(Photo(20, "photo20.jpg", "photo20.jpg", 2000L, 2000L, 1024000, 1920, 1080, "image/jpeg"))
         
         val getAllPhotosUseCase = com.photogallery.domain.usecase.photo.GetAllPhotosUseCase(mockPhotoRepo)
         val viewModel = PhotoSelectionViewModel(albumId = 1, getAllPhotosUseCase, mockAlbumRepo)
@@ -827,7 +925,7 @@ class AlbumViewModelsTest {
     
     @Test
     fun photoSelectionViewModel_clearSelection_clearsAllSelections() = runTest {
-        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", 1000L, 1000L, 1920, 1080, 1024000))
+        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", "photo10.jpg", 1000L, 1000L, 1024000, 1920, 1080, "image/jpeg"))
         
         val getAllPhotosUseCase = com.photogallery.domain.usecase.photo.GetAllPhotosUseCase(mockPhotoRepo)
         val viewModel = PhotoSelectionViewModel(albumId = 1, getAllPhotosUseCase, mockAlbumRepo)
@@ -842,7 +940,7 @@ class AlbumViewModelsTest {
     
     @Test
     fun photoSelectionViewModel_hasSelection_returnsTrueWhenPhotosSelected() = runTest {
-        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", 1000L, 1000L, 1920, 1080, 1024000))
+        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", "photo10.jpg", 1000L, 1000L, 1024000, 1920, 1080, "image/jpeg"))
         
         val getAllPhotosUseCase = com.photogallery.domain.usecase.photo.GetAllPhotosUseCase(mockPhotoRepo)
         val viewModel = PhotoSelectionViewModel(albumId = 1, getAllPhotosUseCase, mockAlbumRepo)
@@ -856,8 +954,8 @@ class AlbumViewModelsTest {
     
     @Test
     fun photoSelectionViewModel_getSelectedCount_returnsCorrectCount() = runTest {
-        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", 1000L, 1000L, 1920, 1080, 1024000))
-        mockPhotoRepo.photos.add(Photo(20, "photo20.jpg", 2000L, 2000L, 1920, 1080, 1024000))
+        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", "photo10.jpg", 1000L, 1000L, 1024000, 1920, 1080, "image/jpeg"))
+        mockPhotoRepo.photos.add(Photo(20, "photo20.jpg", "photo20.jpg", 2000L, 2000L, 1024000, 1920, 1080, "image/jpeg"))
         
         val getAllPhotosUseCase = com.photogallery.domain.usecase.photo.GetAllPhotosUseCase(mockPhotoRepo)
         val viewModel = PhotoSelectionViewModel(albumId = 1, getAllPhotosUseCase, mockAlbumRepo)
@@ -874,7 +972,7 @@ class AlbumViewModelsTest {
     
     @Test
     fun photoSelectionViewModel_isPhotoSelected_returnsCorrectValue() = runTest {
-        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", 1000L, 1000L, 1920, 1080, 1024000))
+        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", "photo10.jpg", 1000L, 1000L, 1024000, 1920, 1080, "image/jpeg"))
         
         val getAllPhotosUseCase = com.photogallery.domain.usecase.photo.GetAllPhotosUseCase(mockPhotoRepo)
         val viewModel = PhotoSelectionViewModel(albumId = 1, getAllPhotosUseCase, mockAlbumRepo)
@@ -903,9 +1001,9 @@ class AlbumViewModelsTest {
     
     @Test
     fun photoSelectionViewModel_multipleSelectionOperations_maintainCorrectState() = runTest {
-        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", 1000L, 1000L, 1920, 1080, 1024000))
-        mockPhotoRepo.photos.add(Photo(20, "photo20.jpg", 2000L, 2000L, 1920, 1080, 1024000))
-        mockPhotoRepo.photos.add(Photo(30, "photo30.jpg", 3000L, 3000L, 1920, 1080, 1024000))
+        mockPhotoRepo.photos.add(Photo(10, "photo10.jpg", "photo10.jpg", 1000L, 1000L, 1024000, 1920, 1080, "image/jpeg"))
+        mockPhotoRepo.photos.add(Photo(20, "photo20.jpg", "photo20.jpg", 2000L, 2000L, 1024000, 1920, 1080, "image/jpeg"))
+        mockPhotoRepo.photos.add(Photo(30, "photo30.jpg", "photo30.jpg", 3000L, 3000L, 1024000, 1920, 1080, "image/jpeg"))
         
         val getAllPhotosUseCase = com.photogallery.domain.usecase.photo.GetAllPhotosUseCase(mockPhotoRepo)
         val viewModel = PhotoSelectionViewModel(albumId = 1, getAllPhotosUseCase, mockAlbumRepo)

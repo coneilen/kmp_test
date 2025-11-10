@@ -2,12 +2,13 @@ package com.photogallery.domain.usecase.album
 
 import com.photogallery.domain.model.Album
 import com.photogallery.domain.repository.AlbumRepository
+import kotlinx.coroutines.flow.Flow
 
 /**
- * Use case to retrieve all albums.
+ * Use case to retrieve all albums as a reactive Flow.
  * 
  * Business Logic:
- * - Fetches all albums from repository
+ * - Fetches all albums from repository as a Flow
  * - Returns albums sorted by date created (handled by repository)
  * - Handles repository errors gracefully
  * 
@@ -19,12 +20,12 @@ class GetAlbumsUseCase(
     /**
      * Execute the use case.
      * 
-     * @return Result<List<Album>> containing albums or error
+     * @return Result<Flow<List<Album>>> containing Flow of albums or error
      */
-    suspend operator fun invoke(): Result<List<Album>> {
+    suspend operator fun invoke(): Result<Flow<List<Album>>> {
         return try {
-            val albums = repository.getAllAlbums()
-            Result.success(albums)
+            val albumsFlow = repository.observeAlbums()
+            Result.success(albumsFlow)
         } catch (e: Exception) {
             Result.failure(e)
         }

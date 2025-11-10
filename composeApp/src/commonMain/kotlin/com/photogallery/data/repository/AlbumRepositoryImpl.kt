@@ -96,6 +96,26 @@ class AlbumRepositoryImpl(
             .map { list -> list.map { it.toDomainModel() } }
     }
     
+    override fun observePhotosInAlbum(albumId: Long): Flow<List<Photo>> {
+        return junctionQueries.getPhotosInAlbum(albumId)
+            .asFlow()
+            .mapToList(Dispatchers.Default)
+            .map { list -> list.map { photo ->
+                Photo(
+                    id = photo.id,
+                    path = photo.path,
+                    fileName = photo.fileName,
+                    dateTaken = photo.dateTaken,
+                    dateModified = photo.dateModified,
+                    fileSize = photo.fileSize,
+                    width = photo.width.toInt(),
+                    height = photo.height.toInt(),
+                    mimeType = photo.mimeType,
+                    isFavorite = photo.isFavorite == 1L
+                )
+            }}
+    }
+    
     override suspend fun getAlbumCountForPhoto(photoId: Long): Int {
         return junctionQueries.getAlbumsContainingPhoto(photoId)
             .executeAsList()
