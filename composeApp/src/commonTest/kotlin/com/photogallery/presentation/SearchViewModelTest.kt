@@ -232,8 +232,9 @@ class SearchViewModelTest {
     // Test 9: Load more results (pagination)
     @Test
     fun searchViewModel_loadMore_loadsPaginatedResults() = runTest {
+        // Set up 50 initial results (full page) + 10 more for second page
         photoRepository.setSearchResults(
-            List(20) { createTestPhoto(it.toLong()) }
+            List(50) { createTestPhoto(it.toLong()) }
         )
         
         viewModel.uiState.test {
@@ -247,17 +248,18 @@ class SearchViewModelTest {
             
             val firstResults = awaitItem()
             assertTrue(firstResults is SearchUiState.Results)
-            assertEquals(20, (firstResults as SearchUiState.Results).photos.size)
-            assertTrue(firstResults.hasMore)
+            assertEquals(50, (firstResults as SearchUiState.Results).photos.size)
+            assertTrue(firstResults.hasMore) // Full page means might be more
             
-            // Load more
-            photoRepository.addSearchResults(List(10) { createTestPhoto((20 + it).toLong()) })
+            // Load more - add 10 more results to simulate more data
+            photoRepository.addSearchResults(List(10) { createTestPhoto((50 + it).toLong()) })
             viewModel.loadMore()
             testDispatcher.scheduler.advanceUntilIdle()
             
             val moreResults = awaitItem()
             assertTrue(moreResults is SearchUiState.Results)
-            assertEquals(30, (moreResults as SearchUiState.Results).photos.size)
+            assertEquals(60, (moreResults as SearchUiState.Results).photos.size)
+            assertFalse((moreResults as SearchUiState.Results).hasMore) // Partial page means no more
         }
     }
     
