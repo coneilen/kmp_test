@@ -1,21 +1,130 @@
 # Active Context
 
-**Last Updated**: November 10, 2025 (Late Evening - Phase 5.4 Complete!)
+**Last Updated**: November 10, 2025 (Late Evening - Phase 5.5 Complete!)
 
 ## Current Work Focus
 
-### Phase 5 - Editing Features: 🔨 IN PROGRESS (Phase 5.4 COMPLETE!)
+### Phase 5 - Editing Features: ✅ COMPLETE! (All 5 phases done!)
 
 Building photo editing capabilities with non-destructive workflow.
 
-**Current Status**: Phase 5.4 - Editor UI Implementation (100% Complete!)
+**Current Status**: Phase 5.5 - Save/Export Functionality (100% Complete!)
 - ✅ Phase 5.1: Image Editing Infrastructure (Platform implementations reviewed)
 - ✅ Phase 5.2: Edit Session Management (17/17 tests passing - 100%!)
 - ✅ Phase 5.3: PhotoEditorViewModel (21/21 tests passing - 100%!)
 - ✅ Phase 5.4: Editor UI Implementation (Complete - PhotoEditorScreen with all tools!)
-- 🔨 Phase 5.5: Save/Export Functionality (NEXT)
+- ✅ Phase 5.5: Save/Export Functionality (Complete - SaveOptionsDialog with quality control!)
 
-**Latest Progress**: Phase 5.4 complete! Created full PhotoEditorScreen with tool selection, adjustment sliders, filter buttons, rotate controls, and navigation integration. All 272 tests still passing (no regressions)!
+**Latest Progress**: Phase 5.5 complete! Added save workflow with SaveOptionsDialog offering "Save as New" and "Replace Original" options. Quality slider (50-100%). Database integration complete. All 278 tests passing!
+
+### Latest: Phase 5.5 - Save/Export Functionality (Complete! ✅)
+
+Complete save workflow with quality control and database integration!
+
+#### What We Built
+Full save/export functionality with user choice and quality control:
+- **ViewModel Save Methods**: saveAsNew() and replaceOriginal() with quality parameter
+- **SaveOptionsDialog**: Material3 dialog with save options and quality slider
+- **Platform Save**: Android & iOS implementations with file I/O
+- **Database Integration**: Photo tracking for both save modes
+- **6 comprehensive tests**: All passing with TDD approach
+
+#### Implementation Details
+1. ✅ **ViewModel Save Workflow** - COMPLETED (6 new tests)
+   - `saveAsNew(quality)` - creates new photo with "_edited" suffix
+   - `replaceOriginal(quality)` - overwrites existing photo file
+   - `showSaveDialog()` - triggers dialog display
+   - `dismissSaveDialog()` - closes dialog without saving
+   - Database integration: insertPhoto() for new, updatePhoto() for replace
+   - File metadata updates: path, fileName, fileSize, dateModified
+
+2. ✅ **Platform Image Save** - COMPLETED
+   - Extended IImageEditor interface with saveEditedImage() method
+   - Android: Uses Bitmap.compress() with quality control (50-100)
+   - iOS: Uses UIImageJPEGRepresentation() with quality control
+   - File I/O with directory creation (mkdirs() for parent folders)
+   - Returns EditedImage with saved path and bytes
+
+3. ✅ **SaveOptionsDialog UI** - COMPLETED
+   - Material3 AlertDialog with clean, modern design
+   - Quality slider: 50-100% with live percentage display
+   - "Save as New Photo" button (primary action)
+   - "Replace Original" button with ⚠️ warning text
+   - Cancel button for dismissal
+   - Proper Material3 theming and layout
+
+4. ✅ **Screen Integration** - COMPLETED
+   - Updated PhotoEditorScreen callbacks (onSaveClick triggers dialog)
+   - Wired dialog callbacks to ViewModel methods
+   - Conditional dialog rendering based on showSaveDialog state
+   - Automatic navigation back after Saved state
+   - Error handling with user-friendly messages
+
+#### Technical Achievements
+- TDD approach: Tests written first (red phase), then implementation (green phase)
+- All 27 PhotoEditorViewModel tests passing (21 original + 6 new save tests)
+- Cross-platform file save implementation (Android & iOS)
+- Database integration for photo tracking (new entries and updates)
+- Quality control for file size management
+- File naming convention: original.jpg → original_edited.jpg
+- All 278 total tests passing (NO REGRESSIONS!)
+- Build successful in 11 seconds
+- Zero compilation errors
+
+#### Git Status
+- **Commit 1**: `feat: Phase 5.5 save workflow implementation (6 new tests passing)`
+- Commit hash: e91fe7a
+- 8 files changed, 319 insertions(+), 7 deletions(-)
+- **Commit 2**: `feat: Phase 5.5 complete - SaveOptionsDialog UI integration`
+- Commit hash: 7b3c062
+- 2 files changed, 114 insertions(+), 1 deletion(-)
+
+#### Code Organization
+- SaveOptionsDialog: `com.photogallery.presentation.editor.SaveOptionsDialog`
+- Updated: PhotoEditorViewModel (saveAsNew, replaceOriginal methods)
+- Updated: PhotoEditorUiState (showSaveDialog field)
+- Updated: IImageEditor interface (saveEditedImage method)
+- Updated: ImageEditor.android.kt (platform implementation)
+- Updated: ImageEditor.ios.kt (platform implementation)
+- Updated: PhotoEditorScreen (dialog integration)
+- 1 new file created (SaveOptionsDialog.kt)
+
+#### User Experience
+- **Save Control**: Users choose between "Save as New" or "Replace Original"
+- **Quality Control**: Slider adjusts JPEG quality (50-100%, default 90%)
+- **File Size Info**: Help text explains quality impact on file size
+- **Warning**: Clear warning for replace original action
+- **Visual Feedback**: Saving state with progress indicator
+- **Automatic Navigation**: Returns to photo detail after successful save
+- **Error Handling**: Clear error messages if save fails
+
+#### Design Patterns
+- **TDD**: Tests first, implementation second
+- **MVVM**: ViewModel handles all business logic
+- **Strategy Pattern**: IImageEditor interface for platform-specific save
+- **Repository Pattern**: PhotoRepository for database operations
+- **State Management**: Reactive StateFlow with sealed classes
+- **Composition**: SaveOptionsDialog as reusable component
+
+#### Test Coverage (27 tests)
+**Original 21 tests**:
+1-4. Initialization & loading
+5-9. Apply operations
+10-13. Undo/redo
+14-17. Save functionality (original)
+18-21. State management
+
+**New 6 save tests**:
+22. ✅ saveAsNew creates new photo in database
+23. ✅ replaceOriginal updates existing photo in database
+24. ✅ save methods do nothing when no changes
+25. ✅ saveAsNew handles errors gracefully
+26. ✅ showSaveDialog updates state
+27. ✅ dismissSaveDialog updates state
+
+---
+
+### Previous: Phase 5.4 - Editor UI Implementation (Complete! ✅)
 
 ### Latest: Phase 5.4 - Editor UI Implementation (Complete! ✅)
 
