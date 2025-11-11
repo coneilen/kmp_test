@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.IconButton
@@ -26,8 +27,10 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import coil3.compose.SubcomposeAsyncImage
 import com.photogallery.domain.model.Photo
+import com.photogallery.platform.IShareHandler
 import com.photogallery.presentation.editor.PhotoEditorScreen
 import com.photogallery.presentation.tags.PhotoTaggingScreen
+import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
 /**
@@ -43,6 +46,8 @@ data class PhotoDetailScreen(
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val viewModel: PhotoDetailViewModel = koinInject()
+        val shareHandler: IShareHandler = koinInject()
+        val scope = rememberCoroutineScope()
         
         LaunchedEffect(photoId) {
             viewModel.loadPhoto(photoId)
@@ -59,7 +64,15 @@ data class PhotoDetailScreen(
                     photo = currentState.photo,
                     onBack = { navigator.pop() },
                     onManageTags = { navigator.push(PhotoTaggingScreen(photoId)) },
-                    onEdit = { navigator.push(PhotoEditorScreen(photoId)) }
+                    onEdit = { navigator.push(PhotoEditorScreen(photoId)) },
+                    onShare = {
+                        scope.launch {
+                            shareHandler.sharePhoto(
+                                photoPath = currentState.photo.path,
+                                mimeType = currentState.photo.mimeType
+                            )
+                        }
+                    }
                 )
             }
             is PhotoDetailUiState.Error -> {
@@ -77,7 +90,8 @@ private fun PhotoDetailContent(
     photo: Photo,
     onBack: () -> Unit,
     onManageTags: () -> Unit,
-    onEdit: () -> Unit
+    onEdit: () -> Unit,
+    onShare: () -> Unit
 ) {
     // State for zoom and pan transformations
     var scale by remember { mutableStateOf(1f) }
@@ -154,11 +168,27 @@ private fun PhotoDetailContent(
                 .align(Alignment.TopEnd)
                 .systemBarsPadding()
                 .padding(8.dp)
-                .padding(end = 48.dp) // Space for tags button
+                .padding(end = 96.dp) // Space for share and tags buttons
         ) {
             Icon(
                 imageVector = Icons.Default.Edit,
                 contentDescription = "Edit",
+                tint = Color.White
+            )
+        }
+        
+        // Share button overlay
+        IconButton(
+            onClick = onShare,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .systemBarsPadding()
+                .padding(8.dp)
+                .padding(end = 48.dp) // Space for tags button
+        ) {
+            Icon(
+                imageVector = Icons.Default.Share,
+                contentDescription = "Share",
                 tint = Color.White
             )
         }
