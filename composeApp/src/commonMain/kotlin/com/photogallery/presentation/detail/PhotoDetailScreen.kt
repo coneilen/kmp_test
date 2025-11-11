@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.IconButton
@@ -25,6 +26,7 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import coil3.compose.SubcomposeAsyncImage
 import com.photogallery.domain.model.Photo
+import com.photogallery.presentation.editor.PhotoEditorScreen
 import com.photogallery.presentation.tags.PhotoTaggingScreen
 import org.koin.compose.koinInject
 
@@ -56,7 +58,8 @@ data class PhotoDetailScreen(
                 PhotoDetailContent(
                     photo = currentState.photo,
                     onBack = { navigator.pop() },
-                    onManageTags = { navigator.push(PhotoTaggingScreen(photoId)) }
+                    onManageTags = { navigator.push(PhotoTaggingScreen(photoId)) },
+                    onEdit = { navigator.push(PhotoEditorScreen(photoId)) }
                 )
             }
             is PhotoDetailUiState.Error -> {
@@ -73,7 +76,8 @@ data class PhotoDetailScreen(
 private fun PhotoDetailContent(
     photo: Photo,
     onBack: () -> Unit,
-    onManageTags: () -> Unit
+    onManageTags: () -> Unit,
+    onEdit: () -> Unit
 ) {
     // State for zoom and pan transformations
     var scale by remember { mutableStateOf(1f) }
@@ -139,6 +143,22 @@ private fun PhotoDetailContent(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "Back",
+                tint = Color.White
+            )
+        }
+        
+        // Edit button overlay
+        IconButton(
+            onClick = onEdit,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .systemBarsPadding()
+                .padding(8.dp)
+                .padding(end = 48.dp) // Space for tags button
+        ) {
+            Icon(
+                imageVector = Icons.Default.Edit,
+                contentDescription = "Edit",
                 tint = Color.White
             )
         }

@@ -90,6 +90,15 @@ val domainModule: Module = module {
     
     // Search ViewModels
     factory { com.photogallery.presentation.search.SearchViewModel(get(), get()) }
+    
+    // Editor ViewModels
+    factory { (photoId: Long) ->
+        com.photogallery.presentation.editor.PhotoEditorViewModel(
+            photoId = photoId,
+            photoRepository = get(),
+            imageEditor = get()
+        )
+    }
 }
 
 /**
