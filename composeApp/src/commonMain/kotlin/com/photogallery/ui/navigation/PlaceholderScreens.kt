@@ -11,12 +11,16 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import com.photogallery.domain.model.ViewMode
+import com.photogallery.ui.permissions.RequestStoragePermission
 import com.photogallery.presentation.detail.PhotoDetailScreen
 import com.photogallery.presentation.tags.TagManagementScreen
 import com.photogallery.ui.screens.gallery.PhotoGalleryUiState
@@ -35,6 +39,10 @@ fun HomeScreen() {
     val viewModel: PhotoGalleryViewModel = koinInject()
     val uiState by viewModel.uiState.collectAsState()
     val navigator = LocalNavigator.currentOrThrow
+    
+    // Track permission state
+    var permissionGranted by remember { mutableStateOf(false) }
+    var permissionRequested by remember { mutableStateOf(false) }
     
     Scaffold(
         topBar = {
@@ -74,61 +82,98 @@ fun HomeScreen() {
             }
         }
     ) { paddingValues ->
-        // Render appropriate screen based on view mode
-        when (val state = uiState) {
-            is PhotoGalleryUiState.Loaded -> {
-                when (state.viewMode) {
-                    ViewMode.GRID -> {
-                        PhotoGridScreen(
-                            uiState = state,
-                            onPhotoClick = { photo ->
-                                // Navigate to detail view
-                                navigator.push(PhotoDetailScreen(photo.id))
-                            },
-                            onLoadMore = {
-                                viewModel.loadMore()
-                            },
-                            onRetry = {
-                                viewModel.refresh()
-                            },
-                            onSortSelected = { sortBy ->
-                                viewModel.changeSortOrder(sortBy)
-                            },
-                            onToggleSortMenu = {
-                                viewModel.toggleSortMenu()
-                            },
-                            columns = state.columns.count,
-                            modifier = Modifier.padding(paddingValues)
-                        )
-                    }
-                    ViewMode.LIST -> {
-                        PhotoListScreen(
-                            state = state,
-                            onPhotoClick = { photoId ->
-                                // Navigate to detail view
-                                navigator.push(PhotoDetailScreen(photoId))
-                            },
-                            onLoadMore = {
-                                viewModel.loadMore()
-                            },
-                            onRefresh = {
-                                viewModel.refresh()
-                            },
-                            onRetry = {
-                                viewModel.refresh()
-                            },
-                            onSortChange = { sortBy ->
-                                viewModel.changeSortOrder(sortBy)
-                            },
-                            onToggleSortMenu = {
-                                viewModel.toggleSortMenu()
-                            },
-                            modifier = Modifier.padding(paddingValues)
-                        )
+        // Show permission request if not granted
+        if (!permissionGranted && !permissionRequested) {
+            RequestStoragePermission { granted ->
+                permissionRequested = true
+                permissionGranted = granted
+                if (granted) {
+                    viewModel.indexPhotosIfNeeded()
+                }
+            }
+        }
+        
+        // Show permission denied message if permission was denied
+        if (permissionRequested && !permissionGranted) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "Storage permission is required to access photos",
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                    Button(
+                        onClick = {
+                            permissionRequested = false
+                        }
+                    ) {
+                        Text("Request Permission Again")
                     }
                 }
             }
-            is PhotoGalleryUiState.Loading -> {
+        } else if (permissionGranted) {
+            // Render appropriate screen based on view mode
+            when (val state = uiState) {
+                is PhotoGalleryUiState.Loaded -> {
+                    when (state.viewMode) {
+                        ViewMode.GRID -> {
+                            PhotoGridScreen(
+                                uiState = state,
+                                onPhotoClick = { photo ->
+                                    // Navigate to detail view
+                                    navigator.push(PhotoDetailScreen(photo.id))
+                                },
+                                onLoadMore = {
+                                    viewModel.loadMore()
+                                },
+                                onRetry = {
+                                    viewModel.refresh()
+                                },
+                                onSortSelected = { sortBy ->
+                                    viewModel.changeSortOrder(sortBy)
+                                },
+                                onToggleSortMenu = {
+                                    viewModel.toggleSortMenu()
+                                },
+                                columns = state.columns.count,
+                                modifier = Modifier.padding(paddingValues)
+                            )
+                        }
+                        ViewMode.LIST -> {
+                            PhotoListScreen(
+                                state = state,
+                                onPhotoClick = { photoId ->
+                                    // Navigate to detail view
+                                    navigator.push(PhotoDetailScreen(photoId))
+                                },
+                                onLoadMore = {
+                                    viewModel.loadMore()
+                                },
+                                onRefresh = {
+                                    viewModel.refresh()
+                                },
+                                onRetry = {
+                                    viewModel.refresh()
+                                },
+                                onSortChange = { sortBy ->
+                                    viewModel.changeSortOrder(sortBy)
+                                },
+                                onToggleSortMenu = {
+                                    viewModel.toggleSortMenu()
+                                },
+                                modifier = Modifier.padding(paddingValues)
+                            )
+                        }
+                    }
+                }
+                is PhotoGalleryUiState.Loading -> {
                 // Show loading state
                 Box(
                     modifier = Modifier
@@ -164,6 +209,7 @@ fun HomeScreen() {
                     }
                 }
             }
+        }
         }
     }
 }

@@ -62,14 +62,60 @@ data class EditSession(
     
     /**
      * Adds a new operation to the session.
+     * For all implemented operations (Adjust, Filter, Rotate), replaces the last operation of the same type.
+     * This ensures non-destructive editing with absolute values rather than cumulative effects.
      * Clears any redo history after the current index.
      *
      * @param operation The operation to add
      * @return New EditSession with the operation added
      */
     fun addOperation(operation: EditOperation): EditSession {
-        // Remove any operations after current index (clear redo history)
-        val newOperations = operations.take(currentIndex + 1) + operation
+        val currentOps = operations.take(currentIndex + 1)
+        
+        // All operations replace previous operation of the same type
+        val newOperations = when (operation) {
+            is EditOperation.Adjust -> {
+                // Replace the last Adjust operation if it exists
+                val lastAdjustIndex = currentOps.indexOfLast { it is EditOperation.Adjust }
+                if (lastAdjustIndex >= 0) {
+                    currentOps.toMutableList().apply {
+                        this[lastAdjustIndex] = operation
+                    }
+                } else {
+                    currentOps + operation
+                }
+            }
+            
+            is EditOperation.ApplyFilter -> {
+                // Replace the last Filter operation if it exists
+                val lastFilterIndex = currentOps.indexOfLast { it is EditOperation.ApplyFilter }
+                if (lastFilterIndex >= 0) {
+                    currentOps.toMutableList().apply {
+                        this[lastFilterIndex] = operation
+                    }
+                } else {
+                    currentOps + operation
+                }
+            }
+            
+            is EditOperation.Rotate -> {
+                // Replace the last Rotate operation if it exists
+                val lastRotateIndex = currentOps.indexOfLast { it is EditOperation.Rotate }
+                if (lastRotateIndex >= 0) {
+                    currentOps.toMutableList().apply {
+                        this[lastRotateIndex] = operation
+                    }
+                } else {
+                    currentOps + operation
+                }
+            }
+            
+            is EditOperation.Crop -> {
+                // Crop not yet implemented, add as new operation for future compatibility
+                currentOps + operation
+            }
+        }
+        
         return copy(
             operations = newOperations,
             currentIndex = newOperations.size - 1

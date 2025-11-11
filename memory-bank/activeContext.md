@@ -4,6 +4,91 @@
 
 ## Current Work Focus
 
+### Crop Coordinate System Fix: ✅ **RESOLVED!** 🎉
+
+**Status**: Crop functionality now working correctly! Visual selection matches saved result.
+
+**Issue**: Crop overlay showed one region, but saved image cropped a completely different area
+
+**Root Cause**: Coordinate system mismatch - crop overlay calculated percentages relative to preview container (including letterboxing), not relative to actual displayed image
+- SubcomposeAsyncImage with ContentScale.Fit scales/letterboxes image within container
+- Example: Container 1080px wide, but image only displays as 480px centered
+- Crop at 29% of container ≠ 29% of actual image
+
+**Solution**: Calculate actual image display bounds accounting for ContentScale.Fit
+1. Added `ImageBounds` data class to track actual display rect
+2. Calculate bounds by comparing aspect ratios:
+   - If image wider than container → fit to width, letterbox top/bottom
+   - If image taller than container → fit to height, letterbox left/right
+3. Map crop overlay coordinates from container space to image space
+4. Convert image-relative coordinates to percentages for backend
+
+**Implementation Details**:
+- Updated `CropOverlay` function to accept `imageSize: IntSize` parameter
+- Added `imageBounds` calculation using aspect ratio comparison
+- Updated Canvas drawing to use `imageBounds.left/top` offsets
+- Updated gesture detection to map container coords to image coords
+- All crop calculations now use: `bounds.left + (cropRegion.left * bounds.width)` pattern
+
+**Files Modified**:
+- PhotoEditorScreen.kt:
+  - Updated preview Box with onSuccess handler to get image size
+  - Pass imageSize to CropOverlay
+  - Added ImageBounds data class
+  - Complete CropOverlay coordinate mapping rewrite
+- ImageEditor.android.kt: (already correct - backend uses all 4 params)
+
+**User Confirmation**: "that works" ✅
+
+**Next Steps**: Continue manual testing with MANUAL_TESTING_GUIDE.md (Phase 5 editing features)
+
+---
+
+### Previous: Permission Bug Fix: ✅ **RESOLVED!** 🎉
+
+**Status**: Permission dialog working! App fully functional for manual testing.
+
+**Issue**: Permission dialog never appeared despite multiple implementation attempts (4 iterations)
+
+**Root Cause**: Application context passed to PlatformContext instead of Activity context
+- ActivityCompat.requestPermissions() requires Activity context
+- PhotoGalleryApplication passed Application context to Koin
+- Permission request failed silently without showing dialog
+
+**Solution**: Compose-based permission handler
+- Created expect/actual pattern for RequestStoragePermission @Composable
+- Android: Uses rememberLauncherForActivityResult with ActivityResultContracts.RequestPermission()
+- iOS: Simple implementation (returns true - iOS handles permission automatically)
+- Integrated into HomeScreen with permission state tracking
+- Shows retry button if permission denied
+
+**Implementation Details**:
+1. PermissionHandler.kt (commonMain):
+   - expect fun RequestStoragePermission(onPermissionResult: (Boolean) -> Unit)
+   - @Composable function declaration
+
+2. PermissionHandler.android.kt (androidMain):
+   - rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission())
+   - Proper permission selection: READ_MEDIA_IMAGES (Android 13+) vs READ_EXTERNAL_STORAGE
+   - LaunchedEffect launches permission request immediately
+   - Callback with result (granted/denied)
+
+3. PermissionHandler.ios.kt (iosMain):
+   - Simple implementation that returns true
+   - iOS handles photo library permissions automatically through PHPhotoLibrary
+
+4. HomeScreen integration:
+   - Permission state tracking: permissionGranted, permissionRequested
+   - Shows RequestStoragePermission when not granted
+   - Shows retry UI if permission denied
+   - Only loads gallery content after permission granted
+
+**User Confirmation**: "perfect, that works!" ✅
+
+**Next Steps**: Manual testing can now proceed with MANUAL_TESTING_GUIDE.md
+
+---
+
 ### Phase 5 - Editing Features: ✅ **100% COMPLETE!** 🎉🎉🎉
 
 All photo editing capabilities implemented with non-destructive workflow!

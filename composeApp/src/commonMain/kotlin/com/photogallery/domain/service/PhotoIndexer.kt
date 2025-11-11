@@ -49,9 +49,18 @@ class PhotoIndexer(
             _progress.value = IndexProgress.CheckingPermissions
             val permissionStatus = permissionHandler.checkPermission()
             
-            // Request permission if not determined
-            val finalPermissionStatus = if (permissionStatus == PermissionStatus.NotDetermined) {
-                permissionHandler.requestPermission()
+            // Request permission if not determined or denied
+            val finalPermissionStatus = if (permissionStatus != PermissionStatus.Granted) {
+                val requestResult = permissionHandler.requestPermission()
+                
+                // If permission dialog was shown (NotDetermined), wait and check again
+                if (requestResult == PermissionStatus.NotDetermined) {
+                    // Give user time to respond to dialog, then check again
+                    kotlinx.coroutines.delay(500)
+                    permissionHandler.checkPermission()
+                } else {
+                    requestResult
+                }
             } else {
                 permissionStatus
             }

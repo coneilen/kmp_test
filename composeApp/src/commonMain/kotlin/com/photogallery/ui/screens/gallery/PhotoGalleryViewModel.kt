@@ -7,6 +7,7 @@ import com.photogallery.domain.model.ViewMode
 import com.photogallery.domain.repository.PhotoRepository
 import com.photogallery.domain.repository.PreferencesRepository
 import com.photogallery.domain.repository.SortBy
+import com.photogallery.domain.service.PhotoIndexer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,7 +19,8 @@ import kotlinx.coroutines.launch
  */
 class PhotoGalleryViewModel(
     private val photoRepository: PhotoRepository,
-    private val preferencesRepository: PreferencesRepository
+    private val preferencesRepository: PreferencesRepository,
+    private val photoIndexer: PhotoIndexer
 ) : ViewModel() {
     
     private val _uiState = MutableStateFlow<PhotoGalleryUiState>(PhotoGalleryUiState.Loading)
@@ -30,6 +32,7 @@ class PhotoGalleryViewModel(
     private var currentViewMode = ViewMode.DEFAULT
     private var hasMorePhotos = true
     private val loadedPhotos = mutableListOf<com.photogallery.domain.model.Photo>()
+    private var isIndexed = false
     
     companion object {
         private const val PAGE_SIZE = 20
@@ -40,8 +43,54 @@ class PhotoGalleryViewModel(
             // Load saved preferences
             currentColumns = preferencesRepository.getGridColumns()
             currentViewMode = preferencesRepository.getViewMode()
+            
+            // Check if we have any photos already indexed
+            val photoCount = try {
+                photoRepository.getAllPhotos().size
+            } catch (e: Exception) {
+                0
+            }
+            
+            if (photoCount > 0) {
+                // Already indexed, load photos directly
+                isIndexed = true
+                loadPhotos()
+            } else {
+                // Need to index first (will request permissions)
+                indexPhotosIfNeeded()
+            }
         }
-        loadPhotos()
+    }
+    
+    /**
+     * Index photos from device (includes permission request).
+     */
+    fun indexPhotosIfNeeded() {
+        if (isIndexed) {
+            loadPhotos()
+            return
+        }
+        
+        viewModelScope.launch {
+            try {
+                _uiState.value = PhotoGalleryUiState.Loading
+                
+                val result = photoIndexer.indexPhotos()
+                
+                if (result.isSuccess) {
+                    isIndexed = true
+                    loadPhotos()
+                } else {
+                    _uiState.value = PhotoGalleryUiState.Error(
+                        message = result.exceptionOrNull()?.message ?: "Failed to index photos"
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.value = PhotoGalleryUiState.Error(
+                    message = e.message ?: "Failed to index photos"
+                )
+            }
+        }
     }
     
     /**

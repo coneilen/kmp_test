@@ -9,6 +9,8 @@ import coil3.request.crossfade
 import coil3.util.DebugLogger
 import com.photogallery.data.DatabaseDriverFactory
 import com.photogallery.data.PhotoDatabase
+import com.photogallery.domain.edit.IImageEditor
+import com.photogallery.domain.edit.ImageEditorWrapper
 import com.photogallery.platform.ExifExtractor
 import com.photogallery.platform.FileSystemAccess
 import com.photogallery.platform.IFileSystemAccess
@@ -58,4 +60,5 @@ fun androidPlatformModule(context: Context) = module {
     single<IShareHandler> { ShareHandler(context) }
     single { ExifExtractor(context) }
     single { ImageEditor(context) }
+    single<IImageEditor> { ImageEditorWrapper(get()) }
 }

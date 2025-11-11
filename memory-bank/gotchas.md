@@ -49,7 +49,115 @@ iosArm64, iosSimulatorArm64, iosX64
 
 ---
 
+## Android Permissions
+
+### Activity Context Required for Permission Requests
+**Discovered**: November 10, 2025  
+**Impact**: Critical (blocks app functionality)
+
+**Problem**: 
+Permission dialogs never appeared despite calling ActivityCompat.requestPermissions(). After multiple implementation attempts using different approaches (suspendCancellableCoroutine, MainActivity callbacks, direct ActivityCompat calls), the permission dialog still didn't show.
+
+**Root Cause**: 
+PhotoGalleryApplication.onCreate() passes Application context to Koin platform module, but ActivityCompat.requestPermissions() requires Activity context. The permission request was failing silently because the context type was wrong.
+
+**Solution**: 
+Switch from imperative permission APIs to declarative Compose permission APIs:
+1. Created expect/actual @Composable function: RequestStoragePermission()
+2. Android implementation uses rememberLauncherForActivityResult with ActivityResultContracts.RequestPermission()
+3. Compose composition chain provides Activity context automatically
+4. LaunchedEffect triggers permission request on composition
+5. Callback receives boolean result (granted/denied)
+
+```kotlin
+// commonMain/kotlin/com/photogallery/ui/permissions/PermissionHandler.kt
+@Composable
+expect fun RequestStoragePermission(onPermissionResult: (Boolean) -> Unit)
+
+// androidMain/kotlin/com/photogallery/ui/permissions/PermissionHandler.android.kt
+@Composable
+actual fun RequestStoragePermission(onPermissionResult: (Boolean) -> Unit) {
+    val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        Manifest.permission.READ_MEDIA_IMAGES
+    } else {
+        Manifest.permission.READ_EXTERNAL_STORAGE
+    }
+    
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+        onResult = { isGranted -> onPermissionResult(isGranted) }
+    )
+    
+    LaunchedEffect(Unit) {
+        launcher.launch(permission)
+    }
+}
+```
+
+**HomeScreen Integration**:
+```kotlin
+var permissionGranted by remember { mutableStateOf(false) }
+var permissionRequested by remember { mutableStateOf(false) }
+
+if (!permissionGranted && !permissionRequested) {
+    RequestStoragePermission { granted ->
+        permissionRequested = true
+        permissionGranted = granted
+        if (granted) viewModel.indexPhotosIfNeeded()
+    }
+}
+```
+
+**Prevention**: 
+- For runtime permissions in Compose apps, use ActivityResultContracts with rememberLauncherForActivityResult
+- Avoid imperative permission APIs (ActivityCompat) in DI-injected services
+- UI layer (Composable functions) has access to Activity context through composition
+- Service layer should not handle permission UI - delegate to presentation layer
+
+**References**: 
+- https://developer.android.com/training/permissions/requesting
+- https://developer.android.com/jetpack/compose/libraries#activity-result
+
+---
+
 ## Database & SQLDelight
+
+### SQLite FTS5 Module Not Available on Android
+**Discovered**: November 10, 2025  
+**Impact**: High
+
+**Problem**: 
+SQLDelight 2.x with the default Android SQLite driver throws "Error: no such module: fts5" on app launch. Android's built-in SQLite may not include the FTS5 (Full-Text Search) extension, which varies by Android version and device.
+
+**Solution/Workaround**: 
+Implemented fallback search mechanism in PhotoRepositoryImpl:
+1. Detect FTS5 availability at runtime by attempting a test query
+2. If FTS5 fails, set `fts5Available = false` flag
+3. Use LIKE-based fallback search (`WHERE fileName LIKE '%query%'`)
+4. Fallback only searches fileName (vs FTS5 which searches fileName, tags, cameraModel)
+
+```kotlin
+// Fallback query in Photo.sq
+fallbackSearch:
+SELECT * FROM Photo 
+WHERE fileName LIKE '%' || ? || '%'
+ORDER BY dateTaken DESC
+LIMIT ? OFFSET ?;
+```
+
+**Long-term Solutions** (for Phase 7):
+1. Use `com.github.requery:sqlite-android` library (bundles recent SQLite with FTS5)
+2. Use SQLCipher for Android (includes FTS5 + encryption)
+3. Remove FTS5 entirely and use LIKE-based search permanently
+
+**Prevention**: 
+When using SQLite extensions (FTS5, R*Tree, JSON1), verify they're available on all target platforms or provide fallbacks.
+
+**References**: 
+- https://github.com/cashapp/sqldelight/issues/3467
+- https://github.com/requery/sqlite-android
+
+---
 
 ### Foreign Key Constraints
 - **Issue**: SQLDelight foreign keys require explicit `ON DELETE` and `ON UPDATE` clauses

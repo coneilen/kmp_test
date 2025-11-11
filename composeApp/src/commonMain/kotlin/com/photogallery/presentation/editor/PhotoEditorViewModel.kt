@@ -53,20 +53,15 @@ class PhotoEditorViewModel(
             if (currentState !is PhotoEditorUiState.Editing) return@launch
             
             try {
-                // Apply the operation to generate a new preview
-                val editedImage = when (operation) {
-                    is EditOperation.Crop -> imageEditor.crop(currentState.previewPath, operation.params)
-                    is EditOperation.Rotate -> imageEditor.rotate(currentState.previewPath, operation.degrees)
-                    is EditOperation.Adjust -> imageEditor.adjust(currentState.previewPath, operation.params)
-                    is EditOperation.ApplyFilter -> imageEditor.applyFilter(currentState.previewPath, operation.filter)
-                }
-                
+                // Add the operation to the session
                 val newSession = currentState.session.addOperation(operation)
-                    .updatePreview(editedImage.path)
+                
+                // Reapply ALL operations from the original image
+                val previewPath = reapplyOperations(currentState.photo.path, newSession.getCurrentOperations())
                 
                 _uiState.value = currentState.copy(
-                    session = newSession,
-                    previewPath = editedImage.path
+                    session = newSession.updatePreview(previewPath),
+                    previewPath = previewPath
                 )
             } catch (e: Exception) {
                 _uiState.value = PhotoEditorUiState.Error("Failed to apply operation: ${e.message}")

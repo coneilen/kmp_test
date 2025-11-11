@@ -87,12 +87,17 @@ class PhotoRepositoryImpl(
         limit: Int,
         offset: Int
     ): List<Photo> {
-        // Use FTS5 full-text search
-        // Note: SQLDelight generates odd parameter names for this query
-        return database.photoFtsQueries.searchPhotos(
-            PhotoFts = query,  // The MATCH query string
-            value_ = limit.toLong(),
-            value__ = offset.toLong()
+        // FTS5 disabled for now, using fallback LIKE search
+        return fallbackSearch(query, limit, offset)
+    }
+    
+    private suspend fun fallbackSearch(query: String, limit: Int, offset: Int): List<Photo> {
+        // Fallback LIKE-based search (searches fileName only)
+        // SQLDelight generates positional parameters, not named ones
+        return queries.fallbackSearch(
+            query,           // First ? parameter
+            limit.toLong(),  // Second ? parameter (limit)
+            offset.toLong()  // Third ? parameter (offset)
         ).executeAsList().map { it.toDomainModel() }
     }
     

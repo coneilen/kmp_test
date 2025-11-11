@@ -1,9 +1,11 @@
 package com.photogallery.platform
 
 import android.Manifest
+import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -39,14 +41,36 @@ actual class PermissionHandler actual constructor(context: PlatformContext) : IP
     
     /**
      * Requests photo library permission.
-     * Note: This returns the current permission state. Actual permission request
-     * must be triggered from an Activity using ActivityResultContracts.
+     * This will show the Android system permission dialog if possible.
      */
     override suspend fun requestPermission(): PermissionStatus = withContext(Dispatchers.Main) {
-        // In a real implementation, this would trigger the permission request dialog
-        // For now, we just return the current permission state
-        // The actual request should be done in the Activity using:
-        // registerForActivityResult(ActivityResultContracts.RequestPermission())
-        checkPermission()
+        // Check if already granted
+        val currentStatus = checkPermission()
+        if (currentStatus == PermissionStatus.Granted) {
+            return@withContext PermissionStatus.Granted
+        }
+        
+        // Try to request permission from Activity
+        val activity = androidContext as? Activity
+        if (activity != null) {
+            val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                Manifest.permission.READ_MEDIA_IMAGES
+            } else {
+                Manifest.permission.READ_EXTERNAL_STORAGE
+            }
+            
+            // Request the permission (this will show the dialog)
+            ActivityCompat.requestPermissions(
+                activity,
+                arrayOf(permission),
+                1001
+            )
+            
+            // Return NotDetermined to indicate permission dialog shown
+            return@withContext PermissionStatus.NotDetermined
+        }
+        
+        // If not an Activity context, return current status
+        currentStatus
     }
 }

@@ -9,6 +9,7 @@ import android.graphics.ColorMatrixColorFilter
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.net.Uri
+import androidx.exifinterface.media.ExifInterface
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
@@ -22,25 +23,42 @@ actual class ImageEditor(private val context: Context) {
     
     /**
      * Crops an image using Android Bitmap APIs.
+     * CropParams x, y, width, height are all percentages (0-100) of the image dimensions.
      */
     actual suspend fun crop(sourcePath: String, cropParams: CropParams): EditedImage = 
         withContext(Dispatchers.IO) {
             val sourceBitmap = loadBitmap(sourcePath)
+            val sourceWidth = sourceBitmap.width
+            val sourceHeight = sourceBitmap.height
+            
+            println("CROP DEBUG: Source image: ${sourceWidth}x${sourceHeight}")
+            println("CROP DEBUG: Crop params: x=${cropParams.x}%, y=${cropParams.y}%, w=${cropParams.width}%, h=${cropParams.height}%")
+            
+            // Convert percentages to pixels
+            val cropX = ((cropParams.x / 100f) * sourceWidth).toInt().coerceIn(0, sourceWidth - 1)
+            val cropY = ((cropParams.y / 100f) * sourceHeight).toInt().coerceIn(0, sourceHeight - 1)
+            val cropWidth = ((cropParams.width / 100f) * sourceWidth).toInt().coerceIn(1, sourceWidth - cropX)
+            val cropHeight = ((cropParams.height / 100f) * sourceHeight).toInt().coerceIn(1, sourceHeight - cropY)
+            
+            println("CROP DEBUG: Crop pixels: x=$cropX, y=$cropY, w=$cropWidth, h=$cropHeight")
+            println("CROP DEBUG: Result will be: ${cropWidth}x${cropHeight}")
             
             val croppedBitmap = Bitmap.createBitmap(
                 sourceBitmap,
-                cropParams.x.coerceIn(0, sourceBitmap.width),
-                cropParams.y.coerceIn(0, sourceBitmap.height),
-                cropParams.width.coerceAtMost(sourceBitmap.width - cropParams.x),
-                cropParams.height.coerceAtMost(sourceBitmap.height - cropParams.y)
+                cropX,
+                cropY,
+                cropWidth,
+                cropHeight
             )
             
             val bytes = bitmapToBytes(croppedBitmap)
+            val tempFile = saveBitmapToTempFile(croppedBitmap)
+            
             sourceBitmap.recycle()
             croppedBitmap.recycle()
             
             EditedImage(
-                path = sourcePath,
+                path = tempFile.absolutePath,
                 bytes = bytes
             )
         }
@@ -67,11 +85,13 @@ actual class ImageEditor(private val context: Context) {
             )
             
             val bytes = bitmapToBytes(rotatedBitmap)
+            val tempFile = saveBitmapToTempFile(rotatedBitmap)
+            
             sourceBitmap.recycle()
             rotatedBitmap.recycle()
             
             EditedImage(
-                path = sourcePath,
+                path = tempFile.absolutePath,
                 bytes = bytes
             )
         }
@@ -118,11 +138,13 @@ actual class ImageEditor(private val context: Context) {
             canvas.drawBitmap(sourceBitmap, 0f, 0f, paint)
             
             val bytes = bitmapToBytes(adjustedBitmap)
+            val tempFile = saveBitmapToTempFile(adjustedBitmap)
+            
             sourceBitmap.recycle()
             adjustedBitmap.recycle()
             
             EditedImage(
-                path = sourcePath,
+                path = tempFile.absolutePath,
                 bytes = bytes
             )
         }
@@ -204,11 +226,13 @@ actual class ImageEditor(private val context: Context) {
             }
             
             val bytes = bitmapToBytes(filteredBitmap)
+            val tempFile = saveBitmapToTempFile(filteredBitmap)
+            
             sourceBitmap.recycle()
             filteredBitmap.recycle()
             
             EditedImage(
-                path = sourcePath,
+                path = tempFile.absolutePath,
                 bytes = bytes
             )
         }
@@ -247,9 +271,10 @@ actual class ImageEditor(private val context: Context) {
     
     /**
      * Loads a bitmap from a file path or content URI.
+     * Automatically applies EXIF orientation correction.
      */
     private fun loadBitmap(path: String): Bitmap {
-        return when {
+        val originalBitmap = when {
             path.startsWith("content://") -> {
                 val uri = Uri.parse(path)
                 context.contentResolver.openInputStream(uri)?.use { inputStream ->
@@ -265,6 +290,99 @@ actual class ImageEditor(private val context: Context) {
                     ?: throw IllegalArgumentException("Could not decode bitmap from file: $path")
             }
         }
+        
+        // Read EXIF orientation and apply correction
+        val orientation = getExifOrientation(path)
+        return applyExifOrientation(originalBitmap, orientation)
+    }
+    
+    /**
+     * Reads EXIF orientation from a file.
+     */
+    private fun getExifOrientation(path: String): Int {
+        return try {
+            when {
+                path.startsWith("content://") -> {
+                    val uri = Uri.parse(path)
+                    context.contentResolver.openInputStream(uri)?.use { inputStream ->
+                        ExifInterface(inputStream).getAttributeInt(
+                            ExifInterface.TAG_ORIENTATION,
+                            ExifInterface.ORIENTATION_NORMAL
+                        )
+                    } ?: ExifInterface.ORIENTATION_NORMAL
+                }
+                else -> {
+                    val file = File(path)
+                    if (file.exists()) {
+                        ExifInterface(file.absolutePath).getAttributeInt(
+                            ExifInterface.TAG_ORIENTATION,
+                            ExifInterface.ORIENTATION_NORMAL
+                        )
+                    } else {
+                        ExifInterface.ORIENTATION_NORMAL
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            ExifInterface.ORIENTATION_NORMAL
+        }
+    }
+    
+    /**
+     * Applies EXIF orientation transformation to a bitmap.
+     */
+    private fun applyExifOrientation(bitmap: Bitmap, orientation: Int): Bitmap {
+        val matrix = Matrix()
+        
+        when (orientation) {
+            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> {
+                matrix.setScale(-1f, 1f)
+            }
+            ExifInterface.ORIENTATION_ROTATE_180 -> {
+                matrix.setRotate(180f)
+            }
+            ExifInterface.ORIENTATION_FLIP_VERTICAL -> {
+                matrix.setRotate(180f)
+                matrix.postScale(-1f, 1f)
+            }
+            ExifInterface.ORIENTATION_TRANSPOSE -> {
+                matrix.setRotate(90f)
+                matrix.postScale(-1f, 1f)
+            }
+            ExifInterface.ORIENTATION_ROTATE_90 -> {
+                matrix.setRotate(90f)
+            }
+            ExifInterface.ORIENTATION_TRANSVERSE -> {
+                matrix.setRotate(-90f)
+                matrix.postScale(-1f, 1f)
+            }
+            ExifInterface.ORIENTATION_ROTATE_270 -> {
+                matrix.setRotate(-90f)
+            }
+            ExifInterface.ORIENTATION_NORMAL -> {
+                return bitmap // No transformation needed
+            }
+            else -> {
+                return bitmap // Unknown orientation, return as-is
+            }
+        }
+        
+        val correctedBitmap = Bitmap.createBitmap(
+            bitmap,
+            0,
+            0,
+            bitmap.width,
+            bitmap.height,
+            matrix,
+            true
+        )
+        
+        // Recycle the original if it's different from the corrected one
+        if (correctedBitmap != bitmap) {
+            bitmap.recycle()
+        }
+        
+        return correctedBitmap
     }
     
     /**
@@ -274,5 +392,20 @@ actual class ImageEditor(private val context: Context) {
         val outputStream = ByteArrayOutputStream()
         bitmap.compress(Bitmap.CompressFormat.JPEG, quality, outputStream)
         return outputStream.toByteArray()
+    }
+    
+    /**
+     * Saves a bitmap to a temporary file for preview purposes.
+     */
+    private fun saveBitmapToTempFile(bitmap: Bitmap): File {
+        val tempDir = File(context.cacheDir, "photo_editor_previews")
+        tempDir.mkdirs()
+        
+        val tempFile = File.createTempFile("preview_", ".jpg", tempDir)
+        tempFile.outputStream().use { outputStream ->
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 90, outputStream)
+        }
+        
+        return tempFile
     }
 }
