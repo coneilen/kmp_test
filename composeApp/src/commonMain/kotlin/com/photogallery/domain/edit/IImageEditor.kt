@@ -15,6 +15,15 @@ interface IImageEditor {
     suspend fun rotate(sourcePath: String, degrees: Int): EditedImage
     suspend fun adjust(sourcePath: String, adjustments: AdjustmentParams): EditedImage
     suspend fun applyFilter(sourcePath: String, filter: ImageFilter): EditedImage
+    
+    /**
+     * Save an edited image to permanent storage with quality control.
+     * @param sourcePath Path to the temporary edited image
+     * @param destinationPath Path where the image should be saved
+     * @param quality JPEG quality (50-100)
+     * @return EditedImage with final saved path and bytes
+     */
+    suspend fun saveEditedImage(sourcePath: String, destinationPath: String, quality: Int): EditedImage
 }
 
 /**
@@ -35,5 +44,9 @@ class ImageEditorWrapper(private val imageEditor: ImageEditor) : IImageEditor {
     
     override suspend fun applyFilter(sourcePath: String, filter: ImageFilter): EditedImage {
         return imageEditor.applyFilter(sourcePath, filter)
+    }
+    
+    override suspend fun saveEditedImage(sourcePath: String, destinationPath: String, quality: Int): EditedImage {
+        return imageEditor.saveEditedImage(sourcePath, destinationPath, quality)
     }
 }

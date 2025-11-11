@@ -9,7 +9,8 @@ sealed class PhotoEditorUiState {
     data class Editing(
         val photo: Photo,
         val session: EditSession,
-        val previewPath: String
+        val previewPath: String,
+        val showSaveDialog: Boolean = false
     ) : PhotoEditorUiState()
     
     data object Saving : PhotoEditorUiState()

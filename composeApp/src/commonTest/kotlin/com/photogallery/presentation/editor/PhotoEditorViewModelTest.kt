@@ -364,18 +364,140 @@ class PhotoEditorViewModelTest {
         assertFalse(state.session.canRedo)
     }
     
+    // ==================== Save Workflow Tests ====================
+    
+    @Test
+    fun `saveAsNew creates new photo in database`() = runTest {
+        viewModel = createViewModel()
+        viewModel.loadPhoto()
+        
+        // Apply an operation to have changes
+        viewModel.applyOperation(EditOperation.Rotate(90))
+        
+        // Save as new
+        mockImageEditor.shouldReturnSavedPath = "/storage/photos/test_edited.jpg"
+        viewModel.saveAsNew(quality = 90)
+        
+        val state = viewModel.uiState.first() as PhotoEditorUiState.Saved
+        assertEquals("/storage/photos/test_edited.jpg", state.savedPath)
+        assertFalse(state.replacedOriginal)
+        
+        // Verify new photo was inserted
+        val insertedPhoto = mockPhotoRepository.lastInsertedPhoto
+        assertNotNull(insertedPhoto)
+        assertEquals("/storage/photos/test_edited.jpg", insertedPhoto.path)
+        assertEquals("test_edited.jpg", insertedPhoto.fileName)
+    }
+    
+    @Test
+    fun `replaceOriginal updates existing photo in database`() = runTest {
+        viewModel = createViewModel()
+        viewModel.loadPhoto()
+        
+        // Apply an operation to have changes
+        viewModel.applyOperation(EditOperation.Rotate(90))
+        
+        // Replace original
+        mockImageEditor.shouldReturnSavedPath = "/storage/photos/test.jpg"
+        viewModel.replaceOriginal(quality = 90)
+        
+        val state = viewModel.uiState.first() as PhotoEditorUiState.Saved
+        assertEquals("/storage/photos/test.jpg", state.savedPath)
+        assertTrue(state.replacedOriginal)
+        
+        // Verify photo was updated
+        assertTrue(mockPhotoRepository.wasPhotoUpdated)
+        val updatedPhoto = mockPhotoRepository.lastUpdatedPhoto
+        assertNotNull(updatedPhoto)
+        assertEquals(testPhoto.id, updatedPhoto.id)
+        assertEquals("/storage/photos/test.jpg", updatedPhoto.path)
+    }
+    
+    @Test
+    fun `save methods do nothing when no changes`() = runTest {
+        viewModel = createViewModel()
+        viewModel.loadPhoto()
+        
+        // Don't apply any operations
+        
+        viewModel.saveAsNew(quality = 90)
+        
+        // Should still be in Editing state
+        val state = viewModel.uiState.first()
+        assertIs<PhotoEditorUiState.Editing>(state)
+        
+        // No photo should be inserted
+        assertNull(mockPhotoRepository.lastInsertedPhoto)
+    }
+    
+    @Test
+    fun `saveAsNew handles errors gracefully`() = runTest {
+        viewModel = createViewModel()
+        viewModel.loadPhoto()
+        
+        viewModel.applyOperation(EditOperation.Rotate(90))
+        
+        // Make save fail
+        mockImageEditor.shouldFail = true
+        
+        viewModel.saveAsNew(quality = 90)
+        
+        val state = viewModel.uiState.first() as PhotoEditorUiState.Error
+        assertTrue(state.message.contains("Failed to save"))
+    }
+    
+    @Test
+    fun `showSaveDialog updates state`() = runTest {
+        viewModel = createViewModel()
+        viewModel.loadPhoto()
+        
+        viewModel.applyOperation(EditOperation.Rotate(90))
+        
+        viewModel.showSaveDialog()
+        
+        val state = viewModel.uiState.first() as PhotoEditorUiState.Editing
+        assertTrue(state.showSaveDialog)
+    }
+    
+    @Test
+    fun `dismissSaveDialog updates state`() = runTest {
+        viewModel = createViewModel()
+        viewModel.loadPhoto()
+        
+        viewModel.applyOperation(EditOperation.Rotate(90))
+        viewModel.showSaveDialog()
+        
+        viewModel.dismissSaveDialog()
+        
+        val state = viewModel.uiState.first() as PhotoEditorUiState.Editing
+        assertFalse(state.showSaveDialog)
+    }
+    
     // ==================== Mock Implementations ====================
     
     private class MockPhotoRepository : PhotoRepository {
         val photos = mutableMapOf<Long, Photo>()
+        var lastInsertedPhoto: Photo? = null
+        var lastUpdatedPhoto: Photo? = null
+        var wasPhotoUpdated = false
         
         override suspend fun getPhotoById(id: Long): Photo? = photos[id]
+        
+        override suspend fun insertPhoto(photo: Photo): Long {
+            lastInsertedPhoto = photo
+            photos[photo.id] = photo
+            return photo.id
+        }
+        
+        override suspend fun updatePhoto(photo: Photo) {
+            lastUpdatedPhoto = photo
+            wasPhotoUpdated = true
+            photos[photo.id] = photo
+        }
         
         // Other methods not needed for these tests
         override suspend fun getAllPhotos(): List<Photo> = emptyList()
         override suspend fun getPhotos(limit: Int, offset: Int, sortBy: com.photogallery.domain.repository.SortBy): List<Photo> = emptyList()
-        override suspend fun insertPhoto(photo: Photo): Long = 0L
-        override suspend fun updatePhoto(photo: Photo) {}
         override suspend fun deletePhoto(id: Long) {}
         override fun observePhotos(): kotlinx.coroutines.flow.Flow<List<Photo>> = kotlinx.coroutines.flow.flowOf(emptyList())
         override suspend fun searchPhotos(query: String, limit: Int, offset: Int): List<Photo> = emptyList()
@@ -413,6 +535,12 @@ class PhotoEditorViewModelTest {
         override suspend fun applyFilter(sourcePath: String, filter: ImageFilter): EditedImage {
             if (shouldFail) throw Exception("Filter failed")
             val path = shouldReturnPreviewPath ?: "/cache/filtered.jpg"
+            return EditedImage(path, ByteArray(0))
+        }
+        
+        override suspend fun saveEditedImage(sourcePath: String, destinationPath: String, quality: Int): EditedImage {
+            if (shouldFail) throw Exception("Save failed")
+            val path = shouldReturnSavedPath ?: destinationPath
             return EditedImage(path, ByteArray(0))
         }
     }

@@ -214,6 +214,38 @@ actual class ImageEditor(private val context: Context) {
         }
     
     /**
+     * Saves an edited image to permanent storage with quality control.
+     */
+    actual suspend fun saveEditedImage(
+        sourcePath: String,
+        destinationPath: String,
+        quality: Int
+    ): EditedImage = withContext(Dispatchers.IO) {
+        val sourceBitmap = loadBitmap(sourcePath)
+        
+        // Ensure quality is in valid range
+        val validQuality = quality.coerceIn(50, 100)
+        
+        // Save to destination file
+        val destinationFile = File(destinationPath)
+        destinationFile.parentFile?.mkdirs() // Create directories if needed
+        
+        destinationFile.outputStream().use { outputStream ->
+            sourceBitmap.compress(Bitmap.CompressFormat.JPEG, validQuality, outputStream)
+        }
+        
+        // Read back the bytes
+        val bytes = destinationFile.readBytes()
+        
+        sourceBitmap.recycle()
+        
+        EditedImage(
+            path = destinationFile.absolutePath,
+            bytes = bytes
+        )
+    }
+    
+    /**
      * Loads a bitmap from a file path or content URI.
      */
     private fun loadBitmap(path: String): Bitmap {

@@ -127,7 +127,21 @@ class PhotoEditorViewModel(
         }
     }
     
-    fun save(replaceOriginal: Boolean) {
+    fun showSaveDialog() {
+        val currentState = _uiState.value
+        if (currentState is PhotoEditorUiState.Editing) {
+            _uiState.value = currentState.copy(showSaveDialog = true)
+        }
+    }
+    
+    fun dismissSaveDialog() {
+        val currentState = _uiState.value
+        if (currentState is PhotoEditorUiState.Editing) {
+            _uiState.value = currentState.copy(showSaveDialog = false)
+        }
+    }
+    
+    fun saveAsNew(quality: Int = 90) {
         viewModelScope.launch {
             val currentState = _uiState.value
             if (currentState !is PhotoEditorUiState.Editing) return@launch
@@ -140,18 +154,102 @@ class PhotoEditorViewModel(
             _uiState.value = PhotoEditorUiState.Saving
             
             try {
-                val finalPath = reapplyOperations(
+                // Reapply all operations to get the final edited image
+                val finalPreviewPath = reapplyOperations(
                     currentState.photo.path,
                     currentState.session.getCurrentOperations()
                 )
                 
+                // Generate destination path with "_edited" suffix
+                val originalPath = currentState.photo.path
+                val dotIndex = originalPath.lastIndexOf('.')
+                val destinationPath = if (dotIndex > 0) {
+                    "${originalPath.substring(0, dotIndex)}_edited${originalPath.substring(dotIndex)}"
+                } else {
+                    "${originalPath}_edited"
+                }
+                
+                // Save the edited image to permanent storage
+                val savedImage = imageEditor.saveEditedImage(finalPreviewPath, destinationPath, quality)
+                
+                // Get file info for new photo
+                val fileName = destinationPath.substringAfterLast('/')
+                val currentTime = System.currentTimeMillis()
+                
+                // Create new photo record
+                val newPhoto = currentState.photo.copy(
+                    id = currentTime, // Generate new ID based on timestamp
+                    path = savedImage.path,
+                    fileName = fileName,
+                    dateModified = currentTime,
+                    fileSize = savedImage.bytes.size.toLong(),
+                    // Keep width, height, mimeType from original (should be same dimensions)
+                )
+                
+                // Insert new photo into database
+                photoRepository.insertPhoto(newPhoto)
+                
                 _uiState.value = PhotoEditorUiState.Saved(
-                    savedPath = finalPath,
-                    replacedOriginal = replaceOriginal
+                    savedPath = savedImage.path,
+                    replacedOriginal = false
                 )
             } catch (e: Exception) {
                 _uiState.value = PhotoEditorUiState.Error("Failed to save: ${e.message}")
             }
+        }
+    }
+    
+    fun replaceOriginal(quality: Int = 90) {
+        viewModelScope.launch {
+            val currentState = _uiState.value
+            if (currentState !is PhotoEditorUiState.Editing) return@launch
+            
+            // Don't save if there are no changes
+            if (!currentState.session.hasChanges) {
+                return@launch
+            }
+            
+            _uiState.value = PhotoEditorUiState.Saving
+            
+            try {
+                // Reapply all operations to get the final edited image
+                val finalPreviewPath = reapplyOperations(
+                    currentState.photo.path,
+                    currentState.session.getCurrentOperations()
+                )
+                
+                // Save over the original file
+                val savedImage = imageEditor.saveEditedImage(
+                    finalPreviewPath,
+                    currentState.photo.path,
+                    quality
+                )
+                
+                // Update existing photo record
+                val updatedPhoto = currentState.photo.copy(
+                    dateModified = System.currentTimeMillis(),
+                    fileSize = savedImage.bytes.size.toLong(),
+                    // Keep width, height, mimeType (dimensions should be same)
+                )
+                
+                photoRepository.updatePhoto(updatedPhoto)
+                
+                _uiState.value = PhotoEditorUiState.Saved(
+                    savedPath = savedImage.path,
+                    replacedOriginal = true
+                )
+            } catch (e: Exception) {
+                _uiState.value = PhotoEditorUiState.Error("Failed to save: ${e.message}")
+            }
+        }
+    }
+    
+    @Deprecated("Use saveAsNew() or replaceOriginal() instead")
+    fun save(replaceOriginal: Boolean) {
+        if (replaceOriginal) {
+            replaceOriginal()
+        } else {
+            saveAsNew()
         }
     }
     

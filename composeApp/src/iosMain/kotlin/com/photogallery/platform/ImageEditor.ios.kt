@@ -100,6 +100,37 @@ actual class ImageEditor {
         }
     
     /**
+     * Saves an edited image to permanent storage with quality control.
+     */
+    actual suspend fun saveEditedImage(
+        sourcePath: String,
+        destinationPath: String,
+        quality: Int
+    ): EditedImage = withContext(Dispatchers.IO) {
+        val image = loadImage(sourcePath)
+        
+        // Ensure quality is in valid range (0.0-1.0 for iOS)
+        val validQuality = (quality.coerceIn(50, 100) / 100.0)
+        
+        // Convert to JPEG data
+        val data = UIImageJPEGRepresentation(image, validQuality)
+            ?: throw IllegalArgumentException("Could not convert image to JPEG")
+        
+        // Write to destination path
+        val destinationURL = NSURL.fileURLWithPath(destinationPath)
+        data.writeToURL(destinationURL, atomically = true)
+        
+        // Read back bytes
+        val bytes = ByteArray(data.length.toInt())
+        data.getBytes(bytes.refTo(0))
+        
+        EditedImage(
+            path = destinationPath,
+            bytes = bytes
+        )
+    }
+    
+    /**
      * Loads a UIImage from a file path.
      */
     private fun loadImage(path: String): UIImage {

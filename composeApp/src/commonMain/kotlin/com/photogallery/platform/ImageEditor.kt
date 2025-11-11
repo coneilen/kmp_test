@@ -93,4 +93,13 @@ expect class ImageEditor {
      * @return Edited image with filter applied
      */
     suspend fun applyFilter(sourcePath: String, filter: ImageFilter): EditedImage
+    
+    /**
+     * Saves an edited image to permanent storage with quality control.
+     * @param sourcePath Path to the temporary edited image
+     * @param destinationPath Path where the image should be saved
+     * @param quality JPEG quality (50-100)
+     * @return EditedImage with final saved path and bytes
+     */
+    suspend fun saveEditedImage(sourcePath: String, destinationPath: String, quality: Int): EditedImage
 }
