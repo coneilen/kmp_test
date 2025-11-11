@@ -12,8 +12,10 @@ import com.photogallery.platform.ExifExtractor
 import com.photogallery.platform.FileSystemAccess
 import com.photogallery.platform.IFileSystemAccess
 import com.photogallery.platform.IPermissionHandler
+import com.photogallery.platform.IShareHandler
 import com.photogallery.platform.ImageEditor
 import com.photogallery.platform.PermissionHandler
+import com.photogallery.platform.ShareHandler
 import kotlinx.cinterop.ExperimentalForeignApi
 import org.koin.dsl.module
 import platform.Foundation.NSCachesDirectory
@@ -61,6 +63,7 @@ fun iosPlatformModule() = module {
     // Platform-specific implementations
     single<IFileSystemAccess> { FileSystemAccess(get()) }
     single<IPermissionHandler> { PermissionHandler(get()) }
+    single<IShareHandler> { ShareHandler() }
     single { ExifExtractor() }
     single { ImageEditor() }
 }
