@@ -39,7 +39,10 @@ data class PhotoEditorScreen(val photoId: Long) : Screen {
             onBackClick = { navigator.pop() },
             onUndoClick = { viewModel.undo() },
             onRedoClick = { viewModel.redo() },
-            onSaveClick = { viewModel.save(replaceOriginal = false) },
+            onSaveClick = { viewModel.showSaveDialog() },
+            onDismissSaveDialog = { viewModel.dismissSaveDialog() },
+            onSaveAsNew = { quality -> viewModel.saveAsNew(quality) },
+            onReplaceOriginal = { quality -> viewModel.replaceOriginal(quality) },
             onApplyCrop = { params ->
                 viewModel.applyOperation(EditOperation.Crop(params))
             },
@@ -68,6 +71,9 @@ fun PhotoEditorScreenContent(
     onUndoClick: () -> Unit,
     onRedoClick: () -> Unit,
     onSaveClick: () -> Unit,
+    onDismissSaveDialog: () -> Unit,
+    onSaveAsNew: (quality: Int) -> Unit,
+    onReplaceOriginal: (quality: Int) -> Unit,
     onApplyCrop: (CropParams) -> Unit,
     onApplyRotate: (Int) -> Unit,
     onApplyAdjustment: (AdjustmentParams) -> Unit,
@@ -211,6 +217,15 @@ fun PhotoEditorScreenContent(
                         }
                     }
                 }
+            }
+            
+            // Show save dialog when in Editing state with showSaveDialog = true
+            if (uiState is PhotoEditorUiState.Editing && uiState.showSaveDialog) {
+                SaveOptionsDialog(
+                    onDismiss = onDismissSaveDialog,
+                    onSaveAsNew = onSaveAsNew,
+                    onReplaceOriginal = onReplaceOriginal
+                )
             }
         }
     }
