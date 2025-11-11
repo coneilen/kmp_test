@@ -3,13 +3,16 @@ package com.photogallery.ui.screens.album
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import com.photogallery.platform.IShareHandler
 import com.photogallery.presentation.detail.PhotoDetailScreen
 import com.photogallery.ui.album.AlbumDetailViewModel
 import com.photogallery.ui.album.AlbumListViewModel
 import com.photogallery.ui.album.PhotoSelectionViewModel
+import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf
 
@@ -54,8 +57,10 @@ data class AlbumDetailScreenVoyager(val albumId: Long) : Screen {
     @Composable
     override fun Content() {
         val viewModel: AlbumDetailViewModel = koinInject { parametersOf(albumId) }
+        val shareHandler: IShareHandler = koinInject()
         val state by viewModel.state.collectAsState()
         val navigator = LocalNavigator.currentOrThrow
+        val scope = rememberCoroutineScope()
         
         // Handle album deletion - navigate back
         if (state.albumDeleted) {
@@ -100,6 +105,13 @@ data class AlbumDetailScreenVoyager(val albumId: Long) : Screen {
             },
             onDeleteAlbum = {
                 viewModel.deleteAlbum()
+            },
+            onShareAlbum = {
+                scope.launch {
+                    val photoPaths = state.photos.map { it.path }
+                    val mimeTypes = state.photos.map { it.mimeType }
+                    shareHandler.sharePhotos(photoPaths, mimeTypes)
+                }
             },
             onClearError = {
                 viewModel.clearError()

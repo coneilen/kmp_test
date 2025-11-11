@@ -9,6 +9,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -44,6 +45,7 @@ fun AlbumDetailScreen(
     onSetCover: (Long) -> Unit,
     onClearCover: () -> Unit,
     onDeleteAlbum: () -> Unit,
+    onShareAlbum: () -> Unit,
     onClearError: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -76,6 +78,20 @@ fun AlbumDetailScreen(
                         expanded = showMenu,
                         onDismissRequest = { showMenu = false }
                     ) {
+                        DropdownMenuItem(
+                            text = { Text("Share Album") },
+                            onClick = {
+                                showMenu = false
+                                onShareAlbum()
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    Icons.Default.Share,
+                                    contentDescription = null
+                                )
+                            },
+                            enabled = state.photos.isNotEmpty()
+                        )
                         DropdownMenuItem(
                             text = { Text("Delete Album") },
                             onClick = {
