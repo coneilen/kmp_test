@@ -1,10 +1,61 @@
 # Active Context
 
-**Last Updated**: November 11, 2025 (GPS EXIF Fix Complete!)
+**Last Updated**: November 12, 2025 (MapLibre Map Integration Complete!)
 
 ## Current Work Focus
 
-### Nominatim Geocoding Integration: ✅ **COMPLETE!** 🎉
+### MapLibre Interactive Map Display: ✅ **COMPLETE!** 🎉
+
+**Status**: Interactive map now displays under GPS location data using MapLibre SDK with MapTiler vector tiles!
+
+**Enhancement**: Replaced static map image approach with full MapLibre MapView for interactive map experience in photo metadata.
+
+**Implementation**:
+1. **LocationMap.android.kt**: MapLibre MapView with MapTiler style
+   - Uses MapLibre Android SDK (v11.5.1) with AndroidView in Compose
+   - MapTiler vector style URL: `https://api.maptiler.com/maps/streets-v2/style.json?key={apiKey}`
+   - API key from BuildConfig (MAPTILER_API_KEY from gradle.properties)
+   - Map centered on photo GPS coordinates with zoom level 14
+   - 200dp height for compact display in metadata section
+   
+2. **Compose Integration**:
+   - AndroidView wraps MapView for Compose compatibility
+   - DisposableEffect for proper lifecycle handling
+   - Map initialized with onCreate() and getMapAsync() callbacks
+   - Dynamic camera positioning in update{} block for coordinate changes
+
+3. **Dependencies**:
+   - maplibre-android: org.maplibre.gl:android-sdk:11.5.1 (already in project)
+   - No additional dependencies needed
+
+**Technical Details**:
+- MapLibre.getInstance() called in remember{} block for initialization
+- MapView created with proper layoutParams (MATCH_PARENT)
+- CameraPosition.Builder() sets target LatLng and zoom level
+- Style loaded from MapTiler URI with API key
+- Works on devices with proper OpenGL/EGL support
+
+**User Experience**:
+- Interactive map with pan/zoom capabilities
+- Vector tiles from MapTiler (crisp rendering at any zoom)
+- Displays under "Location" section in photo metadata
+- Shows map for any photo with valid GPS coordinates
+
+**Known Limitations**:
+- Older emulators may have OpenGL/EGL configuration issues
+- Map requires hardware acceleration (works on real devices)
+- EGL errors on sdk_gphone_x86 emulator (expected limitation)
+
+**Git Commit**:
+- Commit: "feat: implement MapLibre MapView with MapTiler vector style for location display"
+- Hash: eb9f034
+- 10 files changed, 1003 insertions(+)
+
+**Performance Note**: Initial app scanning may be slow with 177+ images due to Nominatim geocoding rate limiting (1 req/sec). This will be addressed in a separate performance optimization task.
+
+---
+
+### Previous: Nominatim Geocoding Integration: ✅ **COMPLETE!** 🎉
 
 **Status**: Reverse geocoding now uses OpenStreetMap Nominatim as fallback with proper rate limiting!
 
