@@ -1,10 +1,53 @@
 # Active Context
 
-**Last Updated**: November 12, 2025 (Geolocation Performance Optimization Complete!)
+**Last Updated**: November 12, 2025 (GPS Marker Added to Map View!)
 
 ## Current Work Focus
 
-### Async Geolocation Loading: ✅ **COMPLETE!** 🎉🚀
+### GPS Location Marker on Map: ✅ **COMPLETE!** 🎉📍
+
+**Status**: Map now displays a clear visual indicator (marker) at the GPS location!
+
+**Problem**: The MapLibre map was displaying correctly in the metadata screen, but there was no visual marker showing where the photo was actually taken.
+
+**Solution**: Added a custom GPS location marker using MapLibre's marker API.
+
+**Implementation**:
+1. **Custom Marker Bitmap**: 
+   - Created 40x40 pixel bitmap with red circle and white border
+   - Generated once using `remember` block for efficiency
+   - Uses Android Canvas and Paint APIs
+   
+2. **Marker Integration**:
+   - Added to map after style loads using `addMarker()` API
+   - Positioned at exact GPS coordinates (latitude, longitude)
+   - Updates dynamically when coordinates change
+   - Old markers removed before adding new one in update block
+
+**Technical Details**:
+- Uses MapLibre's deprecated `addMarker()` API (newer annotation API has package-private methods)
+- Custom bitmap: red circle (#FF0000) with white stroke (#FFFFFF, 3px)
+- Marker size: 40x40 pixels for clear visibility
+- Icon created with `IconFactory.getInstance(context).fromBitmap()`
+
+**Files Modified**:
+- `LocationMap.android.kt`: Added marker creation and positioning logic
+
+**User Experience**:
+- Clear red circular marker shows exact photo location
+- Marker visible against all map tile styles
+- Map remains interactive (zoom, pan) with marker overlay
+
+**Git Commit**:
+- Commit: "feat: add GPS location marker to metadata map view"
+- Hash: 3354f07
+- 2 files changed, 43 insertions(+), 2 deletions(-)
+
+---
+
+### Previous: Async Geolocation Loading: ✅ **COMPLETE!** 🎉🚀
+
+### Previous: Async Geolocation Loading: ✅ **COMPLETE!** 🎉🚀
 
 **Status**: Metadata now displays instantly with progressive location name loading - fully non-blocking UX!
 
@@ -13,6 +56,12 @@
 **Problem Solved**: Even with lazy loading, the metadata screen still blocked (1-3 seconds) while fetching location names, showing a loading spinner instead of available metadata.
 
 **Solution**: Implemented background async loading - display metadata immediately, fetch location name in background coroutine, update UI when ready.
+
+---
+
+### Previous: MapLibre Interactive Map Display: ✅ **COMPLETE!** 🎉
+
+**Status**: Interactive map displays under GPS location data using MapLibre SDK with MapTiler vector tiles!
 
 **Implementation**:
 1. **Phase 1 - Lazy Loading** (Nov 12, Morning):
