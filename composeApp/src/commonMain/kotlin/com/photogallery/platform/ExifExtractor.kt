@@ -17,6 +17,7 @@ data class ExifMetadata(
     val gpsLatitude: Double? = null,
     val gpsLongitude: Double? = null,
     val gpsAltitude: Double? = null,
+    val locationName: String? = null,
     val orientation: Int? = null
 )
 

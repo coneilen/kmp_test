@@ -1,6 +1,8 @@
 package com.photogallery.platform
 
 import android.content.Context
+import android.location.Address
+import android.location.Geocoder
 import android.net.Uri
 import androidx.exifinterface.media.ExifInterface as AndroidExifInterface
 import com.drew.imaging.ImageMetadataReader
@@ -9,10 +11,12 @@ import com.drew.metadata.exif.GpsDirectory
 import com.drew.metadata.jpeg.JpegDirectory
 import com.photogallery.platform.ExifMetadata
 import com.photogallery.platform.IExifExtractor
+import com.photogallery.platform.NominatimGeocoder.toLocationString
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
 /**
  * Android-specific implementation of the EXIF metadata extractor.
@@ -159,6 +163,17 @@ actual class ExifExtractor actual constructor(private val platformContext: Platf
                     println("EXIF: ✗ No GPS data found in file")
                 }
                 
+                // Perform reverse geocoding if we have coordinates
+                var locationName: String? = null
+                if (gpsLat != null && gpsLong != null) {
+                    locationName = getLocationName(gpsLat, gpsLong)
+                    if (locationName != null) {
+                        println("EXIF: ✓ Reverse geocoded location: $locationName")
+                    } else {
+                        println("EXIF: ✗ Reverse geocoding failed or unavailable")
+                    }
+                }
+                
                 // Get camera/lens info - try multiple EXIF directories
                 var cameraModel: String? = null
                 var cameraMake: String? = null
@@ -192,6 +207,7 @@ actual class ExifExtractor actual constructor(private val platformContext: Platf
                     gpsLatitude = gpsLat,
                     gpsLongitude = gpsLong,
                     gpsAltitude = gpsAlt,
+                    locationName = locationName,
                     orientation = exifDir?.getInteger(ExifSubIFDDirectory.TAG_ORIENTATION) ?: 1
                 )
             } catch (e: IOException) {
@@ -214,5 +230,149 @@ actual class ExifExtractor actual constructor(private val platformContext: Platf
             decimal = -decimal
         }
         return decimal
+    }
+    
+    /**
+     * Performs reverse geocoding to convert GPS coordinates to a human-readable location name.
+     * First tries Android Geocoder, then falls back to Nominatim if locality (city) is missing.
+     * @param latitude The latitude coordinate
+     * @param longitude The longitude coordinate
+     * @return A formatted location string (e.g., "City, State, Country") or null if geocoding fails
+     */
+    private suspend fun getLocationName(latitude: Double, longitude: Double): String? {
+        return try {
+            val context = platformContext.getContext() as Context
+            
+            // Check if Geocoder is available on this device
+            if (!Geocoder.isPresent()) {
+                println("EXIF: Geocoder not available on this device")
+                return tryNominatimFallback(latitude, longitude)
+            }
+            
+            val geocoder = Geocoder(context, Locale.getDefault())
+            
+            // Use the modern async API if available (Android API 33+), otherwise use legacy
+            val addresses: List<Address>? = try {
+                // Try modern API first (Android 33+)
+                withContext(Dispatchers.IO) {
+                    try {
+                        geocoder.getFromLocation(latitude, longitude, 1)
+                    } catch (e: Exception) {
+                        println("EXIF: Geocoder API error: ${e.message}")
+                        null
+                    }
+                }
+            } catch (e: Exception) {
+                println("EXIF: Geocoder failed: ${e.message}")
+                null
+            }
+            
+            if (addresses.isNullOrEmpty()) {
+                println("EXIF: No addresses found for coordinates")
+                return tryNominatimFallback(latitude, longitude)
+            }
+            
+            val address = addresses[0]
+            
+            // Debug: Log all available address components
+            println("EXIF: Address components available:")
+            println("  featureName: ${address.featureName}")
+            println("  locality: ${address.locality}")
+            println("  subLocality: ${address.subLocality}")
+            println("  subAdminArea: ${address.subAdminArea}")
+            println("  adminArea: ${address.adminArea}")
+            println("  countryName: ${address.countryName}")
+            println("  thoroughfare: ${address.thoroughfare}")
+            println("  subThoroughfare: ${address.subThoroughfare}")
+            println("  postalCode: ${address.postalCode}")
+            
+            // Build a location string from available components
+            val components = mutableListOf<String>()
+            
+            // Add landmark or point of interest if available (but not if it's just a number)
+            address.featureName?.let { 
+                if (it.isNotBlank() && !it.matches(Regex("\\d+"))) {
+                    components.add(it)
+                }
+            }
+            
+            // Check if we have a city/locality
+            var cityAdded = false
+            address.locality?.let { 
+                if (it.isNotBlank()) {
+                    components.add(it)
+                    cityAdded = true
+                }
+            }
+            
+            if (!cityAdded) {
+                address.subLocality?.let { 
+                    if (it.isNotBlank()) {
+                        components.add(it)
+                        cityAdded = true
+                    }
+                }
+            }
+            
+            // If no city found from Android Geocoder, try Nominatim as fallback
+            if (!cityAdded) {
+                println("EXIF: No locality found in Android Geocoder, trying Nominatim fallback...")
+                return tryNominatimFallback(latitude, longitude)
+            }
+            
+            // Add state/province/county (adminArea or subAdminArea)
+            address.subAdminArea?.let { 
+                if (it.isNotBlank() && !components.contains(it)) {
+                    components.add(it)
+                }
+            }
+            
+            address.adminArea?.let { 
+                if (it.isNotBlank() && !components.contains(it)) {
+                    components.add(it)
+                }
+            }
+            
+            // Add country
+            address.countryName?.let { 
+                if (it.isNotBlank() && !components.contains(it)) {
+                    components.add(it)
+                }
+            }
+            
+            // Return formatted string
+            if (components.isNotEmpty()) {
+                components.joinToString(", ")
+            } else {
+                null
+            }
+        } catch (e: Exception) {
+            println("EXIF: Error during reverse geocoding: ${e.message}")
+            e.printStackTrace()
+            tryNominatimFallback(latitude, longitude)
+        }
+    }
+    
+    /**
+     * Fallback to Nominatim API when Android Geocoder doesn't provide adequate location data.
+     * Rate limited to 1 request per second.
+     */
+    private suspend fun tryNominatimFallback(latitude: Double, longitude: Double): String? {
+        return try {
+            println("EXIF: Attempting Nominatim fallback...")
+            val response = NominatimGeocoder.reverseGeocode(latitude, longitude)
+            val locationString = response?.toLocationString()
+            
+            if (locationString != null) {
+                println("EXIF: ✓ Nominatim fallback succeeded: $locationString")
+            } else {
+                println("EXIF: ✗ Nominatim fallback failed")
+            }
+            
+            locationString
+        } catch (e: Exception) {
+            println("EXIF: Nominatim fallback error: ${e.message}")
+            null
+        }
     }
 }

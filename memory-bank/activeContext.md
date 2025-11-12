@@ -4,7 +4,53 @@
 
 ## Current Work Focus
 
-### GPS EXIF Data Extraction Fix: ✅ **COMPLETE!** 🎉
+### Nominatim Geocoding Integration: ✅ **COMPLETE!** 🎉
+
+**Status**: Reverse geocoding now uses OpenStreetMap Nominatim as fallback with proper rate limiting!
+
+**Enhancement**: Integrated Nominatim API to provide better location data when Android Geocoder doesn't return city names (especially for UK locations).
+
+**Implementation**:
+1. **NominatimGeocoder.kt**: Rate-limited HTTP client
+   - Ktor HTTP client for API calls
+   - Rate limiting: 1 request per second (Mutex + timestamp tracking)
+   - Response parsing with Kotlinx Serialization
+   - Extension function for location string formatting
+   
+2. **ExifExtractor.android.kt Updates**:
+   - Enhanced getLocationName() to use Nominatim fallback
+   - Tries Android Geocoder first (fast, offline-capable)
+   - Falls back to Nominatim when locality (city) is null
+   - Returns best available data from either source
+   
+3. **Gradle Dependencies Added**:
+   - ktor-client-core: 2.3.12
+   - ktor-client-android: 2.3.12
+   - ktor-client-content-negotiation: 2.3.12
+   - ktor-serialization-kotlinx-json: 2.3.12
+
+**Technical Details**:
+- Rate limiter enforces 1000ms minimum between requests
+- Uses Mutex for thread-safe rate limiting
+- User-Agent header set to "PhotoGalleryApp/1.0" (Nominatim requirement)
+- Comprehensive address component support (tourism, city, town, village, county, state, country)
+- Hierarchical location string: Landmark → City → County → State → Country
+
+**Location String Examples**:
+- Android Geocoder (no city): "Pier Head, Merseyside, England"
+- Nominatim fallback: "Pier Head, Liverpool, Merseyside, England, United Kingdom"
+
+**Performance**:
+- Android Geocoder tried first (instant if available)
+- Nominatim only called when needed (locality missing)
+- Rate limiting ensures compliance with API terms (1 req/sec)
+- No API key required (completely free)
+
+**User Confirmation**: User requested rate limiting and confirmed implementation plan ✅
+
+---
+
+### Previous: GPS EXIF Data Extraction Fix: ✅ **COMPLETE!** 🎉
 
 **Status**: GPS data now reads correctly on Android 11+ with proper permission handling!
 

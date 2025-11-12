@@ -64,10 +64,11 @@ class PhotoDiscoveryUseCase(
                             latitude = exifData.gpsLatitude,
                             longitude = exifData.gpsLongitude,
                             altitude = exifData.gpsAltitude,
+                            locationName = exifData.locationName,
                             flash = exifData.flash,
                             orientation = exifData.orientation
                         )
-                        println("Storing metadata for photo $photoId: camera=${metadata.cameraModel}, gps=(${metadata.latitude},${metadata.longitude},${metadata.altitude})")
+                        println("Storing metadata for photo $photoId: camera=${metadata.cameraModel}, gps=(${metadata.latitude},${metadata.longitude},${metadata.altitude}), location=${metadata.locationName}")
                         photoRepository.insertPhotoMetadata(metadata)
                     } else {
                         println("No metadata found for photo ${photo.fileName}")

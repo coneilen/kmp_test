@@ -4,9 +4,9 @@
 
 ## Current Status
 **Phase**: Phase 6 - Sharing Features ✅ **100% COMPLETE!** 🎉🎉🎉  
-**Status**: All 3 sharing features complete! GPS EXIF data extraction fixed and working perfectly! App now properly reads location data from photos on Android 11+ with MediaStore.setRequireOriginal() and ACCESS_MEDIA_LOCATION permission. Ready for Phase 7 (Polish & Optimization) or continued manual testing!
+**Status**: All 3 sharing features complete! GPS EXIF data extraction fixed and working perfectly! App now properly reads location data from photos on Android 11+ with MediaStore.setRequireOriginal() and ACCESS_MEDIA_LOCATION permission. Nominatim reverse geocoding integrated as fallback with 1 req/sec rate limiting for better UK location names. Ready for Phase 7 (Polish & Optimization) or continued manual testing!
 
-**Latest Fix**: GPS EXIF data extraction fixed - reads coordinates correctly (53.62193°N, 2.86239°W) after requesting ACCESS_MEDIA_LOCATION permission!
+**Latest Enhancement**: Nominatim reverse geocoding integrated - provides city names (e.g., "Liverpool") when Android Geocoder doesn't, with proper 1 req/sec rate limiting!
 
 ### Phase 5 Breakdown
 - ✅ Phase 5.1: Image Editing Infrastructure (Platform review complete - 26 integration tests documented)
@@ -1019,6 +1019,38 @@
 - [ ] Documentation
 
 ## Milestone History
+- **2025-11-11 (Afternoon - NOMINATIM GEOCODING INTEGRATION COMPLETE!)**: 🎉 **BETTER LOCATION NAMES WITH NOMINATIM!**
+  * Integrated OpenStreetMap Nominatim API as fallback for reverse geocoding
+  * Problem: Android Geocoder doesn't provide city names for many UK locations
+  * Solution: Try Android Geocoder first, fall back to Nominatim when locality is null
+  * Rate limiting implementation:
+    - Mutex-based synchronization for thread safety
+    - 1000ms minimum interval between Nominatim requests
+    - Respects API terms (1 request per second)
+  * Dependencies added:
+    - ktor-client-core: 2.3.12
+    - ktor-client-android: 2.3.12
+    - ktor-client-content-negotiation: 2.3.12
+    - ktor-serialization-kotlinx-json: 2.3.12
+  * Files created:
+    - NominatimGeocoder.kt (Android-specific HTTP client)
+    - NominatimResponse and NominatimAddress data classes
+  * Files modified:
+    - ExifExtractor.android.kt (enhanced getLocationName with fallback)
+    - gradle/libs.versions.toml (added Ktor dependencies)
+    - composeApp/build.gradle.kts (added dependencies to androidMain and commonMain)
+  * Technical achievements:
+    - Smart fallback logic (fast local first, then network)
+    - Rate limiting ensures API compliance
+    - No API key required (completely free)
+    - Comprehensive address component support
+    - Hierarchical location formatting
+  * Location examples:
+    - Before: "Pier Head, Merseyside, England"
+    - After: "Pier Head, Liverpool, Merseyside, England, United Kingdom"
+  * User confirmation: Rate limiting requirement addressed ✅
+  * Build successful, ready for testing
+  * App will now show proper city names for UK locations!
 - **2025-11-11 (Afternoon - GPS EXIF FIX COMPLETE!)**: 🎉 **GPS DATA NOW READS CORRECTLY!**
   * Fixed critical GPS EXIF extraction bug on Android 11+
   * Root cause: Android Scoped Storage strips GPS data for privacy

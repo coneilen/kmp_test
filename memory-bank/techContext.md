@@ -19,7 +19,17 @@
 | **Image Loading** | Coil 3 | 3.0.0-rc01 | Async image loading & caching |
 | **Navigation** | Voyager | 1.0.0 | Screen navigation |
 | **Coroutines** | kotlinx.coroutines | 1.8.1 | Async operations |
-| **Serialization** | kotlinx.serialization | 1.6.3 | Data serialization |
+## Networking
+- **HTTP Client**: Ktor 2.3.12
+  - ktor-client-core (commonMain)
+  - ktor-client-android (androidMain)
+  - ktor-client-content-negotiation (androidMain)
+  - ktor-serialization-kotlinx-json (androidMain)
+  - Used for: OpenStreetMap Nominatim reverse geocoding API
+  - Rate limiting: 1 request per second (Mutex-based)
+  - No API key required
+- **Serialization**: kotlinx-serialization-json 1.6.3
+  - Used for JSON parsing (Nominatim responses, DataStore preferences)
 | **Testing** | kotlin-test | 2.0.20 | Testing framework |
 | **Flow Testing** | Turbine | 1.1.0 | Flow testing utilities |
 

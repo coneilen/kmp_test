@@ -165,6 +165,9 @@ private fun MetadataContent(
                 MetadataSection(
                     title = "Location",
                     items = buildList {
+                        metadata.locationName?.let {
+                            add(MetadataItem("Location", it))
+                        }
                         add(MetadataItem("Latitude", String.format("%.6f", metadata.latitude)))
                         add(MetadataItem("Longitude", String.format("%.6f", metadata.longitude)))
                         metadata.altitude?.let { 

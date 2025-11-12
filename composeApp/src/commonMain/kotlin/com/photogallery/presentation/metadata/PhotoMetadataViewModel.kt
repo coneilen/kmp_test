@@ -41,6 +41,7 @@ data class MetadataInfo(
     val latitude: Double?,
     val longitude: Double?,
     val altitude: Double?,
+    val locationName: String?,
     val flash: Boolean?,
     val orientation: Int?
 )
@@ -87,6 +88,7 @@ class PhotoMetadataViewModel(
                         latitude = exifData?.latitude,
                         longitude = exifData?.longitude,
                         altitude = exifData?.altitude,
+                        locationName = exifData?.locationName,
                         flash = exifData?.flash,
                         orientation = exifData?.orientation
                     )

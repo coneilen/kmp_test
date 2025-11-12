@@ -54,6 +54,11 @@ kotlin {
             
             // Metadata Extractor - Better EXIF support
             implementation(libs.metadata.extractor)
+            
+            // Ktor HTTP Client
+            implementation(libs.ktor.client.android)
+            implementation(libs.ktor.client.content.negotiation)
+            implementation(libs.ktor.serialization.kotlinx.json)
         }
         
         commonMain.dependencies {
@@ -74,6 +79,9 @@ kotlin {
             
             // Serialization
             implementation(libs.kotlinx.serialization.json)
+            
+            // Ktor HTTP Client (core)
+            implementation(libs.ktor.client.core)
             
             // SQLDelight
             implementation(libs.sqldelight.runtime)

@@ -15,6 +15,7 @@ data class PhotoMetadata(
     val latitude: Double?,
     val longitude: Double?,
     val altitude: Double?,
+    val locationName: String?,
     val flash: Boolean?,
     val orientation: Int?
 )

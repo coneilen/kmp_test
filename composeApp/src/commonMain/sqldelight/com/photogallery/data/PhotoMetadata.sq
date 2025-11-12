@@ -11,6 +11,7 @@ CREATE TABLE PhotoMetadata (
     latitude REAL,
     longitude REAL,
     altitude REAL,
+    locationName TEXT,
     flash INTEGER,
     orientation INTEGER,
     FOREIGN KEY (photoId) REFERENCES Photo(id) ON DELETE CASCADE
@@ -26,9 +27,9 @@ CREATE INDEX metadata_location_idx ON PhotoMetadata(latitude, longitude);
 insertMetadata:
 INSERT OR REPLACE INTO PhotoMetadata (
     photoId, cameraModel, cameraMake, lens, iso, 
-    aperture, shutterSpeed, focalLength, latitude, longitude, altitude, flash, orientation
+    aperture, shutterSpeed, focalLength, latitude, longitude, altitude, locationName, flash, orientation
 )
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 -- Get metadata for a photo
 getMetadataByPhotoId:
@@ -39,7 +40,7 @@ updateMetadata:
 UPDATE PhotoMetadata 
 SET cameraModel = ?, cameraMake = ?, lens = ?, iso = ?,
     aperture = ?, shutterSpeed = ?, focalLength = ?, latitude = ?, longitude = ?, 
-    altitude = ?, flash = ?, orientation = ?
+    altitude = ?, locationName = ?, flash = ?, orientation = ?
 WHERE photoId = ?;
 
 -- Delete metadata for a photo

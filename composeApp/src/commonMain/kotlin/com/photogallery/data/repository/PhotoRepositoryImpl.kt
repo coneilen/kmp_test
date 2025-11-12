@@ -63,6 +63,7 @@ class PhotoRepositoryImpl(
             latitude = metadata.latitude,
             longitude = metadata.longitude,
             altitude = metadata.altitude,
+            locationName = metadata.locationName,
             flash = metadata.flash?.let { if (it) 1L else 0L },
             orientation = metadata.orientation?.toLong()
         )
@@ -237,6 +238,7 @@ private fun com.photogallery.data.PhotoMetadata.toDomainModel(): PhotoMetadata {
         latitude = latitude,
         longitude = longitude,
         altitude = altitude,
+        locationName = locationName,
         flash = flash?.let { it != 0L },
         orientation = orientation?.toInt()
     )
