@@ -88,6 +88,16 @@ actual fun LocationMap(
             factory = {
                 mapView.onCreate(null)
                 mapView.getMapAsync { map ->
+                    // Disable all user interactions to make map static
+                    map.uiSettings.apply {
+                        isScrollGesturesEnabled = false
+                        isZoomGesturesEnabled = false
+                        isRotateGesturesEnabled = false
+                        isTiltGesturesEnabled = false
+                        isDoubleTapGesturesEnabled = false
+                        isQuickZoomGesturesEnabled = false
+                    }
+                    
                     map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
                         // Set camera position
                         val position = CameraPosition.Builder()
