@@ -1,10 +1,57 @@
 # Active Context
 
-**Last Updated**: November 12, 2025 (GPS Marker Added to Map View!)
+**Last Updated**: November 12, 2025 (Static Map Implementation!)
 
 ## Current Work Focus
 
-### GPS Location Marker on Map: ✅ **COMPLETE!** 🎉📍
+### Static Map Implementation: ✅ **COMPLETE!** 🎉🗺️
+
+**Status**: Map is now completely static - users cannot interact with it!
+
+**Enhancement**: Made the MapLibre map view non-interactive for better metadata viewing experience.
+
+**Problem**: Users could accidentally zoom, pan, or rotate the map while viewing photo metadata, causing distraction from the metadata content.
+
+**Solution**: Disabled all user interactions on the MapView using MapLibre's UISettings API.
+
+**Implementation**:
+1. **Disabled Interactions**:
+   - `isScrollGesturesEnabled = false` - No panning/dragging
+   - `isZoomGesturesEnabled = false` - No pinch-to-zoom
+   - `isRotateGesturesEnabled = false` - No rotation gestures
+   - `isTiltGesturesEnabled = false` - No tilt gestures
+   - `isDoubleTapGesturesEnabled = false` - No double-tap zoom
+   - `isQuickZoomGesturesEnabled = false` - No quick zoom
+   
+2. **Configuration Location**:
+   - Applied to `map.uiSettings` immediately after `getMapAsync()`
+   - Configured before loading map style
+   - One-time setup during map initialization
+
+**Technical Details**:
+- Uses MapLibre's `UiSettings` API for gesture control
+- Applied before style loading to ensure consistency
+- No impact on marker or camera position APIs
+- Static display at zoom level 14 (good balance for location context)
+
+**User Experience**:
+- Map is now a static snapshot showing the photo location
+- Red marker still clearly visible at GPS coordinates
+- No accidental interaction while scrolling metadata
+- Cleaner, more focused metadata viewing experience
+- Can still see surrounding area context
+
+**Files Modified**:
+- `LocationMap.android.kt`: Added UISettings configuration in map initialization
+
+**Git Commit**:
+- Commit: "Make map view static by disabling all user interactions"
+- Hash: 66f84d7
+- 1 file changed, 10 insertions(+)
+
+---
+
+### Previous: GPS Location Marker on Map: ✅ **COMPLETE!** 🎉📍
 
 **Status**: Map now displays a clear visual indicator (marker) at the GPS location!
 
