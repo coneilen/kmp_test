@@ -8,6 +8,9 @@ import com.photogallery.domain.repository.PhotoRepository
 import com.photogallery.domain.repository.PreferencesRepository
 import com.photogallery.domain.repository.SortBy
 import com.photogallery.domain.service.PhotoIndexer
+import com.photogallery.platform.PhotoLibraryObserver
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,11 +19,13 @@ import kotlinx.coroutines.launch
 /**
  * ViewModel for the Photo Gallery screen.
  * Manages photo loading, pagination, sorting, view mode, and grid configuration.
+ * Automatically detects and refreshes when new photos are added to the device.
  */
 class PhotoGalleryViewModel(
     private val photoRepository: PhotoRepository,
     private val preferencesRepository: PreferencesRepository,
-    private val photoIndexer: PhotoIndexer
+    private val photoIndexer: PhotoIndexer,
+    private val photoLibraryObserver: PhotoLibraryObserver
 ) : ViewModel() {
     
     private val _uiState = MutableStateFlow<PhotoGalleryUiState>(PhotoGalleryUiState.Loading)
@@ -34,8 +39,12 @@ class PhotoGalleryViewModel(
     private val loadedPhotos = mutableListOf<com.photogallery.domain.model.Photo>()
     private var isIndexed = false
     
+    // Debouncing for photo library changes
+    private var debounceJob: Job? = null
+    
     companion object {
         private const val PAGE_SIZE = 20
+        private const val DEBOUNCE_DELAY_MS = 2000L // Wait 2 seconds after last change
     }
     
     init {
@@ -59,7 +68,75 @@ class PhotoGalleryViewModel(
                 // Need to index first (will request permissions)
                 indexPhotosIfNeeded()
             }
+            
+            // Start observing photo library changes
+            observePhotoLibraryChanges()
         }
+    }
+    
+    /**
+     * Observe photo library changes and trigger automatic refresh with debouncing.
+     */
+    private fun observePhotoLibraryChanges() {
+        viewModelScope.launch {
+            photoLibraryObserver.changes.collect { hasChanges ->
+                if (hasChanges && isIndexed) {
+                    // Cancel previous debounce job if it exists
+                    debounceJob?.cancel()
+                    
+                    // Start new debounce job
+                    debounceJob = viewModelScope.launch {
+                        delay(DEBOUNCE_DELAY_MS)
+                        // Re-index and refresh after debounce period
+                        reindexAndRefresh()
+                    }
+                }
+            }
+        }
+    }
+    
+    /**
+     * Re-index photos from device and refresh the view.
+     * Used for automatic refresh when photo library changes are detected.
+     */
+    private suspend fun reindexAndRefresh() {
+        try {
+            // Re-index photos from device
+            val result = photoIndexer.indexPhotos()
+            
+            if (result.isSuccess) {
+                // Reload photos after successful indexing
+                val currentState = _uiState.value
+                if (currentState is PhotoGalleryUiState.Loaded) {
+                    // Keep the UI responsive, just reload data
+                    currentPage = 0
+                    loadedPhotos.clear()
+                    hasMorePhotos = true
+                    
+                    val photos = photoRepository.getPhotos(
+                        limit = PAGE_SIZE,
+                        offset = 0,
+                        sortBy = currentSortBy
+                    )
+                    
+                    loadedPhotos.addAll(photos)
+                    hasMorePhotos = photos.size == PAGE_SIZE
+                    
+                    _uiState.value = currentState.copy(
+                        photos = loadedPhotos.toList()
+                    )
+                }
+            }
+        } catch (e: Exception) {
+            // Silently fail for automatic refresh - don't disrupt user experience
+            // Could add logging here if needed
+        }
+    }
+    
+    override fun onCleared() {
+        super.onCleared()
+        // Stop observing when ViewModel is cleared
+        photoLibraryObserver.stopObserving()
     }
     
     /**

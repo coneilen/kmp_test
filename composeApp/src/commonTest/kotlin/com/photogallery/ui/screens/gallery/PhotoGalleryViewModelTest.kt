@@ -11,6 +11,7 @@ import com.photogallery.domain.service.PhotoIndexer
 import com.photogallery.domain.usecase.IPhotoDiscoveryUseCase
 import com.photogallery.platform.IPermissionHandler
 import com.photogallery.platform.PermissionStatus
+import com.photogallery.platform.PhotoLibraryObserver
 import com.photogallery.ui.screens.gallery.PhotoGalleryUiState
 import com.photogallery.ui.screens.gallery.PhotoGalleryViewModel
 import kotlin.test.AfterTest
@@ -36,6 +37,7 @@ class PhotoGalleryViewModelTest {
     private lateinit var mockRepository: MockPhotoRepository
     private lateinit var mockPreferences: MockPreferencesRepository
     private lateinit var mockPhotoIndexer: PhotoIndexer
+    private lateinit var mockObserver: MockPhotoLibraryObserver
     
     @BeforeTest
     fun setup() {
@@ -43,6 +45,7 @@ class PhotoGalleryViewModelTest {
         val mockDiscovery = MockPhotoDiscoveryUseCase()
         val mockPermission = MockPermissionHandler(PermissionStatus.Granted)
         mockPhotoIndexer = PhotoIndexer(mockDiscovery, mockPermission)
+        mockObserver = MockPhotoLibraryObserver()
     }
     
     @AfterTest
@@ -57,7 +60,7 @@ class PhotoGalleryViewModelTest {
         mockPreferences = MockPreferencesRepository()
         
         // When
-        viewModel = PhotoGalleryViewModel(mockRepository, mockPreferences, mockPhotoIndexer)
+        viewModel = PhotoGalleryViewModel(mockRepository, mockPreferences, mockPhotoIndexer, mockObserver)
         
         // Then
         viewModel.uiState.test {
@@ -73,7 +76,7 @@ class PhotoGalleryViewModelTest {
         mockPreferences = MockPreferencesRepository()
         
         // When
-        viewModel = PhotoGalleryViewModel(mockRepository, mockPreferences, mockPhotoIndexer)
+        viewModel = PhotoGalleryViewModel(mockRepository, mockPreferences, mockPhotoIndexer, mockObserver)
         testDispatcher.scheduler.advanceUntilIdle()
         
         // Then
@@ -150,4 +153,10 @@ private class MockPhotoDiscoveryUseCase : IPhotoDiscoveryUseCase {
 private class MockPermissionHandler(private val status: PermissionStatus) : IPermissionHandler {
     override suspend fun checkPermission(): PermissionStatus = status
     override suspend fun requestPermission(): PermissionStatus = status
+}
+
+private class MockPhotoLibraryObserver : PhotoLibraryObserver {
+    override val changes: Flow<Boolean> = flowOf()
+    override fun startObserving() {}
+    override fun stopObserving() {}
 }

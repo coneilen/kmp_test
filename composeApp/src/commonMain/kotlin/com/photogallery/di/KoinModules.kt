@@ -65,7 +65,7 @@ val domainModule: Module = module {
     single { com.photogallery.domain.service.PhotoIndexer(get(), get()) }
     
     // Photo ViewModels
-    factory { com.photogallery.ui.screens.gallery.PhotoGalleryViewModel(get(), get(), get()) }
+    factory { com.photogallery.ui.screens.gallery.PhotoGalleryViewModel(get(), get(), get(), get()) }
     factory { com.photogallery.presentation.detail.PhotoDetailViewModel(get()) }
     
     // Album ViewModels

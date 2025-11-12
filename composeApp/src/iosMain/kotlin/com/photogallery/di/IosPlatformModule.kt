@@ -16,7 +16,9 @@ import com.photogallery.platform.IPermissionHandler
 import com.photogallery.platform.IShareHandler
 import com.photogallery.platform.ImageEditor
 import com.photogallery.platform.PermissionHandler
+import com.photogallery.platform.PhotoLibraryObserver
 import com.photogallery.platform.ShareHandler
+import com.photogallery.platform.createPhotoLibraryObserver
 import kotlinx.cinterop.ExperimentalForeignApi
 import org.koin.dsl.module
 import platform.Foundation.NSCachesDirectory
@@ -67,4 +69,5 @@ fun iosPlatformModule() = module {
     single<IShareHandler> { ShareHandler() }
     single<IExifExtractor> { ExifExtractor(get()) }
     single { ImageEditor() }
+    single<PhotoLibraryObserver> { createPhotoLibraryObserver(get()) }
 }

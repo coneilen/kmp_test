@@ -19,7 +19,9 @@ import com.photogallery.platform.IPermissionHandler
 import com.photogallery.platform.IShareHandler
 import com.photogallery.platform.ImageEditor
 import com.photogallery.platform.PermissionHandler
+import com.photogallery.platform.PhotoLibraryObserver
 import com.photogallery.platform.ShareHandler
+import com.photogallery.platform.createPhotoLibraryObserver
 import org.koin.dsl.module
 import okio.Path.Companion.toPath
 
@@ -62,4 +64,5 @@ fun androidPlatformModule(context: Context) = module {
     single<IExifExtractor> { ExifExtractor(get()) }
     single { ImageEditor(context) }
     single<IImageEditor> { ImageEditorWrapper(get()) }
+    single<PhotoLibraryObserver> { createPhotoLibraryObserver(get()) }
 }
