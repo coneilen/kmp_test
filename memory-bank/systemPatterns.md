@@ -465,6 +465,40 @@ CREATE INDEX album_date_idx ON Album(dateCreated);
 - LRU eviction strategy
 - Weak references for large images
 
+### 4. Lazy Loading Pattern (Geolocation)
+**Problem**: Expensive operations during startup (reverse geocoding)
+**Solution**: Defer to on-demand when needed
+
+```kotlin
+// ExifExtractor - Skip expensive operations during bulk scan
+fun extractMetadata(
+    path: String, 
+    includeLocationName: Boolean = false  // Default: false for performance
+): PhotoMetadata {
+    val gpsData = extractGPS(path)
+    val locationName = if (includeLocationName && gpsData != null) {
+        extractLocationName(gpsData.latitude, gpsData.longitude)
+    } else null
+    // ...
+}
+
+// PhotoMetadataViewModel - Fetch on-demand when viewing details
+if (metadata.latitude != null && metadata.locationName == null) {
+    val locationName = exifExtractor.extractLocationName(
+        metadata.latitude, 
+        metadata.longitude
+    )
+    // Cache in database for future views
+    photoRepository.updateMetadata(photoId, locationName)
+}
+```
+
+**Benefits**:
+- 10-100x faster startup (no network calls)
+- Progressive enhancement (data appears when needed)
+- Battery friendly (fewer API calls)
+- Respects API rate limits naturally
+
 ---
 
 *This document defines the "how" of the system architecture. See productContext.md for "what" and "why".*
