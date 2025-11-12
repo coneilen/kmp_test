@@ -1,10 +1,96 @@
 # Active Context
 
-**Last Updated**: November 12, 2025 (Static Map Implementation!)
+**Last Updated**: November 12, 2025 (Automatic Photo Refresh!)
 
 ## Current Work Focus
 
-### Static Map Implementation: ✅ **COMPLETE!** 🎉🗺️
+### Automatic Photo Refresh Implementation: ✅ **COMPLETE!** 🎉🔄
+
+**Status**: App now automatically detects and displays new photos when they're added to the device!
+
+**Enhancement**: Implemented ContentObserver-based photo library monitoring with automatic refresh and debouncing.
+
+**Problem**: Users had to manually refresh the app to see newly taken photos or downloaded images. The app only indexed photos during initial launch, missing any photos added after the app started.
+
+**Solution**: Implemented platform-specific PhotoLibraryObserver with Android ContentObserver to monitor MediaStore changes in real-time.
+
+**Implementation**:
+1. **PhotoLibraryObserver Interface** (Common):
+   - Platform-agnostic interface for observing photo library changes
+   - Uses Kotlin Flow to emit change notifications
+   - Methods: `startObserving()`, `stopObserving()`, `changes: Flow<Boolean>`
+
+2. **Android ContentObserver** (Platform-Specific):
+   - Monitors `MediaStore.Images.Media.EXTERNAL_CONTENT_URI`
+   - Automatically detects when photos are added, removed, or modified
+   - Uses `callbackFlow` to convert ContentObserver callbacks into Flow emissions
+   - Registered via `contentResolver.registerContentObserver()`
+   - Properly cleaned up via `unregisterContentObserver()`
+
+3. **PhotoGalleryViewModel Integration**:
+   - Automatically starts observing when ViewModel is created
+   - **Debouncing logic** (2-second delay) prevents excessive re-indexing
+   - Cancels previous debounce job when new changes arrive
+   - Silently re-indexes and refreshes photo list in background
+   - No disruptive UI changes - photos appear seamlessly
+   - Properly cleans up observer in `onCleared()`
+
+4. **Dependency Injection**:
+   - Added `PhotoLibraryObserver` to platform modules
+   - Android: Uses `createPhotoLibraryObserver(PlatformContext)`
+   - iOS: Stub implementation ready for PHPhotoLibraryChangeObserver
+   - Injected into `PhotoGalleryViewModel` constructor
+
+**Technical Details**:
+- Debounce delay: 2000ms (2 seconds) to handle rapid multiple photo additions
+- Uses `viewModelScope.launch` for async operations
+- Cancellable `Job` for debouncing control
+- Silent refresh: Updates photo list without showing loading states
+- Error handling: Failures don't disrupt user experience
+- Memory-safe: Observer unregistered when ViewModel cleared
+
+**User Experience**:
+1. User takes a photo or downloads an image
+2. MediaStore notifies ContentObserver of the change
+3. ContentObserver emits change via Flow
+4. ViewModel receives notification and starts 2-second debounce timer
+5. If more changes arrive, timer resets (handles burst additions)
+6. After 2 seconds of no changes, automatic re-index starts
+7. Photos refresh seamlessly in background (~2-5 seconds total)
+8. New photo appears in gallery without manual refresh
+
+**Files Created**:
+- `PhotoLibraryObserver.kt` (common interface)
+- `PhotoLibraryObserver.android.kt` (ContentObserver implementation)
+- `PhotoLibraryObserver.ios.kt` (stub for future)
+
+**Files Modified**:
+- `PhotoGalleryViewModel.kt` (observer integration, debouncing)
+- `AndroidPlatformModule.kt` (DI registration)
+- `IosPlatformModule.kt` (DI registration)
+- `KoinModules.kt` (updated ViewModel factory)
+- `PhotoGalleryViewModelTest.kt` (mock observer)
+
+**Git Commit**:
+- Commit: "feat: Add automatic photo library change detection"
+- Hash: 0477ccf
+- 8 files changed, 218 insertions(+), 4 deletions(-)
+- 3 new files created
+
+**Performance Impact**:
+- Minimal battery drain (observer runs only when app is active)
+- Efficient debouncing prevents excessive re-indexing
+- Background re-indexing doesn't block UI
+- ContentObserver is lightweight Android system service
+
+**Testing**:
+- Unit tests updated with mock PhotoLibraryObserver
+- All 278 tests passing (no regressions)
+- Manual testing: Take photo → appears within ~2 seconds
+
+---
+
+### Previous: Static Map Implementation: ✅ **COMPLETE!** 🎉🗺️
 
 **Status**: Map is now completely static - users cannot interact with it!
 

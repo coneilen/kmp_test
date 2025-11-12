@@ -1,6 +1,6 @@
 # System Patterns & Architecture
 
-**Last Updated**: November 10, 2025
+**Last Updated**: November 12, 2025 (Automatic Photo Refresh Pattern)
 
 ## Overview
 This document describes the key architectural patterns, design decisions, and system structure of the KMP Photo Gallery application.
@@ -114,7 +114,82 @@ fun PhotoGalleryScreen(viewModel: PhotoGalleryViewModel) {
 
 ## Key Design Patterns
 
-### 1. Repository Pattern
+### 1. Observer Pattern (Photo Library Monitoring)
+Real-time detection of photo library changes using platform-specific observers.
+
+```kotlin
+// Common interface for observing photo library changes
+interface PhotoLibraryObserver {
+    val changes: Flow<Boolean>
+    fun startObserving()
+    fun stopObserving()
+}
+
+// Android implementation with ContentObserver
+class AndroidPhotoLibraryObserver(
+    private val context: Context
+) : PhotoLibraryObserver {
+    override val changes: Flow<Boolean> = callbackFlow {
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean, uri: Uri?) {
+                trySend(true) // Emit change notification
+            }
+        }
+        
+        // Register observer on MediaStore
+        context.contentResolver.registerContentObserver(
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+            true,
+            observer
+        )
+        
+        awaitClose { 
+            context.contentResolver.unregisterContentObserver(observer)
+        }
+    }
+}
+
+// ViewModel integration with debouncing
+class PhotoGalleryViewModel(
+    private val photoLibraryObserver: PhotoLibraryObserver
+) : ViewModel() {
+    private var debounceJob: Job? = null
+    
+    init {
+        observePhotoLibraryChanges()
+    }
+    
+    private fun observePhotoLibraryChanges() {
+        viewModelScope.launch {
+            photoLibraryObserver.changes.collect { hasChanges ->
+                if (hasChanges && isIndexed) {
+                    // Cancel previous debounce
+                    debounceJob?.cancel()
+                    
+                    // Start new 2-second debounce
+                    debounceJob = viewModelScope.launch {
+                        delay(2000L)
+                        reindexAndRefresh()
+                    }
+                }
+            }
+        }
+    }
+    
+    override fun onCleared() {
+        super.onCleared()
+        photoLibraryObserver.stopObserving()
+    }
+}
+```
+
+**Benefits**:
+- Automatic photo detection without manual refresh
+- Platform-agnostic interface
+- Efficient debouncing prevents excessive operations
+- Proper lifecycle management
+
+### 2. Repository Pattern
 Abstracts data sources behind interfaces.
 
 ```kotlin

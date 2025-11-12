@@ -1,12 +1,12 @@
 # Project Progress Tracker
 
-**Last Updated**: November 12, 2025 (GPS Marker Added to Map!)
+**Last Updated**: November 12, 2025 (Automatic Photo Refresh!)
 
 ## Current Status
 **Phase**: Phase 7 - Polish & Optimization 🚀 **IN PROGRESS**  
-**Status**: **Static map implementation complete!** Enhanced the metadata screen by making the MapLibre map view completely non-interactive. Users can no longer accidentally zoom, pan, or rotate the map, providing a cleaner, more focused metadata viewing experience. Combined with GPS marker, async geolocation, and interactive MapLibre rendering, the metadata screen now provides instant, rich location information with clear visual markers in a distraction-free format.
+**Status**: **Automatic photo refresh complete!** Implemented ContentObserver-based photo library monitoring that automatically detects and displays new photos within ~2 seconds. When users take photos or add images to their device, the app seamlessly refreshes the gallery with a 2-second debounce to prevent excessive re-indexing. Combined with static map, GPS marker, async geolocation, and interactive MapLibre rendering, the app now provides instant, rich, and self-updating photo management experience.
 
-**Latest Enhancement**: Static map - disabled all user interactions (scroll, zoom, rotate, tilt) for cleaner metadata viewing experience!
+**Latest Enhancement**: Automatic photo refresh - ContentObserver monitors MediaStore changes with 2-second debouncing for seamless gallery updates!
 
 ### Phase 5 Breakdown
 - ✅ Phase 5.1: Image Editing Infrastructure (Platform review complete - 26 integration tests documented)
@@ -49,6 +49,16 @@
   - Defined expect classes for FileSystemAccess, ExifExtractor, ImageEditor, PermissionHandler, PlatformContext
   - Implemented Android actual classes using MediaStore, ExifInterface, Canvas/Bitmap APIs
   - Implemented iOS actual classes (placeholder implementations for Photos, ImageIO, CoreImage)
+- ✅ **AUTOMATIC PHOTO REFRESH COMPLETED**:
+  - Implemented PhotoLibraryObserver interface (common)
+  - Android ContentObserver monitors MediaStore changes
+  - 2-second debouncing prevents excessive re-indexing
+  - Integrated into PhotoGalleryViewModel lifecycle
+  - DI registration in platform modules
+  - All unit tests updated with mock observer
+  - iOS stub ready for PHPhotoLibraryChangeObserver
+  - 8 files changed, 218 insertions(+), 4 deletions(-)
+  - Commit: 0477ccf "feat: Add automatic photo library change detection"
   - Wired up platform-specific implementations in DI modules
   - Added AndroidX ExifInterface dependency
   - Build successful on Android (assembleDebug)
