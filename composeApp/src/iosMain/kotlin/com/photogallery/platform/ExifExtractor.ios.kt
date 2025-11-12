@@ -44,4 +44,14 @@ actual class ExifExtractor actual constructor(private val platformContext: Platf
             ExifMetadata()
         }
     }
+    
+    /**
+     * Extracts location name from GPS coordinates.
+     * iOS implementation - placeholder for now.
+     * TODO: Implement reverse geocoding using CLGeocoder
+     */
+    override suspend fun extractLocationName(latitude: Double, longitude: Double): String? {
+        // TODO: Implement iOS reverse geocoding using CLGeocoder
+        return null
+    }
 }

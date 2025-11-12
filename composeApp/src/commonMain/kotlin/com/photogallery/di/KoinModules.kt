@@ -106,7 +106,7 @@ val domainModule: Module = module {
     }
     
     // Metadata ViewModels
-    factory { com.photogallery.presentation.metadata.PhotoMetadataViewModel(get()) }
+    factory { com.photogallery.presentation.metadata.PhotoMetadataViewModel(get(), get()) }
 }
 
 /**

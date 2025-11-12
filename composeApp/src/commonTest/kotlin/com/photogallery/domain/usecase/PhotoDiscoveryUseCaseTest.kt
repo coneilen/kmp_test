@@ -140,6 +140,7 @@ class PhotoDiscoveryUseCaseTest {
 
 private class MockExifExtractor : IExifExtractor {
     override suspend fun extractMetadata(path: String): ExifMetadata = ExifMetadata()
+    override suspend fun extractLocationName(latitude: Double, longitude: Double): String? = null
 }
 
 private class MockFileSystemAccess(

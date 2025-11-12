@@ -28,7 +28,21 @@ actual class ExifExtractor actual constructor(private val platformContext: Platf
      * @return ExifMetadata with extracted information
      * @throws IOException if the file cannot be read
      */
+    /**
+     * Extracts EXIF metadata from a photo without performing reverse geocoding.
+     * Use this for bulk operations (like startup scan) to avoid slow geocoding.
+     * Call extractLocationName() separately when location name is needed.
+     */
     actual override suspend fun extractMetadata(path: String): ExifMetadata {
+        return extractMetadata(path, includeLocationName = false)
+    }
+    
+    /**
+     * Extracts EXIF metadata with optional reverse geocoding.
+     * @param path The file path of the photo
+     * @param includeLocationName Whether to perform reverse geocoding (slow)
+     */
+    suspend fun extractMetadata(path: String, includeLocationName: Boolean): ExifMetadata {
         return withContext(Dispatchers.IO) {
             try {
                 // Determine if this is a content URI or file path
@@ -163,15 +177,17 @@ actual class ExifExtractor actual constructor(private val platformContext: Platf
                     println("EXIF: ✗ No GPS data found in file")
                 }
                 
-                // Perform reverse geocoding if we have coordinates
+                // Perform reverse geocoding only if requested (slow operation)
                 var locationName: String? = null
-                if (gpsLat != null && gpsLong != null) {
+                if (includeLocationName && gpsLat != null && gpsLong != null) {
                     locationName = getLocationName(gpsLat, gpsLong)
                     if (locationName != null) {
                         println("EXIF: ✓ Reverse geocoded location: $locationName")
                     } else {
                         println("EXIF: ✗ Reverse geocoding failed or unavailable")
                     }
+                } else if (!includeLocationName && gpsLat != null && gpsLong != null) {
+                    println("EXIF: ⊘ Skipping reverse geocoding (includeLocationName=false)")
                 }
                 
                 // Get camera/lens info - try multiple EXIF directories
@@ -218,6 +234,17 @@ actual class ExifExtractor actual constructor(private val platformContext: Platf
                 ExifMetadata()
             }
         }
+    }
+    
+    /**
+     * Extracts only the location name from GPS coordinates.
+     * This is a separate method to allow lazy loading of location names.
+     * @param latitude GPS latitude
+     * @param longitude GPS longitude
+     * @return Location name or null if geocoding fails
+     */
+    override suspend fun extractLocationName(latitude: Double, longitude: Double): String? {
+        return getLocationName(latitude, longitude)
     }
     
     private fun convertDmsToDecimal(dms: Array<com.drew.lang.Rational>, ref: String): Double? {

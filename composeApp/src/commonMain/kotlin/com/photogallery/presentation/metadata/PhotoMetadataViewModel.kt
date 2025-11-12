@@ -3,7 +3,9 @@ package com.photogallery.presentation.metadata
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.photogallery.domain.model.Photo
+import com.photogallery.domain.model.PhotoMetadata
 import com.photogallery.domain.repository.PhotoRepository
+import com.photogallery.platform.IExifExtractor
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -47,7 +49,8 @@ data class MetadataInfo(
 )
 
 class PhotoMetadataViewModel(
-    private val photoRepository: PhotoRepository
+    private val photoRepository: PhotoRepository,
+    private val exifExtractor: IExifExtractor
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<PhotoMetadataUiState>(PhotoMetadataUiState.Loading)
@@ -66,6 +69,29 @@ class PhotoMetadataViewModel(
 
                 // Fetch EXIF metadata from the database
                 val exifData = photoRepository.getPhotoMetadata(photoId)
+                
+                // If we have GPS coordinates but no location name, fetch it now (lazy loading)
+                var locationName = exifData?.locationName
+                if (exifData != null && 
+                    exifData.latitude != null && 
+                    exifData.longitude != null && 
+                    locationName == null) {
+                    
+                    println("PhotoMetadata: GPS found but no location name, fetching now...")
+                    locationName = try {
+                        exifExtractor.extractLocationName(exifData.latitude, exifData.longitude)
+                    } catch (e: Exception) {
+                        println("PhotoMetadata: Failed to fetch location name: ${e.message}")
+                        null
+                    }
+                    
+                    // Update database with the location name
+                    if (locationName != null) {
+                        println("PhotoMetadata: Updating database with location name: $locationName")
+                        val updatedMetadata = exifData.copy(locationName = locationName)
+                        photoRepository.insertPhotoMetadata(updatedMetadata)
+                    }
+                }
                 
                 _state.value = PhotoMetadataUiState.Loaded(
                     photo = photo,
@@ -88,7 +114,7 @@ class PhotoMetadataViewModel(
                         latitude = exifData?.latitude,
                         longitude = exifData?.longitude,
                         altitude = exifData?.altitude,
-                        locationName = exifData?.locationName,
+                        locationName = locationName,
                         flash = exifData?.flash,
                         orientation = exifData?.orientation
                     )

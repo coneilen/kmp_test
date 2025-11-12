@@ -54,6 +54,7 @@ class KoinModulesTest : KoinTest {
             object : com.photogallery.platform.IExifExtractor {
                 override suspend fun extractMetadata(path: String): com.photogallery.platform.ExifMetadata = 
                     com.photogallery.platform.ExifMetadata()
+                override suspend fun extractLocationName(latitude: Double, longitude: Double): String? = null
             }
         }
     }

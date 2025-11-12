@@ -242,6 +242,7 @@ class PhotoSearchRepositoryTest {
             latitude = null,
             longitude = null,
             altitude = null,
+            locationName = null,
             flash = null,
             orientation = null
         )
@@ -258,6 +259,7 @@ class PhotoSearchRepositoryTest {
             latitude = null,
             longitude = null,
             altitude = null,
+            locationName = null,
             flash = null,
             orientation = null
         )
@@ -274,6 +276,7 @@ class PhotoSearchRepositoryTest {
             latitude = null,
             longitude = null,
             altitude = null,
+            locationName = null,
             flash = null,
             orientation = null
         )
@@ -305,7 +308,7 @@ class PhotoSearchRepositoryTest {
             lens = null, iso = 100, aperture = null,
             shutterSpeed = null, focalLength = null,
             latitude = null, longitude = null,
-            altitude = null, flash = null, orientation = null
+            altitude = null, locationName = null, flash = null, orientation = null
         )
         
         database.photoMetadataQueries.insertMetadata(
@@ -315,7 +318,7 @@ class PhotoSearchRepositoryTest {
             lens = null, iso = 400, aperture = null,
             shutterSpeed = null, focalLength = null,
             latitude = null, longitude = null,
-            altitude = null, flash = null, orientation = null
+            altitude = null, locationName = null, flash = null, orientation = null
         )
         
         database.photoMetadataQueries.insertMetadata(
@@ -325,7 +328,7 @@ class PhotoSearchRepositoryTest {
             lens = null, iso = 200, aperture = null,
             shutterSpeed = null, focalLength = null,
             latitude = null, longitude = null,
-            altitude = null, flash = null, orientation = null
+            altitude = null, locationName = null, flash = null, orientation = null
         )
         
         // When: Getting all camera models
