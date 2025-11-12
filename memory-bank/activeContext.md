@@ -1,10 +1,61 @@
 # Active Context
 
-**Last Updated**: November 10, 2025 (Late Evening - Phase 5 Complete!)
+**Last Updated**: November 11, 2025 (GPS EXIF Fix Complete!)
 
 ## Current Work Focus
 
-### Crop Coordinate System Fix: ✅ **RESOLVED!** 🎉
+### GPS EXIF Data Extraction Fix: ✅ **COMPLETE!** 🎉
+
+**Status**: GPS data now reads correctly on Android 11+ with proper permission handling!
+
+**Problem**: App was failing to extract GPS coordinates from EXIF data in images. All GPS data showed as "0,0" despite files containing valid location information.
+
+**Root Cause**: Android 11 Scoped Storage privacy feature strips GPS data from images accessed through MediaStore. Even though files contained GPS data (verified with ExifTool), Android's MediaStore API returned stripped metadata with coordinates "0/1,0/1,0/1" for privacy protection.
+
+**Solution - Two Parts**:
+1. **MediaStore.setRequireOriginal() API**: Access unmodified original files
+   - Added to ExifExtractor.android.kt in both extraction methods
+   - Converts content URI to "original" URI that bypasses privacy filtering
+   ```kotlin
+   val originalUri = android.provider.MediaStore.setRequireOriginal(Uri.parse(path))
+   val inputStream = context.contentResolver.openInputStream(originalUri)
+   ```
+
+2. **ACCESS_MEDIA_LOCATION Permission**: Required runtime permission
+   - Updated UI PermissionHandler.android.kt to request multiple permissions
+   - Changed from `RequestPermission()` to `RequestMultiplePermissions()` contract
+   - Requests both READ_MEDIA_IMAGES and ACCESS_MEDIA_LOCATION
+   - Proper Android 13+ vs pre-13 permission handling
+
+**Implementation Details**:
+- **ExifExtractor.android.kt**: Uses MediaStore.setRequireOriginal() to access original files
+- **FileSystemAccess.android.kt**: Returns content URIs instead of file paths
+- **PermissionHandler.android.kt**: Requests ACCESS_MEDIA_LOCATION on Android 10+
+- **ui/permissions/PermissionHandler.android.kt**: UI layer requests multiple permissions
+
+**Testing Results**:
+- ✅ Permission dialog appears on fresh install
+- ✅ GPS data reads correctly: 53.62193°N, 2.86239°W (Liverpool, UK)
+- ✅ Multiple photos with GPS data extracted successfully
+- ✅ Coordinates match expected values from ExifTool verification
+
+**Files Modified**:
+- ExifExtractor.android.kt (MediaStore.setRequireOriginal)
+- FileSystemAccess.android.kt (content URIs)
+- ui/permissions/PermissionHandler.android.kt (multiple permissions)
+- IExifExtractor.kt (interface for testing)
+- 8 test files (updated mocks and patterns)
+
+**Git Commit**:
+- Commit: "Fix GPS EXIF data extraction on Android 11+"
+- Hash: 4d82403
+- 39 files changed, 1546 insertions(+), 2588 deletions(-)
+
+**Key Learning**: Android 11's Scoped Storage requires both the MediaStore.setRequireOriginal() API AND ACCESS_MEDIA_LOCATION permission to access location data in media files. Content URIs alone are not sufficient.
+
+---
+
+### Previous: Crop Coordinate System Fix: ✅ **RESOLVED!** 🎉
 
 **Status**: Crop functionality now working correctly! Visual selection matches saved result.
 
