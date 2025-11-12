@@ -193,9 +193,16 @@ class PhotoEditorViewModelTest {
         viewModel = createViewModel()
         viewModel.loadPhoto()
         
+        // Apply different types of operations so they don't replace each other
         viewModel.applyOperation(EditOperation.Rotate(90))
-        viewModel.applyOperation(EditOperation.Rotate(180))
+        val afterFirst = viewModel.uiState.first() as PhotoEditorUiState.Editing
+        assertEquals(1, afterFirst.session.operations.size)
         
+        viewModel.applyOperation(EditOperation.Adjust(AdjustmentParams(brightness = 0.2f)))
+        val afterSecond = viewModel.uiState.first() as PhotoEditorUiState.Editing
+        assertEquals(2, afterSecond.session.operations.size)
+        
+        // Now undo
         viewModel.undo()
         
         val state = viewModel.uiState.first() as PhotoEditorUiState.Editing
@@ -507,6 +514,8 @@ class PhotoEditorViewModelTest {
         override suspend fun getCameraModels(): List<String> = emptyList()
         override suspend fun getFavoritePhotos(): List<Photo> = emptyList()
         override suspend fun toggleFavorite(photoId: Long) {}
+        override suspend fun insertPhotoMetadata(metadata: com.photogallery.domain.model.PhotoMetadata) {}
+        override suspend fun getPhotoMetadata(photoId: Long): com.photogallery.domain.model.PhotoMetadata? = null
     }
     
     private class MockImageEditorImpl : IImageEditor {

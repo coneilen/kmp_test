@@ -22,9 +22,11 @@ actual class PermissionHandler actual constructor(context: PlatformContext) : IP
      * Checks current permission status.
      * On Android 13+, checks READ_MEDIA_IMAGES.
      * On older versions, checks READ_EXTERNAL_STORAGE.
+     * Note: ACCESS_MEDIA_LOCATION is optional and checked separately for GPS data.
      */
     override suspend fun checkPermission(): PermissionStatus = withContext(Dispatchers.Main) {
-        val hasPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        // Only check the essential storage permission - ACCESS_MEDIA_LOCATION is optional
+        val hasStoragePermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             ContextCompat.checkSelfPermission(
                 androidContext,
                 Manifest.permission.READ_MEDIA_IMAGES
@@ -36,11 +38,16 @@ actual class PermissionHandler actual constructor(context: PlatformContext) : IP
             ) == PackageManager.PERMISSION_GRANTED
         }
         
-        if (hasPermission) PermissionStatus.Granted else PermissionStatus.Denied
+        if (hasStoragePermission) {
+            PermissionStatus.Granted
+        } else {
+            PermissionStatus.Denied
+        }
     }
     
     /**
      * Requests photo library permission.
+     * On Android 10+, also requests ACCESS_MEDIA_LOCATION for GPS data in photos.
      * This will show the Android system permission dialog if possible.
      */
     override suspend fun requestPermission(): PermissionStatus = withContext(Dispatchers.Main) {
@@ -53,16 +60,25 @@ actual class PermissionHandler actual constructor(context: PlatformContext) : IP
         // Try to request permission from Activity
         val activity = androidContext as? Activity
         if (activity != null) {
-            val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                Manifest.permission.READ_MEDIA_IMAGES
+            // Build the list of permissions to request
+            val permissions = mutableListOf<String>()
+            
+            // Add storage permission
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                permissions.add(Manifest.permission.READ_MEDIA_IMAGES)
             } else {
-                Manifest.permission.READ_EXTERNAL_STORAGE
+                permissions.add(Manifest.permission.READ_EXTERNAL_STORAGE)
             }
             
-            // Request the permission (this will show the dialog)
+            // Add media location permission for Android 10+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                permissions.add(Manifest.permission.ACCESS_MEDIA_LOCATION)
+            }
+            
+            // Request the permissions (this will show the dialog)
             ActivityCompat.requestPermissions(
                 activity,
-                arrayOf(permission),
+                permissions.toTypedArray(),
                 1001
             )
             

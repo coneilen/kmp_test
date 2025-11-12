@@ -7,6 +7,7 @@ import com.photogallery.domain.model.Tag
 import com.photogallery.domain.repository.PhotoRepository
 import com.photogallery.domain.repository.TagRepository
 import com.photogallery.domain.tag.AddTagToPhotoUseCase
+import com.photogallery.domain.tag.CreateTagUseCase
 import com.photogallery.domain.tag.GetTagsUseCase
 import com.photogallery.domain.tag.RemoveTagFromPhotoUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,6 +21,7 @@ sealed class PhotoTaggingUiState {
         val photo: Photo,
         val allTags: List<Tag>,
         val photoTags: List<Tag>,
+        val showCreateDialog: Boolean = false,
         val error: String? = null
     ) : PhotoTaggingUiState()
     data class Error(val message: String) : PhotoTaggingUiState()
@@ -30,7 +32,8 @@ class PhotoTaggingViewModel(
     private val tagRepository: TagRepository,
     private val getTagsUseCase: GetTagsUseCase,
     private val addTagToPhotoUseCase: AddTagToPhotoUseCase,
-    private val removeTagFromPhotoUseCase: RemoveTagFromPhotoUseCase
+    private val removeTagFromPhotoUseCase: RemoveTagFromPhotoUseCase,
+    private val createTagUseCase: CreateTagUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<PhotoTaggingUiState>(PhotoTaggingUiState.Loading)
@@ -112,6 +115,44 @@ class PhotoTaggingViewModel(
         val currentState = _state.value
         if (currentState is PhotoTaggingUiState.Loaded) {
             _state.value = currentState.copy(error = null)
+        }
+    }
+
+    fun showCreateDialog() {
+        val currentState = _state.value
+        if (currentState is PhotoTaggingUiState.Loaded) {
+            _state.value = currentState.copy(showCreateDialog = true)
+        }
+    }
+
+    fun dismissCreateDialog() {
+        val currentState = _state.value
+        if (currentState is PhotoTaggingUiState.Loaded) {
+            _state.value = currentState.copy(showCreateDialog = false)
+        }
+    }
+
+    fun createTag(photoId: Long, name: String, color: String) {
+        viewModelScope.launch {
+            val currentState = _state.value
+            if (currentState !is PhotoTaggingUiState.Loaded) return@launch
+
+            createTagUseCase(name, color).fold(
+                onSuccess = { newTag ->
+                    // Dismiss dialog
+                    _state.value = currentState.copy(showCreateDialog = false)
+                    // Reload to show new tag and automatically add it to the photo
+                    loadPhotoAndTags(photoId)
+                    // Automatically add the new tag to the current photo
+                    addTag(photoId, newTag.id)
+                },
+                onFailure = { error ->
+                    _state.value = currentState.copy(
+                        showCreateDialog = false,
+                        error = error.message ?: "Failed to create tag"
+                    )
+                }
+            )
         }
     }
 }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
@@ -49,6 +50,15 @@ data class PhotoTaggingScreen(val photoId: Long) : Screen {
                         }
                     }
                 )
+            },
+            floatingActionButton = {
+                if (state is PhotoTaggingUiState.Loaded) {
+                    FloatingActionButton(
+                        onClick = { viewModel.showCreateDialog() }
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = "Create New Tag")
+                    }
+                }
             }
         ) { padding ->
             Box(
@@ -68,6 +78,16 @@ data class PhotoTaggingScreen(val photoId: Long) : Screen {
                             onAddTag = { tagId -> viewModel.addTag(photoId, tagId) },
                             onRemoveTag = { tagId -> viewModel.removeTag(photoId, tagId) }
                         )
+
+                        // Show create dialog if requested
+                        if (currentState.showCreateDialog) {
+                            CreateTagDialog(
+                                onDismiss = { viewModel.dismissCreateDialog() },
+                                onCreateTag = { name, color ->
+                                    viewModel.createTag(photoId, name, color)
+                                }
+                            )
+                        }
 
                         // Show error snackbar if present
                         currentState.error?.let { error ->
@@ -286,6 +306,90 @@ fun TagChip(
             }
         }
     }
+}
+
+@Composable
+private fun CreateTagDialog(
+    onDismiss: () -> Unit,
+    onCreateTag: (name: String, color: String) -> Unit
+) {
+    var name by remember { mutableStateOf("") }
+    var selectedColor by remember { mutableStateOf("#FF5252") }
+    
+    val predefinedColors = listOf(
+        "#FF5252", "#E91E63", "#9C27B0", "#673AB7",
+        "#3F51B5", "#2196F3", "#03A9F4", "#00BCD4",
+        "#009688", "#4CAF50", "#8BC34A", "#CDDC39",
+        "#FFEB3B", "#FFC107", "#FF9800", "#FF5722"
+    )
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Create New Tag") },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("Tag Name") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                
+                Text(
+                    text = "Choose Color:",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                
+                // Color picker grid
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    predefinedColors.chunked(4).forEach { rowColors ->
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            rowColors.forEach { color ->
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .background(
+                                            color = parseColor(color),
+                                            shape = CircleShape
+                                        )
+                                        .clickable { selectedColor = color }
+                                        .then(
+                                            if (color == selectedColor) {
+                                                Modifier.padding(4.dp)
+                                            } else Modifier
+                                        )
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    if (name.isNotBlank()) {
+                        onCreateTag(name, selectedColor)
+                    }
+                },
+                enabled = name.isNotBlank()
+            ) {
+                Text("Create")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    )
 }
 
 private fun parseColor(hexColor: String): Color {

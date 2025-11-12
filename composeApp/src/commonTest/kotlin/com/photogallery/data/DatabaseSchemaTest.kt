@@ -416,7 +416,10 @@ class DatabaseSchemaTest {
             shutterSpeed = "1/125",
             focalLength = "50mm",
             latitude = 37.7749,
-            longitude = -122.4194
+            longitude = -122.4194,
+            altitude = null,
+            flash = null,
+            orientation = null
         )
         
         val metadata = metadataQueries.getMetadataByPhotoId(1L).executeAsOne()
@@ -435,7 +438,7 @@ class DatabaseSchemaTest {
         val metadataQueries = db.photoMetadataQueries
         
         photoQueries.insertPhoto(1L, "/path/1.jpg", "1.jpg", 1000L, 1000L, 100L, 800L, 600L, "image/jpeg", 0)
-        metadataQueries.insertMetadata(1L, "Canon EOS R5", "Canon", "RF 24-70mm", 400L, "f/2.8", "1/125", "50mm", 37.7749, -122.4194)
+        metadataQueries.insertMetadata(1L, "Canon EOS R5", "Canon", "RF 24-70mm", 400L, "f/2.8", "1/125", "50mm", 37.7749, -122.4194, null, null, null)
         
         val metadata = metadataQueries.getMetadataByPhotoId(1L).executeAsOne()
         assertEquals("Canon EOS R5", metadata.cameraModel)
@@ -448,7 +451,7 @@ class DatabaseSchemaTest {
         val metadataQueries = db.photoMetadataQueries
         
         photoQueries.insertPhoto(1L, "/path/1.jpg", "1.jpg", 1000L, 1000L, 100L, 800L, 600L, "image/jpeg", 0)
-        metadataQueries.insertMetadata(1L, "Canon EOS R5", "Canon", null, 400L, null, null, null, null, null)
+        metadataQueries.insertMetadata(1L, "Canon EOS R5", "Canon", null, 400L, null, null, null, null, null, null, null, null)
         
         metadataQueries.deleteMetadata(1L)
         

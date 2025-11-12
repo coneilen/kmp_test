@@ -20,7 +20,7 @@ import platform.ImageIO.kCGImagePropertyTIFFDictionary
  * Uses ImageIO framework for EXIF extraction.
  */
 @OptIn(ExperimentalForeignApi::class)
-actual class ExifExtractor {
+actual class ExifExtractor actual constructor(private val platformContext: PlatformContext) : IExifExtractor {
     
     /**
      * Extracts EXIF metadata from a photo using ImageIO.

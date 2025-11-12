@@ -6,6 +6,9 @@
         android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     
+    <!-- Required for reading GPS location from photos on Android 10+ -->
+    <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
+    
     <!-- Internet for future features if needed -->
     <uses-permission android:name="android.permission.INTERNET" />
 

@@ -166,6 +166,7 @@ object AlbumsTabScreen : Screen {
 
 /**
  * Search tab - allows searching and filtering photos.
+ * Wraps content in a Navigator with slide transitions to support navigation to search and tag screens.
  */
 object SearchTab : VoyagerTab {
     override val options: TabOptions
@@ -179,6 +180,20 @@ object SearchTab : VoyagerTab {
             )
         }
 
+    @Composable
+    override fun Content() {
+        // Wrap in Navigator with SlideTransition for smooth screen transitions
+        Navigator(SearchTabScreen) { navigator ->
+            SlideTransition(navigator)
+        }
+    }
+}
+
+/**
+ * Screen for the search tab content.
+ * Allows navigation to search results and tag management screens.
+ */
+object SearchTabScreen : Screen {
     @Composable
     override fun Content() {
         SearchScreen()

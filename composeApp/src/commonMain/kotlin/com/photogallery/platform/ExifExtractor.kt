@@ -1,5 +1,7 @@
 package com.photogallery.platform
 
+import com.photogallery.platform.IExifExtractor
+
 /**
  * EXIF metadata extracted from a photo.
  */
@@ -22,11 +24,11 @@ data class ExifMetadata(
  * Platform-specific EXIF metadata extractor.
  * Extracts EXIF data from photos.
  */
-expect class ExifExtractor {
+expect class ExifExtractor(platformContext: PlatformContext) : IExifExtractor {
     /**
      * Extracts EXIF metadata from a photo.
      * @param path The file path of the photo
      * @return ExifMetadata with extracted information
      */
-    suspend fun extractMetadata(path: String): ExifMetadata
+    override suspend fun extractMetadata(path: String): ExifMetadata
 }

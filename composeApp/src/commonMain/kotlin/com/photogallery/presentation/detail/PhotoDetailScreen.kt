@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -29,6 +30,7 @@ import coil3.compose.SubcomposeAsyncImage
 import com.photogallery.domain.model.Photo
 import com.photogallery.platform.IShareHandler
 import com.photogallery.presentation.editor.PhotoEditorScreen
+import com.photogallery.presentation.metadata.PhotoMetadataScreen
 import com.photogallery.presentation.tags.PhotoTaggingScreen
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -72,7 +74,8 @@ data class PhotoDetailScreen(
                                 mimeType = currentState.photo.mimeType
                             )
                         }
-                    }
+                    },
+                    onViewMetadata = { navigator.push(PhotoMetadataScreen(photoId)) }
                 )
             }
             is PhotoDetailUiState.Error -> {
@@ -91,7 +94,8 @@ private fun PhotoDetailContent(
     onBack: () -> Unit,
     onManageTags: () -> Unit,
     onEdit: () -> Unit,
-    onShare: () -> Unit
+    onShare: () -> Unit,
+    onViewMetadata: () -> Unit
 ) {
     // State for zoom and pan transformations
     var scale by remember { mutableStateOf(1f) }
@@ -168,11 +172,27 @@ private fun PhotoDetailContent(
                 .align(Alignment.TopEnd)
                 .systemBarsPadding()
                 .padding(8.dp)
-                .padding(end = 96.dp) // Space for share and tags buttons
+                .padding(end = 144.dp) // Space for info, share and tags buttons
         ) {
             Icon(
                 imageVector = Icons.Default.Edit,
                 contentDescription = "Edit",
+                tint = Color.White
+            )
+        }
+        
+        // Info button overlay
+        IconButton(
+            onClick = onViewMetadata,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .systemBarsPadding()
+                .padding(8.dp)
+                .padding(end = 96.dp) // Space for share and tags buttons
+        ) {
+            Icon(
+                imageVector = Icons.Default.Info,
+                contentDescription = "View Metadata",
                 tint = Color.White
             )
         }

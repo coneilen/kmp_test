@@ -10,6 +10,7 @@ import com.photogallery.data.DatabaseDriverFactory
 import com.photogallery.data.PhotoDatabase
 import com.photogallery.platform.ExifExtractor
 import com.photogallery.platform.FileSystemAccess
+import com.photogallery.platform.IExifExtractor
 import com.photogallery.platform.IFileSystemAccess
 import com.photogallery.platform.IPermissionHandler
 import com.photogallery.platform.IShareHandler
@@ -64,6 +65,6 @@ fun iosPlatformModule() = module {
     single<IFileSystemAccess> { FileSystemAccess(get()) }
     single<IPermissionHandler> { PermissionHandler(get()) }
     single<IShareHandler> { ShareHandler() }
-    single { ExifExtractor() }
+    single<IExifExtractor> { ExifExtractor(get()) }
     single { ImageEditor() }
 }

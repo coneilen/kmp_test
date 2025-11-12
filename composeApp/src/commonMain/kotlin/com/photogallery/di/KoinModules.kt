@@ -30,6 +30,7 @@ val dataModule: Module = module {
 /**
  * Domain layer dependency injection module.
  * Provides use cases and business logic.
+ * Note: Requires IExifExtractor to be provided by platform module
  */
 val domainModule: Module = module {
     // Image processing
@@ -37,7 +38,11 @@ val domainModule: Module = module {
     
     // Photo use cases
     single<com.photogallery.domain.usecase.IPhotoDiscoveryUseCase> { 
-        com.photogallery.domain.usecase.PhotoDiscoveryUseCase(get(), get()) 
+        com.photogallery.domain.usecase.PhotoDiscoveryUseCase(
+            fileSystemAccess = get(),
+            photoRepository = get(),
+            exifExtractor = get()
+        ) 
     }
     single { com.photogallery.domain.usecase.photo.GetAllPhotosUseCase(get()) }
     
@@ -86,7 +91,7 @@ val domainModule: Module = module {
     
     // Tag ViewModels
     factory { com.photogallery.presentation.tags.TagManagementViewModel(get(), get(), get()) }
-    factory { com.photogallery.presentation.tags.PhotoTaggingViewModel(get(), get(), get(), get(), get()) }
+    factory { com.photogallery.presentation.tags.PhotoTaggingViewModel(get(), get(), get(), get(), get(), get()) }
     
     // Search ViewModels
     factory { com.photogallery.presentation.search.SearchViewModel(get(), get()) }
@@ -99,6 +104,9 @@ val domainModule: Module = module {
             imageEditor = get()
         )
     }
+    
+    // Metadata ViewModels
+    factory { com.photogallery.presentation.metadata.PhotoMetadataViewModel(get()) }
 }
 
 /**

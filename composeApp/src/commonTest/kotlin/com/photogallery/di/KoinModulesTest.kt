@@ -49,6 +49,13 @@ class KoinModulesTest : KoinTest {
                     com.photogallery.platform.PermissionStatus.Granted
             }
         }
+        
+        single<com.photogallery.platform.IExifExtractor> {
+            object : com.photogallery.platform.IExifExtractor {
+                override suspend fun extractMetadata(path: String): com.photogallery.platform.ExifMetadata = 
+                    com.photogallery.platform.ExifMetadata()
+            }
+        }
     }
 
     @BeforeTest

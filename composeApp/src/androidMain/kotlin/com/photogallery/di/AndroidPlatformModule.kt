@@ -13,6 +13,7 @@ import com.photogallery.domain.edit.IImageEditor
 import com.photogallery.domain.edit.ImageEditorWrapper
 import com.photogallery.platform.ExifExtractor
 import com.photogallery.platform.FileSystemAccess
+import com.photogallery.platform.IExifExtractor
 import com.photogallery.platform.IFileSystemAccess
 import com.photogallery.platform.IPermissionHandler
 import com.photogallery.platform.IShareHandler
@@ -58,7 +59,7 @@ fun androidPlatformModule(context: Context) = module {
     single<IFileSystemAccess> { FileSystemAccess(get()) }
     single<IPermissionHandler> { PermissionHandler(get()) }
     single<IShareHandler> { ShareHandler(context) }
-    single { ExifExtractor(context) }
+    single<IExifExtractor> { ExifExtractor(get()) }
     single { ImageEditor(context) }
     single<IImageEditor> { ImageEditorWrapper(get()) }
 }

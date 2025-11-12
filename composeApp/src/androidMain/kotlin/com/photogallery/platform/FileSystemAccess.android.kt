@@ -68,7 +68,7 @@ actual class FileSystemAccess actual constructor(context: PlatformContext) : IFi
                 
                 photos.add(
                     PhotoFile(
-                        path = data ?: contentUri.toString(),
+                        path = contentUri.toString(), // Use content URI instead of file path for better EXIF access
                         fileName = name,
                         dateTaken = dateTaken,
                         fileSize = size,

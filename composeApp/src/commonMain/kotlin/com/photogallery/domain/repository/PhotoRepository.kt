@@ -1,6 +1,7 @@
 package com.photogallery.domain.repository
 
 import com.photogallery.domain.model.Photo
+import com.photogallery.domain.model.PhotoMetadata
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -30,6 +31,19 @@ interface PhotoRepository {
      * Get a photo by its ID.
      */
     suspend fun getPhotoById(id: Long): Photo?
+    
+    /**
+     * Get photo metadata (EXIF data) by photo ID.
+     * @param photoId The ID of the photo
+     * @return PhotoMetadata if exists, null otherwise
+     */
+    suspend fun getPhotoMetadata(photoId: Long): PhotoMetadata?
+    
+    /**
+     * Insert or update photo metadata (EXIF data).
+     * @param metadata The metadata to insert
+     */
+    suspend fun insertPhotoMetadata(metadata: PhotoMetadata)
 
     /**
      * Insert a new photo.

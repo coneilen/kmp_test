@@ -4,6 +4,7 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import com.photogallery.data.PhotoDatabase
 import com.photogallery.domain.model.Photo
+import com.photogallery.domain.model.PhotoMetadata
 import com.photogallery.domain.repository.PhotoRepository
 import com.photogallery.domain.repository.SortBy
 import kotlinx.coroutines.Dispatchers
@@ -41,6 +42,30 @@ class PhotoRepositoryImpl(
     
     override suspend fun getPhotoById(id: Long): Photo? {
         return queries.getPhotoById(id).executeAsOneOrNull()?.toDomainModel()
+    }
+    
+    override suspend fun getPhotoMetadata(photoId: Long): PhotoMetadata? {
+        return database.photoMetadataQueries.getMetadataByPhotoId(photoId)
+            .executeAsOneOrNull()
+            ?.toDomainModel()
+    }
+    
+    override suspend fun insertPhotoMetadata(metadata: PhotoMetadata) {
+        database.photoMetadataQueries.insertMetadata(
+            photoId = metadata.photoId,
+            cameraModel = metadata.cameraModel,
+            cameraMake = metadata.cameraMake,
+            lens = metadata.lens,
+            iso = metadata.iso?.toLong(),
+            aperture = metadata.aperture,
+            shutterSpeed = metadata.shutterSpeed,
+            focalLength = metadata.focalLength,
+            latitude = metadata.latitude,
+            longitude = metadata.longitude,
+            altitude = metadata.altitude,
+            flash = metadata.flash?.let { if (it) 1L else 0L },
+            orientation = metadata.orientation?.toLong()
+        )
     }
     
     override suspend fun insertPhoto(photo: Photo): Long {
@@ -92,12 +117,13 @@ class PhotoRepositoryImpl(
     }
     
     private suspend fun fallbackSearch(query: String, limit: Int, offset: Int): List<Photo> {
-        // Fallback LIKE-based search (searches fileName only)
-        // SQLDelight generates positional parameters, not named ones
+        // Fallback LIKE-based search (searches fileName AND tag names)
+        // Query parameter is used twice: once for fileName, once for tag names
         return queries.fallbackSearch(
-            query,           // First ? parameter
-            limit.toLong(),  // Second ? parameter (limit)
-            offset.toLong()  // Third ? parameter (offset)
+            query,           // First ? parameter (fileName)
+            query,           // Second ? parameter (tag name)
+            limit.toLong(),  // Third ? parameter (limit)
+            offset.toLong()  // Fourth ? parameter (offset)
         ).executeAsList().map { it.toDomainModel() }
     }
     
@@ -192,5 +218,26 @@ private fun com.photogallery.data.Photo.toDomainModel(): Photo {
         height = height.toInt(),
         mimeType = mimeType,
         isFavorite = isFavorite == 1L
+    )
+}
+
+/**
+ * Extension function to convert database PhotoMetadata to domain model.
+ */
+private fun com.photogallery.data.PhotoMetadata.toDomainModel(): PhotoMetadata {
+    return PhotoMetadata(
+        photoId = photoId,
+        cameraModel = cameraModel,
+        cameraMake = cameraMake,
+        lens = lens,
+        iso = iso?.toInt(),
+        aperture = aperture,
+        shutterSpeed = shutterSpeed,
+        focalLength = focalLength,
+        latitude = latitude,
+        longitude = longitude,
+        altitude = altitude,
+        flash = flash?.let { it != 0L },
+        orientation = orientation?.toInt()
     )
 }

@@ -1,6 +1,7 @@
 # Tasks Index
 
 ## In Progress
+- [TASK007] Fix EXIF GPS Parsing - Investigating why GPS data is not being extracted from images.
 
 ## Pending
 

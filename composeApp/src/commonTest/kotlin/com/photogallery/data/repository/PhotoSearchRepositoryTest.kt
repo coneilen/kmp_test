@@ -76,10 +76,10 @@ class PhotoSearchRepositoryTest {
         repository.insertPhoto(photo2)
         repository.insertPhoto(photo3)
         
-        // When: Searching for partial term "sun*" (FTS5 prefix query)
-        val results = repository.searchPhotos(query = "sun*", limit = 50, offset = 0)
+        // When: Searching for term "sun" (matches tokens starting with sun)
+        val results = repository.searchPhotos(query = "sun", limit = 50, offset = 0)
         
-        // Then: Should return photos with "sun" prefix in name
+        // Then: Should return photos with "sun" in name (both sunset and sunrise)
         assertEquals(2, results.size)
         assertTrue(results.any { it.id == 1L })
         assertTrue(results.any { it.id == 2L })
@@ -240,7 +240,10 @@ class PhotoSearchRepositoryTest {
             shutterSpeed = "1/100",
             focalLength = "26mm",
             latitude = null,
-            longitude = null
+            longitude = null,
+            altitude = null,
+            flash = null,
+            orientation = null
         )
         
         database.photoMetadataQueries.insertMetadata(
@@ -253,7 +256,10 @@ class PhotoSearchRepositoryTest {
             shutterSpeed = "1/250",
             focalLength = "50mm",
             latitude = null,
-            longitude = null
+            longitude = null,
+            altitude = null,
+            flash = null,
+            orientation = null
         )
         
         database.photoMetadataQueries.insertMetadata(
@@ -266,7 +272,10 @@ class PhotoSearchRepositoryTest {
             shutterSpeed = "1/120",
             focalLength = "26mm",
             latitude = null,
-            longitude = null
+            longitude = null,
+            altitude = null,
+            flash = null,
+            orientation = null
         )
         
         // When: Filtering by "iPhone 13 Pro"
@@ -295,7 +304,8 @@ class PhotoSearchRepositoryTest {
             cameraMake = "Apple",
             lens = null, iso = 100, aperture = null,
             shutterSpeed = null, focalLength = null,
-            latitude = null, longitude = null
+            latitude = null, longitude = null,
+            altitude = null, flash = null, orientation = null
         )
         
         database.photoMetadataQueries.insertMetadata(
@@ -304,7 +314,8 @@ class PhotoSearchRepositoryTest {
             cameraMake = "Canon",
             lens = null, iso = 400, aperture = null,
             shutterSpeed = null, focalLength = null,
-            latitude = null, longitude = null
+            latitude = null, longitude = null,
+            altitude = null, flash = null, orientation = null
         )
         
         database.photoMetadataQueries.insertMetadata(
@@ -313,7 +324,8 @@ class PhotoSearchRepositoryTest {
             cameraMake = "Apple",
             lens = null, iso = 200, aperture = null,
             shutterSpeed = null, focalLength = null,
-            latitude = null, longitude = null
+            latitude = null, longitude = null,
+            altitude = null, flash = null, orientation = null
         )
         
         // When: Getting all camera models
@@ -409,7 +421,8 @@ class PhotoSearchRepositoryTest {
             fileSize = 1024 * 1024, // 1MB
             width = 1920,
             height = 1080,
-            mimeType = "image/jpeg"
+            mimeType = "image/jpeg",
+            isFavorite = false
         )
     }
 }

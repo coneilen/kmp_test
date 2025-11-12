@@ -1,0 +1,101 @@
+package com.photogallery.presentation.metadata
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.photogallery.domain.model.Photo
+import com.photogallery.domain.repository.PhotoRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+sealed class PhotoMetadataUiState {
+    object Loading : PhotoMetadataUiState()
+    data class Loaded(
+        val photo: Photo,
+        val metadata: MetadataInfo,
+        val isEditing: Boolean = false
+    ) : PhotoMetadataUiState()
+    data class Error(val message: String) : PhotoMetadataUiState()
+}
+
+data class MetadataInfo(
+    // Basic photo info
+    val fileName: String,
+    val filePath: String,
+    val fileSize: Long,
+    val width: Int,
+    val height: Int,
+    val mimeType: String,
+    val dateTaken: Long,
+    val dateModified: Long,
+    
+    // EXIF data (from PhotoMetadata table)
+    val cameraModel: String?,
+    val cameraMake: String?,
+    val lens: String?,
+    val iso: Int?,
+    val aperture: String?,
+    val shutterSpeed: String?,
+    val focalLength: String?,
+    val latitude: Double?,
+    val longitude: Double?,
+    val altitude: Double?,
+    val flash: Boolean?,
+    val orientation: Int?
+)
+
+class PhotoMetadataViewModel(
+    private val photoRepository: PhotoRepository
+) : ViewModel() {
+
+    private val _state = MutableStateFlow<PhotoMetadataUiState>(PhotoMetadataUiState.Loading)
+    val state: StateFlow<PhotoMetadataUiState> = _state.asStateFlow()
+
+    fun loadMetadata(photoId: Long) {
+        viewModelScope.launch {
+            _state.value = PhotoMetadataUiState.Loading
+
+            try {
+                val photo = photoRepository.getPhotoById(photoId)
+                if (photo == null) {
+                    _state.value = PhotoMetadataUiState.Error("Photo not found")
+                    return@launch
+                }
+
+                // Fetch EXIF metadata from the database
+                val exifData = photoRepository.getPhotoMetadata(photoId)
+                
+                _state.value = PhotoMetadataUiState.Loaded(
+                    photo = photo,
+                    metadata = MetadataInfo(
+                        fileName = photo.fileName,
+                        filePath = photo.path,
+                        fileSize = photo.fileSize,
+                        width = photo.width,
+                        height = photo.height,
+                        mimeType = photo.mimeType,
+                        dateTaken = photo.dateTaken,
+                        dateModified = photo.dateModified,
+                        cameraModel = exifData?.cameraModel,
+                        cameraMake = exifData?.cameraMake,
+                        lens = exifData?.lens,
+                        iso = exifData?.iso,
+                        aperture = exifData?.aperture,
+                        shutterSpeed = exifData?.shutterSpeed,
+                        focalLength = exifData?.focalLength,
+                        latitude = exifData?.latitude,
+                        longitude = exifData?.longitude,
+                        altitude = exifData?.altitude,
+                        flash = exifData?.flash,
+                        orientation = exifData?.orientation
+                    )
+                )
+            } catch (e: Exception) {
+                _state.value = PhotoMetadataUiState.Error(
+                    e.message ?: "Failed to load metadata"
+                )
+            }
+        }
+    }
+}

@@ -121,11 +121,14 @@ ORDER BY Photo.dateTaken DESC
 LIMIT ? OFFSET ?;
 
 -- Fallback search using LIKE (when FTS5 not available)
--- Searches fileName for the query string
+-- Searches fileName and tag names for the query string
 fallbackSearch:
-SELECT * FROM Photo 
-WHERE fileName LIKE '%' || ? || '%'
-ORDER BY dateTaken DESC
+SELECT DISTINCT Photo.* FROM Photo
+LEFT JOIN PhotoTagJunction ON Photo.id = PhotoTagJunction.photoId
+LEFT JOIN Tag ON PhotoTagJunction.tagId = Tag.id
+WHERE Photo.fileName LIKE '%' || ? || '%'
+   OR Tag.name LIKE '%' || ? || '%'
+ORDER BY Photo.dateTaken DESC
 LIMIT ? OFFSET ?;
 
 -- Delete all photos (for testing)

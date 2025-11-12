@@ -51,6 +51,9 @@ kotlin {
             
             // ExifInterface
             implementation(libs.androidx.exifinterface)
+            
+            // Metadata Extractor - Better EXIF support
+            implementation(libs.metadata.extractor)
         }
         
         commonMain.dependencies {

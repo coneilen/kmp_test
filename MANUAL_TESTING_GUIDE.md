@@ -161,16 +161,27 @@ The app will scan device storage on first launch. For best testing:
 
 ### ✅ Test: Full-Text Search
 **Search Bar**
+- [ ] Go to **Search tab** at bottom
+- [ ] Tap "Search Photos" button
+- [ ] Search screen appears with search bar
 - [ ] Tap search field → Keyboard appears
 - [ ] Type query → Results update (300ms debounce)
 - [ ] Clear button (X) clears search
 - [ ] Empty query shows idle state
 
 **Search Results**
-- [ ] Filename search works (e.g., "IMG_")
+- [ ] **Filename search** works (e.g., "IMG_", "photo")
+- [ ] **Tag search** works (search for tag names you created - e.g., "Vacation", "Family")
 - [ ] Results display in 3-column grid
 - [ ] Tap photo → Detail view opens
 - [ ] No results → Empty state shown
+
+**Search Capabilities**
+- [ ] Searches photo filenames (e.g., "IMG_1234.jpg")
+- [ ] Searches tag names (e.g., "Vacation", "Family", "Nature")
+- [ ] Photos tagged with matching tags appear in results
+- [ ] Case-insensitive search (e.g., "vacation" finds "Vacation")
+- [ ] Partial match supported (e.g., "vac" finds "Vacation")
 
 **Performance**
 - [ ] Rapid typing cancels earlier searches
@@ -178,23 +189,53 @@ The app will scan device storage on first launch. For best testing:
 - [ ] Smooth scrolling in results
 
 ### ✅ Test: Tag Management
-**Create Tags**
-- [ ] Search tab → "Manage Tags" button
-- [ ] Tap + FAB → Create tag dialog
-- [ ] Enter name, select color
-- [ ] 16 color options available
-- [ ] Create → Tag appears in list
 
-**Tag Photos**
-- [ ] Photo detail → Tap 🏷️ button
+**UPDATED**: You can now create tags directly while tagging photos! ⭐
+
+**Method 1: Create Tags While Tagging** (NEW & RECOMMENDED!)
+- [ ] Navigate to any photo (Gallery → tap photo)
+- [ ] Tap 🏷️ button (top-right corner)
 - [ ] Photo tagging screen appears
-- [ ] Tap tags to add/remove
-- [ ] Visual checkmark for selected tags
-- [ ] Back → Changes saved
+- [ ] Tap **+ FAB** (Floating Action Button at bottom-right)
+- [ ] "Create New Tag" dialog appears
+- [ ] Enter tag name (e.g., "Vacation", "Family", "Nature")
+- [ ] Select color from 16 color options (tap color circle)
+- [ ] Tap "Create" → Tag is created AND automatically added to the current photo! ✨
+- [ ] New tag appears in "Current Tags" section
+- [ ] Create more tags as needed
 
-**Tag Display**
-- [ ] Tags shown on photo preview (if configured)
+**Method 2: Bulk Create Tags** (Search tab)
+- [ ] Go to **Search tab** at bottom
+- [ ] Tap "Manage Tags" button
+- [ ] Tap + FAB (Floating Action Button)
+- [ ] Create tag dialog appears
+- [ ] Enter tag name and select color
+- [ ] Tap "Create" → Tag appears in list
+- [ ] **Create multiple tags for testing**
+
+**Add/Remove Tags from Photos**
+- [ ] Navigate to any photo (Gallery → tap photo)
+- [ ] In photo detail view, tap 🏷️ button (top-right corner)
+- [ ] Photo tagging screen shows:
+  - Photo preview at top
+  - **+ FAB** for creating new tags (bottom-right)
+  - "Current Tags" section (tags on this photo)
+  - "Available Tags" section (other tags you created)
+- [ ] Tap a tag in "Available Tags" → moves to "Current Tags"
+- [ ] Tap a tag in "Current Tags" → removes from photo
+- [ ] Visual checkmark shows selected state
+- [ ] Back button → Changes automatically saved
+
+**View Tagged Photos**
+- [ ] Photo detail shows applied tags (if you tagged it)
 - [ ] Tag colors display correctly
+- [ ] Multiple tags can be added to one photo
+
+**Delete Tags** (Search tab → Manage Tags)
+- [ ] Search tab → "Manage Tags"
+- [ ] Tap trash icon on any tag
+- [ ] Tag removed from all photos
+- [ ] Tag deleted from list
 
 ---
 

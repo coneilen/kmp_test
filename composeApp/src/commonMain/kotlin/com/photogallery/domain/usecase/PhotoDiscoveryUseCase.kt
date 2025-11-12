@@ -2,6 +2,8 @@ package com.photogallery.domain.usecase
 
 import com.photogallery.domain.model.Photo
 import com.photogallery.domain.repository.PhotoRepository
+import com.photogallery.platform.ExifExtractor
+import com.photogallery.platform.IExifExtractor
 import com.photogallery.platform.IFileSystemAccess
 import com.photogallery.platform.PhotoFile
 
@@ -12,11 +14,13 @@ import com.photogallery.platform.PhotoFile
  * 1. Retrieves all photos from the device file system
  * 2. Filters out photos that are already in the database (by path)
  * 3. Inserts new photos into the database
- * 4. Returns the count of newly discovered photos
+ * 4. Extracts and stores EXIF metadata for each photo
+ * 5. Returns the count of newly discovered photos
  */
 class PhotoDiscoveryUseCase(
     private val fileSystemAccess: IFileSystemAccess,
-    private val photoRepository: PhotoRepository
+    private val photoRepository: PhotoRepository,
+    private val exifExtractor: IExifExtractor
 ) : IPhotoDiscoveryUseCase {
     /**
      * Execute photo discovery.
@@ -39,15 +43,63 @@ class PhotoDiscoveryUseCase(
                 .map { it.toDomainModel() }
                 .sortedByDescending { it.dateTaken }
             
-            // Insert new photos into database
+            // Insert new photos into database and extract EXIF metadata
             newPhotos.forEach { photo ->
-                photoRepository.insertPhoto(photo)
+                // Insert photo and get the generated ID
+                val photoId = photoRepository.insertPhoto(photo)
+                
+                // Extract and store EXIF metadata
+                try {
+                    val exifData = exifExtractor.extractMetadata(photo.path)
+                    if (hasMetadata(exifData)) {
+                        val metadata = com.photogallery.domain.model.PhotoMetadata(
+                            photoId = photoId,
+                            cameraModel = exifData.cameraModel,
+                            cameraMake = exifData.cameraMake,
+                            lens = exifData.lensModel,
+                            iso = exifData.iso,
+                            aperture = exifData.aperture,
+                            shutterSpeed = exifData.exposureTime,
+                            focalLength = exifData.focalLength,
+                            latitude = exifData.gpsLatitude,
+                            longitude = exifData.gpsLongitude,
+                            altitude = exifData.gpsAltitude,
+                            flash = exifData.flash,
+                            orientation = exifData.orientation
+                        )
+                        println("Storing metadata for photo $photoId: camera=${metadata.cameraModel}, gps=(${metadata.latitude},${metadata.longitude},${metadata.altitude})")
+                        photoRepository.insertPhotoMetadata(metadata)
+                    } else {
+                        println("No metadata found for photo ${photo.fileName}")
+                    }
+                } catch (e: Exception) {
+                    // Continue even if EXIF extraction fails for a photo
+                    println("Failed to extract EXIF for ${photo.path}: ${e.message}")
+                }
             }
             
             Result.success(newPhotos.size)
         } catch (e: Exception) {
             Result.failure(e)
         }
+    }
+    
+    /**
+     * Check if EXIF data has any useful information.
+     */
+    private fun hasMetadata(exif: com.photogallery.platform.ExifMetadata): Boolean {
+        return exif.cameraModel != null ||
+               exif.cameraMake != null ||
+               exif.lensModel != null ||
+               exif.iso != null ||
+               exif.aperture != null ||
+               exif.exposureTime != null ||
+               exif.focalLength != null ||
+               exif.gpsLatitude != null ||
+               exif.gpsLongitude != null ||
+               exif.gpsAltitude != null ||
+               exif.flash != null ||
+               exif.orientation != null
     }
     
     /**

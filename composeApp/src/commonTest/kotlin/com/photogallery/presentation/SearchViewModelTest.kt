@@ -6,17 +6,18 @@ import com.photogallery.domain.model.Tag
 import com.photogallery.domain.repository.PhotoRepository
 import com.photogallery.domain.repository.TagRepository
 import com.photogallery.domain.repository.SortBy
+import com.photogallery.presentation.search.SearchViewModel
+import com.photogallery.presentation.search.SearchUiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.test.resetMain
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -39,7 +40,7 @@ class SearchViewModelTest {
         tagRepository = MockTagRepository()
         viewModel = SearchViewModel(photoRepository, tagRepository)
     }
-    
+
     @AfterTest
     fun tearDown() {
         Dispatchers.resetMain()
@@ -454,29 +455,28 @@ class SearchViewModelTest {
         override suspend fun toggleFavorite(photoId: Long) {
             // Not needed for search tests
         }
+
+        override suspend fun insertPhotoMetadata(metadata: com.photogallery.domain.model.PhotoMetadata) {
+            // No-op
+        }
+
+        override suspend fun getPhotoMetadata(photoId: Long): com.photogallery.domain.model.PhotoMetadata? = null
     }
     
     class MockTagRepository : TagRepository {
         private var tags = emptyList<Tag>()
-        
-        fun setTags(tagList: List<Tag>) {
-            tags = tagList
+
+        fun setTags(newTags: List<Tag>) {
+            tags = newTags
         }
-        
         override suspend fun getAllTags(): List<Tag> = tags
         override suspend fun getTagById(id: Long): Tag? = null
-        override suspend fun createTag(name: String, color: String): Result<Tag> = 
-            Result.failure(NotImplementedError())
-        override suspend fun updateTag(tag: Tag): Result<Unit> = 
-            Result.failure(NotImplementedError())
-        override suspend fun deleteTag(id: Long): Result<Unit> = 
-            Result.failure(NotImplementedError())
-        override suspend fun addTagToPhoto(photoId: Long, tagId: Long): Result<Unit> = 
-            Result.failure(NotImplementedError())
-        override suspend fun removeTagFromPhoto(photoId: Long, tagId: Long): Result<Unit> = 
-            Result.failure(NotImplementedError())
+        override suspend fun createTag(name: String, color: String): Result<Tag> = Result.failure(NotImplementedError())
+        override suspend fun updateTag(tag: Tag): Result<Unit> = Result.failure(NotImplementedError())
+        override suspend fun deleteTag(id: Long): Result<Unit> = Result.success(Unit)
+        override suspend fun addTagToPhoto(photoId: Long, tagId: Long): Result<Unit> = Result.failure(NotImplementedError())
+        override suspend fun removeTagFromPhoto(photoId: Long, tagId: Long): Result<Unit> = Result.failure(NotImplementedError())
         override suspend fun getTagsForPhoto(photoId: Long): List<Tag> = emptyList()
-        override suspend fun getPhotosForTag(tagId: Long, limit: Int, offset: Int): List<Photo> = 
-            emptyList()
+        override suspend fun getPhotosForTag(tagId: Long, limit: Int, offset: Int): List<Photo> = emptyList()
     }
 }
