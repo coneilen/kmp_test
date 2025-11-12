@@ -16,6 +16,7 @@ serialization = "1.6.3"
 turbine = "1.1.0"
 metadata-extractor = "2.19.0"
 ktor = "2.3.12"
+maplibre = "11.5.1"
 
 [libraries]
 # Kotlin
@@ -67,6 +68,9 @@ ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx
 
 # Testing
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
+
+# MapLibre
+maplibre-android = { module = "org.maplibre.gl:android-sdk", version.ref = "maplibre" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

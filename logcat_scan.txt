@@ -1,0 +1,829 @@
+--------- beginning of main
+11-12 10:17:06.617   894   964 D EGL_emulation: app_time_stats: avg=6597.11ms min=6597.11ms max=6597.11ms count=1
+--------- beginning of system
+11-12 10:17:06.642   577  2072 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.photogallery/.MainActivity} from uid 2000
+11-12 10:17:06.643   577  2072 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=15 attached=false
+11-12 10:17:06.644   577  2072 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10146; state: DISABLED
+11-12 10:17:06.644   577  2072 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10146; state: DISABLED
+11-12 10:17:06.645   577  2072 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10146; state: DISABLED
+11-12 10:17:06.645   577  2072 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10146; state: DISABLED
+11-12 10:17:06.645   577  2072 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10146; state: DISABLED
+11-12 10:17:06.647   894   961 D PhoneStartingWindowTypeAlgorithm: preferredStartingWindowType newTask:true taskSwitch:true processRunning:false allowTaskSnapshot:true activityCreated:false useEmptySplashScreen:true legacySplashScreen:false topIsHome:false
+11-12 10:17:06.647   894   961 D StartingSurfaceDrawer: addSplashScreen com.photogallery theme=1030241 task=15 suggestType=3
+11-12 10:17:06.649   894   962 D StartingSurfaceDrawer: window attributes color: 0 icon null duration 0 brandImage null
+11-12 10:17:06.650   894   962 D SplashScreenView: Build android.window.SplashScreenView{e9681e V.E...... ......ID 0,0-0,0}
+11-12 10:17:06.650   894   962 D SplashScreenView: Icon: view: null drawable: null size: 0
+11-12 10:17:06.650   894   962 D SplashScreenView: Branding: view: android.view.View{64ea8ff G.ED..... ......I. 0,0-0,0 #10204a6 android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+11-12 10:17:06.650   894   962 D StartingSurfaceDrawer: fillViewWithIcon surfaceWindowView android.window.SplashScreenView{e9681e V.E...... ......ID 0,0-0,0}
+11-12 10:17:06.655   577   689 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10146; state: DISABLED
+11-12 10:17:06.655   577   698 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10146; state: ENABLED
+11-12 10:17:06.659   370   370 D Zygote  : Forked child process 7699
+11-12 10:17:06.660   577   698 I ActivityManager: Start proc 7699:com.photogallery/u0a146 for pre-top-activity {com.photogallery/com.photogallery.MainActivity}
+11-12 10:17:06.662  7699  7699 I om.photogaller: Late-enabling -Xcheck:jni
+11-12 10:17:06.670   386   447 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f89e4000]
+11-12 10:17:06.677  7699  7699 W om.photogaller: Unexpected CPU variant for X86 using defaults: x86_64
+11-12 10:17:06.684   469   517 I adbd    : jdwp connection from 7699
+11-12 10:17:06.686   386   447 D goldfish-address-space: claimShared: Ask to claim region [0x3f89e4000 0x3f93c8000]
+11-12 10:17:06.700  1159  1925 D EGL_emulation: app_time_stats: avg=7560.07ms min=7560.07ms max=7560.07ms count=1
+11-12 10:17:06.702   386   447 D goldfish-address-space: claimShared: Ask to claim region [0x3f93c8000 0x3f9dac000]
+11-12 10:17:06.706   369   431 I netd    : firewallSetUidRule(2, 10146, 1) <0.01ms>
+11-12 10:17:06.721  7699  7699 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10146; state: ENABLED
+11-12 10:17:06.725   894   964 D EGL_emulation: app_time_stats: avg=3548.15ms min=14.27ms max=21113.01ms count=6
+11-12 10:17:06.757  1604  1604 I GsaVoiceInteractionSrv: Handling ACTION_STOP_HOTWORD
+11-12 10:17:06.758  1604  1604 E HwDetectorWithState: a: 3
+11-12 10:17:06.997  7699  7699 V GraphicsEnvironment: ANGLE Developer option for 'com.photogallery' set to: 'default'
+11-12 10:17:06.997  7699  7699 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+11-12 10:17:06.997  7699  7699 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+11-12 10:17:06.998  7699  7699 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+11-12 10:17:07.003   577  1654 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+11-12 10:17:07.003   577  1654 W RemoteSmartspaceService: could not bind to Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } using flags 67112961
+11-12 10:17:07.003   577   577 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@e82824d
+11-12 10:17:07.070  7699  7720 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+11-12 10:17:07.072  7699  7720 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+11-12 10:17:07.076  7699  7720 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+11-12 10:17:07.238  7699  7699 W om.photogaller: Class androidx.compose.runtime.snapshots.SnapshotStateList failed lock verification and will run slower.
+11-12 10:17:07.238  7699  7699 W om.photogaller: Common causes for lock verification issues are non-optimized dex code
+11-12 10:17:07.238  7699  7699 W om.photogaller: and incorrect proguard optimizations.
+11-12 10:17:07.399   577   690 D CompatibilityChangeReporter: Compat change id reported: 158002302; UID 10146; state: ENABLED
+11-12 10:17:07.399   427   468 W ServiceManager: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10146 pid=7699
+11-12 10:17:07.400   427   468 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10146 => denied (344 us)
+11-12 10:17:07.400   427   468 W ServiceManager: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10146 pid=7699
+11-12 10:17:07.400   427   468 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10146 => denied (494 us)
+11-12 10:17:07.401  7699  7718 D HostConnection: createUnique: call
+11-12 10:17:07.534  7699  7718 D HostConnection: HostConnection::get() New Host Connection established 0x75f215a04190, tid 7718
+11-12 10:17:07.538  7699  7718 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_native_sync_v3 ANDROID_EMU_native_sync_v4 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+11-12 10:17:07.540   218   218 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device VINTF manifest.
+11-12 10:17:07.541  7699  7718 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+11-12 10:17:07.541  7699  7718 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+11-12 10:17:07.556  7699  7718 D EGL_emulation: eglCreateContext: 0x75f215a0cd10: maj 3 min 1 rcv 4
+11-12 10:17:07.580  7699  7718 D EGL_emulation: eglMakeCurrent: 0x75f215a0cd10: ver 3 1 (tinfo 0x75f440260080) (first time)
+11-12 10:17:07.587   427   566 E HWComposer: getSupportedContentTypes: getSupportedContentTypes failed for display 4619827259835644672: Unsupported (8)
+11-12 10:17:07.587   218   218 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+11-12 10:17:07.588  7699  7718 I Gralloc4: mapper 4.x is not supported
+11-12 10:17:07.588  7699  7718 D HostConnection: createUnique: call
+11-12 10:17:07.589  7699  7718 D HostConnection: HostConnection::get() New Host Connection established 0x75f215a0cdd0, tid 7718
+11-12 10:17:07.589  7699  7718 D goldfish-address-space: allocate: Ask for block of size 0x100
+11-12 10:17:07.589  7699  7718 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f3ffe000 size 0x2000
+11-12 10:17:07.590   218   218 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.allocator@4.0::IAllocator/default in either framework or device VINTF manifest.
+11-12 10:17:07.590  7699  7718 W Gralloc4: allocator 4.x is not supported
+11-12 10:17:07.591   386   447 D goldfish-address-space: claimShared: Ask to claim region [0x3f4000000 0x3f49e4000]
+11-12 10:17:07.608  7699  7718 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_native_sync_v3 ANDROID_EMU_native_sync_v4 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+11-12 10:17:07.610   386   447 D goldfish-address-space: claimShared: Ask to claim region [0x3f6400000 0x3f6de4000]
+11-12 10:17:07.622   386   447 D goldfish-address-space: claimShared: Ask to claim region [0x3f6de4000 0x3f77c8000]
+11-12 10:17:07.660   894   961 D StartingSurfaceDrawer: Task start finish, remove starting surface for task 15
+11-12 10:17:07.661   894   961 V StartingSurfaceDrawer: Removing splash screen window for task: 15
+11-12 10:17:07.662   577   686 I ActivityTaskManager: Displayed com.photogallery/.MainActivity: +1s18ms
+11-12 10:17:07.665   577  1654 I ActivityTaskManager: START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (has extras)} from uid 10146
+11-12 10:17:07.671  7699  7699 I Choreographer: Skipped 31 frames!  The application may be doing too much work on its main thread.
+11-12 10:17:07.675   577  1654 W ActivityTaskManager: Tried to set launchTime (0) < mLastActivityLaunchTime (243436)
+11-12 10:17:07.682  5446  5462 I FontLog : Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+11-12 10:17:07.682  5446  5462 I FontLog : Query [emojicompat-emoji-font] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+11-12 10:17:07.683  5446  5462 I FontLog : Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+11-12 10:17:07.690  5446  5462 I FontLog : Pulling font file for id = 5, cache size = 4 [CONTEXT service_id=132 ]
+11-12 10:17:07.693  5446  5462 I FontLog : Pulling font file for id = 5, cache size = 4 [CONTEXT service_id=132 ]
+11-12 10:17:07.726   894   964 D EGL_emulation: app_time_stats: avg=21.38ms min=0.72ms max=211.75ms count=40
+11-12 10:17:07.741   577   686 I ActivityTaskManager: Displayed com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity: +71ms
+11-12 10:17:07.778   386   447 D goldfish-address-space: claimShared: Ask to claim region [0x3faf18000 0x3fb9e9000]
+11-12 10:17:07.800   894   964 D EGL_emulation: app_time_stats: avg=118.29ms min=13.20ms max=947.01ms count=10
+11-12 10:17:07.839   386   447 D goldfish-address-space: claimShared: Ask to claim region [0x3fddac000 0x3fe87d000]
+11-12 10:17:07.862   386   447 D goldfish-address-space: claimShared: Ask to claim region [0x3fe87d000 0x3ff34e000]
+11-12 10:17:07.940   577  2467 W InputManager-JNI: Input channel object 'a3629a2 Splash Screen com.photogallery (client)' was disposed without first being removed with the input manager!
+11-12 10:17:12.555  7699  7728 D ProfileInstaller: Installing profile for com.photogallery
+11-12 10:17:12.731  1886  1904 W earchbox:searc: Reducing the number of considered missed Gc histogram windows from 134 to 100
+11-12 10:17:14.210  7252  7252 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action: cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+11-12 10:17:16.821  7252  7301 I ContentMaintenance: Internal cache bytes used: 0; limit: 100000000; download size: 0
+11-12 10:17:16.829  7252  7301 I RealtimeCacheCleanup: Beginning Realtime garbage collection.
+11-12 10:17:16.829  7252  7301 I RealtimeCacheCleanup: Finished Realtime garbage collection.
+11-12 10:17:36.678   399   399 E android.hardware.power.stats@1.0-service-mock: Failed to getEnergyData
+11-12 10:17:46.166   577  2072 I ActivityManager: Killing 4931:com.google.pixel.exo/u0a135 (adj 975): empty #17
+11-12 10:17:46.172   370   370 I Zygote  : Process 4931 exited due to signal 9 (Killed)
+11-12 10:17:46.174   577  2462 I ActivityManager: Killing 1652:com.android.dialer/u0a97 (adj 985): empty #17
+11-12 10:17:46.180   370   370 I Zygote  : Process 1652 exited due to signal 9 (Killed)
+11-12 10:17:46.206   577   699 I libprocessgroup: Successfully killed process cgroup uid 10135 pid 4931 in 38ms
+11-12 10:17:46.206   577   699 I libprocessgroup: Successfully killed process cgroup uid 10097 pid 1652 in 0ms
+11-12 10:17:46.619   894   964 D EGL_emulation: app_time_stats: avg=7763.89ms min=19.34ms max=38697.28ms count=5
+11-12 10:17:54.345  7252  7731 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+11-12 10:17:54.375  7252  7731 I GmsDebugLogger: [73] 1801
+11-12 10:17:54.376  7252  7731 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+11-12 10:17:54.376  7252  7731 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[MlkitOcrCommon.optional:225014100800],[TfliteDynamiteDynamite.integ:243930801100800]
+11-12 10:17:54.378  7252  7731 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+11-12 10:17:54.379  7252  7731 I GmsDebugLogger: [83] 1 [vision.ocr]
+11-12 10:17:54.380  7252  7730 W Vision  : Request for optional module download of ocr failed. Request again.
+11-12 10:17:54.380  7252  7730 I Vision  : Schedule retrying download ocr at 1623843 with backoff 1280 seconds
+11-12 10:17:54.385   577  1654 D WifiNl80211Manager: Scan result ready event
+11-12 10:17:54.385   577  1654 D WifiNative: Scan result ready event
+11-12 10:17:57.014   898   898 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10146 selectedLocations=0 package=com.photogallery presentedButtons=9 clickedButton=1 sessionId=6519002034114675856 targetSdk=35
+11-12 10:17:57.019  1593  5736 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.photogallery. Reason: op android:read_external_storage
+11-12 10:17:57.020  1593  5736 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.photogallery. Reason: op android:read_external_storage
+11-12 10:17:57.021  1593  5736 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.photogallery. Reason: op android:read_external_storage
+11-12 10:17:57.021   898   898 V GrantPermissionsViewModel: Permission grant result requestId=6519002034114675856 callingUid=10146 callingPackage=com.photogallery permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=false result=4
+11-12 10:17:57.022   898   898 V GrantPermissionsViewModel: Permission grant result requestId=6519002034114675856 callingUid=10146 callingPackage=com.photogallery permission=android.permission.ACCESS_MEDIA_LOCATION isImplicit=false result=4
+11-12 10:17:57.024   386   447 D goldfish-address-space: claimShared: Ask to claim region [0x3f5a1c000 0x3f6070000]
+11-12 10:17:57.025   413   542 D AudioFlinger: mixer(0x7d7435db1a70) throttle end: throttle time(36)
+11-12 10:17:57.097   577  2462 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10146; state: DISABLED
+11-12 10:17:57.097   577  2462 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10146; state: DISABLED
+11-12 10:17:57.116   577  1654 D CompatibilityChangeReporter: Compat change id reported: 149924527; UID 10146; state: ENABLED
+11-12 10:17:57.116   577  1654 D CompatibilityChangeReporter: Compat change id reported: 132649864; UID 10146; state: DISABLED
+11-12 10:17:57.116   577  1654 D CompatibilityChangeReporter: Compat change id reported: 182734110; UID 10146; state: ENABLED
+11-12 10:17:57.119   894   964 D EGL_emulation: app_time_stats: avg=10499.71ms min=10499.71ms max=10499.71ms count=1
+11-12 10:17:57.124   894   964 D EGL_emulation: app_time_stats: avg=5488.70ms min=13.53ms max=49187.12ms count=9
+11-12 10:17:57.135  1490  1490 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3420 
+11-12 10:17:57.135  1490  1490 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():2002 
+11-12 10:17:57.137  1490  1490 I DeviceUnlockedTag: DeviceUnlockedTag.notifyDeviceLockStatusChanged():31 Notify device unlocked.
+11-12 10:17:57.144  7699  7718 D EGL_emulation: app_time_stats: avg=24743.84ms min=110.84ms max=49376.84ms count=2
+11-12 10:17:57.146  7699  7736 I System.out: EXIF: Reading from content URI: content://media/external/images/media/210
+11-12 10:17:57.152  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_172109_HDR.jpg. Uid: 10146
+11-12 10:17:57.170  7699  7736 I System.out: EXIF: Checking GPS attributes...
+11-12 10:17:57.170  7699  7736 I System.out: EXIF: GPS_LATITUDE_REF = 'N'
+11-12 10:17:57.170  7699  7736 I System.out: EXIF: GPS_LATITUDE = '53/1,24/1,573875/10000'
+11-12 10:17:57.170  7699  7736 I System.out: EXIF: GPS_LONGITUDE_REF = 'W'
+11-12 10:17:57.170  7699  7736 I System.out: EXIF: GPS_LONGITUDE = '2/1,46/1,65279/10000'
+11-12 10:17:57.171  7699  7736 I System.out: EXIF: ✓ Android ExifInterface GPS: lat=53.41593933105469, lng=-2.768480062484741
+11-12 10:17:57.171  7699  7736 I System.out: EXIF: Android ExifInterface altitude: 96.91 m
+11-12 10:17:57.175  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_172109_HDR.jpg. Uid: 10146
+11-12 10:17:57.192  7699  7736 I System.out: EXIF: ✓ Final GPS coordinates: lat=53.41593933105469, lng=-2.768480062484741, alt=96.91
+11-12 10:17:57.207  5446  5463 W GLSUser : [DeviceKeyStore] Cannot load key: Device key file not found.
+11-12 10:17:57.227   577  2462 W InputManager-JNI: Input channel object '44d29 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (client)' was disposed without first being removed with the input manager!
+11-12 10:17:57.268   369  7740 D resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10100 0}
+11-12 10:17:57.268   369  7740 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+11-12 10:17:57.268   369  7740 D resolv  : android_getaddrinfofornetcontext: explore_numeric: ai_family=10 ai_socktype=1 ai_protocol=6
+11-12 10:17:57.268   369  7740 D resolv  : explore_numeric_scope
+11-12 10:17:57.268   369  7740 D resolv  : android_getaddrinfofornetcontext: explore_numeric: ai_family=2 ai_socktype=1 ai_protocol=6
+11-12 10:17:57.268   369  7740 D resolv  : explore_numeric_scope
+11-12 10:17:57.269   369  7740 I ResolverController: No valid NAT64 prefix (100, <unspecified>/0)
+11-12 10:17:57.273  6230  6245 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+11-12 10:17:57.265  6230  6230 W Binder:6230_2: type=1400 audit(0.0:235): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=246 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+11-12 10:17:57.344  5446  5463 W GLSUser : [AppCertManager] Exception while requesting key: 
+11-12 10:17:57.344  5446  5463 W GLSUser : java.io.IOException: Invalid device key response.
+11-12 10:17:57.344  5446  5463 W GLSUser : 	at nnx.b(:com.google.android.gms@225014047@22.50.14 (190800-499278674):41)
+11-12 10:17:57.344  5446  5463 W GLSUser : 	at nnv.a(:com.google.android.gms@225014047@22.50.14 (190800-499278674):5)
+11-12 10:17:57.344  5446  5463 W GLSUser : 	at nnr.a(:com.google.android.gms@225014047@22.50.14 (190800-499278674):0)
+11-12 10:17:57.344  5446  5463 W GLSUser : 	at nnt.a(:com.google.android.gms@225014047@22.50.14 (190800-499278674):5)
+11-12 10:17:57.344  5446  5463 W GLSUser : 	at nnt.b(:com.google.android.gms@225014047@22.50.14 (190800-499278674):0)
+11-12 10:17:57.344  5446  5463 W GLSUser : 	at aaev.r(:com.google.android.gms@225014047@22.50.14 (190800-499278674):1)
+11-12 10:17:57.344  5446  5463 W GLSUser : 	at aafg.e(:com.google.android.gms@225014047@22.50.14 (190800-499278674):4)
+11-12 10:17:57.344  5446  5463 W GLSUser : 	at aafg.g(:com.google.android.gms@225014047@22.50.14 (190800-499278674):0)
+11-12 10:17:57.344  5446  5463 W GLSUser : 	at atkz.onGetFromLocation(:com.google.android.gms@225014047@22.50.14 (190800-499278674):41)
+11-12 10:17:57.344  5446  5463 W GLSUser : 	at com.android.location.provider.GeocodeProvider$1.getFromLocation(GeocodeProvider.java:47)
+11-12 10:17:57.344  5446  5463 W GLSUser : 	at android.location.IGeocodeProvider$Stub.onTransact(IGeocodeProvider.java:108)
+11-12 10:17:57.344  5446  5463 W GLSUser : 	at android.os.Binder.transact(Binder.java:1064)
+11-12 10:17:57.344  5446  5463 W GLSUser : 	at alqf.onTransact(:com.google.android.gms@225014047@22.50.14 (190800-499278674):17)
+11-12 10:17:57.344  5446  5463 W GLSUser : 	at android.os.Binder.execTransactInternal(Binder.java:1184)
+11-12 10:17:57.344  5446  5463 W GLSUser : 	at android.os.Binder.execTransact(Binder.java:1143)
+11-12 10:17:57.345  5446  5463 W GLSUser : [DeviceKeyStore] Cannot load key: Device key file not found.
+11-12 10:17:57.347   369  7744 D resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10100 0}
+11-12 10:17:57.347   369  7744 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+11-12 10:17:57.347   369  7745 D resolv  : doQuery: (1, 28)
+11-12 10:17:57.347   369  7745 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+11-12 10:17:57.347   369  7745 D resolv  : res_nsend
+11-12 10:17:57.347   369  7745 I resolv  : resolv_cache_lookup: lookup
+11-12 10:17:57.347   369  7745 I resolv  : resolv_cache_lookup: NOT IN CACHE (STALE ENTRY 0x72054f2b7270DISCARDED)
+11-12 10:17:57.347   369  7745 I resolv  : _cache_remove_p: entry 45 removed (count=44)
+11-12 10:17:57.347   369  7745 I resolv  : resolv_populate_res_for_net: netid=100
+11-12 10:17:57.347   369  7745 I resolv  : res_stats_usable_server: NS stats: S 64 + E 0 + T 0 + I 0 = 64, rtt = 54, min_samples = 8
+11-12 10:17:57.347   369  7745 I resolv  : res_stats_usable_server: success rate 100
+11-12 10:17:57.347   369  7745 D resolv  : res_nsend: Querying server (# 1) address = 10.0.2.3:53
+11-12 10:17:57.347   369  7745 D resolv  : send_dg: new DG socket
+11-12 10:17:57.347   369  7746 D resolv  : doQuery: (1, 1)
+11-12 10:17:57.347   369  7746 D resolv  : res_nmkquery: (QUERY, IN, A)
+11-12 10:17:57.347   369  7746 D resolv  : res_nsend
+11-12 10:17:57.347   369  7746 I resolv  : resolv_cache_lookup: lookup
+11-12 10:17:57.347   369  7746 I resolv  : resolv_cache_lookup: NOT IN CACHE (STALE ENTRY 0x72054f2b56f0DISCARDED)
+11-12 10:17:57.347   369  7746 I resolv  : _cache_remove_p: entry 46 removed (count=43)
+11-12 10:17:57.347   369  7746 I resolv  : resolv_populate_res_for_net: netid=100
+11-12 10:17:57.347   369  7745 I resolv  : get_timeout: using timeout of 5000 msec
+11-12 10:17:57.347   369  7745 I resolv  : retrying_poll: 55 retrying_poll
+11-12 10:17:57.349   369  7746 I resolv  : res_stats_usable_server: NS stats: S 64 + E 0 + T 0 + I 0 = 64, rtt = 54, min_samples = 8
+11-12 10:17:57.349   369  7746 I resolv  : res_stats_usable_server: success rate 100
+11-12 10:17:57.349   369  7746 D resolv  : res_nsend: Querying server (# 1) address = 10.0.2.3:53
+11-12 10:17:57.349   369  7746 D resolv  : send_dg: new DG socket
+11-12 10:17:57.350   369  7746 I resolv  : get_timeout: using timeout of 5000 msec
+11-12 10:17:57.350   369  7746 I resolv  : retrying_poll: 56 retrying_poll
+11-12 10:17:57.403   369  7745 I resolv  : retrying_poll: 55 retrying_poll returning 1
+11-12 10:17:57.403   369  7745 I resolv  : res_nsend: used send_dg 165 terrno: 0
+11-12 10:17:57.403   369  7745 I resolv  : res_stats_set_sample: rcode = 0, sec = 56
+11-12 10:17:57.403   369  7745 I resolv  : res_cache_add_stats_sample_locked: adding sample to stats, next = 28, count = 64
+11-12 10:17:57.403   369  7745 D resolv  : res_nsend: got answer:
+11-12 10:17:57.403   369  7745 I resolv  : answer_getTTL: TTL = 300
+11-12 10:17:57.403   369  7745 I resolv  : _cache_add_p: entry 71 added (count=44)
+11-12 10:17:57.403   369  7745 I resolv  : cache_dump_mru_locked: MRU LIST (44):  71 70 69 68 67 66 65 64 63 60 59 56 55 47 48 3 42 44 43 29 28 41 40 39 38 37 16 36 35 31 30 34 33 32 13 17 2 25 24 19 18 8 7 1
+11-12 10:17:57.403   369  7745 D resolv  : doQuery: rcode=0, ancount=4
+11-12 10:17:57.406   369  7746 I resolv  : retrying_poll: 56 retrying_poll returning 1
+11-12 10:17:57.406   369  7746 I resolv  : res_nsend: used send_dg 181 terrno: 0
+11-12 10:17:57.406   369  7746 I resolv  : res_stats_set_sample: rcode = 0, sec = 56
+11-12 10:17:57.406   369  7746 I resolv  : res_cache_add_stats_sample_locked: adding sample to stats, next = 29, count = 64
+11-12 10:17:57.406   369  7746 D resolv  : res_nsend: got answer:
+11-12 10:17:57.406   369  7746 I resolv  : answer_getTTL: TTL = 300
+11-12 10:17:57.406   369  7746 I resolv  : _cache_add_p: entry 72 added (count=45)
+11-12 10:17:57.406   369  7746 I resolv  : cache_dump_mru_locked: MRU LIST (45):  72 71 70 69 68 67 66 65 64 63 60 59 56 55 47 48 3 42 44 43 29 28 41 40 39 38 37 16 36 35 31 30 34 33 32 13 17 2 25 24 19 18 8 7 1
+11-12 10:17:57.406   369  7746 D resolv  : doQuery: rcode=0, ancount=8
+11-12 10:17:57.435  5446  7583 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+11-12 10:17:57.435  5446  7583 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@225014047@22.50.14 (190800-499278674):2)
+11-12 10:17:57.435  5446  7583 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@225014047@22.50.14 (190800-499278674):0)
+11-12 10:17:57.466  5446  7583 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+11-12 10:17:57.466  5446  7583 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@225014047@22.50.14 (190800-499278674):2)
+11-12 10:17:57.466  5446  7583 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@225014047@22.50.14 (190800-499278674):0)
+11-12 10:17:57.521  7699  7736 I System.out: EXIF: Address components available:
+11-12 10:17:57.521  7699  7736 I System.out:   featureName: 5
+11-12 10:17:57.521  7699  7736 I System.out:   locality: Rainhill
+11-12 10:17:57.521  7699  7736 I System.out:   subLocality: null
+11-12 10:17:57.521  7699  7736 I System.out:   subAdminArea: Merseyside
+11-12 10:17:57.521  7699  7736 I System.out:   adminArea: England
+11-12 10:17:57.521  7699  7736 I System.out:   countryName: United Kingdom
+11-12 10:17:57.521  7699  7736 I System.out:   thoroughfare: Calder Drive
+11-12 10:17:57.521  7699  7736 I System.out:   subThoroughfare: 5
+11-12 10:17:57.521  7699  7736 I System.out:   postalCode: L35 0NN
+11-12 10:17:57.522  7699  7736 I System.out: EXIF: ✓ Reverse geocoded location: Rainhill, Merseyside, England, United Kingdom
+11-12 10:17:57.523  7699  7699 I System.out: Storing metadata for photo 1: camera=LM-Q910, gps=(53.41593933105469,-2.768480062484741,96.91), location=Rainhill, Merseyside, England, United Kingdom
+11-12 10:17:57.534  7699  7736 I System.out: EXIF: Reading from content URI: content://media/external/images/media/209
+11-12 10:17:57.539  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120717.jpg. Uid: 10146
+11-12 10:17:57.541  7699  7736 I System.out: EXIF: Checking GPS attributes...
+11-12 10:17:57.541  7699  7736 I System.out: EXIF: GPS_LATITUDE_REF = 'N'
+11-12 10:17:57.541  7699  7736 I System.out: EXIF: GPS_LATITUDE = '53/1,24/1,202715/10000'
+11-12 10:17:57.541  7699  7736 I System.out: EXIF: GPS_LONGITUDE_REF = 'W'
+11-12 10:17:57.541  7699  7736 I System.out: EXIF: GPS_LONGITUDE = '2/1,59/1,466224/10000'
+11-12 10:17:57.541  7699  7736 I System.out: EXIF: ✓ Android ExifInterface GPS: lat=53.40563201904297, lng=-2.996284008026123
+11-12 10:17:57.541  7699  7736 I System.out: EXIF: Android ExifInterface altitude: 131.988 m
+11-12 10:17:57.544  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120717.jpg. Uid: 10146
+11-12 10:17:57.546  7699  7736 I System.out: EXIF: ✓ Final GPS coordinates: lat=53.40563201904297, lng=-2.996284008026123, alt=131.988
+11-12 10:17:57.548  5446  5463 W GLSUser : [DeviceKeyStore] Cannot load key: Device key file not found.
+11-12 10:17:57.548  5446  5463 W GLSUser : [DeviceKeyStore] Cannot load key: Device key file not found.
+11-12 10:17:57.574  5446  7583 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+11-12 10:17:57.574  5446  7583 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@225014047@22.50.14 (190800-499278674):2)
+11-12 10:17:57.574  5446  7583 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@225014047@22.50.14 (190800-499278674):0)
+11-12 10:17:57.610  5446  7583 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+11-12 10:17:57.610  5446  7583 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@225014047@22.50.14 (190800-499278674):2)
+11-12 10:17:57.610  5446  7583 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@225014047@22.50.14 (190800-499278674):0)
+11-12 10:17:57.660  7699  7736 I System.out: EXIF: Address components available:
+11-12 10:17:57.660  7699  7736 I System.out:   featureName: Pier Head
+11-12 10:17:57.660  7699  7736 I System.out:   locality: null
+11-12 10:17:57.660  7699  7736 I System.out:   subLocality: null
+11-12 10:17:57.660  7699  7736 I System.out:   subAdminArea: Merseyside
+11-12 10:17:57.660  7699  7736 I System.out:   adminArea: England
+11-12 10:17:57.660  7699  7736 I System.out:   countryName: United Kingdom
+11-12 10:17:57.660  7699  7736 I System.out:   thoroughfare: Georges Dockway
+11-12 10:17:57.660  7699  7736 I System.out:   subThoroughfare: null
+11-12 10:17:57.660  7699  7736 I System.out:   postalCode: L3 1DD
+11-12 10:17:57.660  7699  7736 I System.out: EXIF: No locality found in Android Geocoder, trying Nominatim fallback...
+11-12 10:17:57.660  7699  7736 I System.out: EXIF: Attempting Nominatim fallback...
+11-12 10:17:57.671  7699  7736 W System.err: SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+11-12 10:17:57.671  7699  7736 W System.err: SLF4J: Defaulting to no-operation (NOP) logger implementation
+11-12 10:17:57.671  7699  7736 W System.err: SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+11-12 10:17:57.682  7699  7736 I System.out: NOMINATIM: Requesting reverse geocode for lat=53.40563201904297, lon=-2.996284008026123
+11-12 10:17:57.709   369  7748 D resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10146 0}
+11-12 10:17:57.709   369  7748 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+11-12 10:17:57.709   369  7749 D resolv  : doQuery: (1, 28)
+11-12 10:17:57.709   369  7750 D resolv  : doQuery: (1, 1)
+11-12 10:17:57.709   369  7749 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+11-12 10:17:57.709   369  7749 D resolv  : res_nsend
+11-12 10:17:57.709   369  7749 I resolv  : resolv_cache_lookup: lookup
+11-12 10:17:57.709   369  7749 I resolv  : resolv_cache_lookup: NOT IN CACHE (STALE ENTRY 0x72053f2b69b0DISCARDED)
+11-12 10:17:57.709   369  7749 I resolv  : _cache_remove_p: entry 47 removed (count=44)
+11-12 10:17:57.709   369  7749 I resolv  : resolv_populate_res_for_net: netid=100
+11-12 10:17:57.709   369  7749 I resolv  : res_stats_usable_server: NS stats: S 64 + E 0 + T 0 + I 0 = 64, rtt = 54, min_samples = 8
+11-12 10:17:57.709   369  7749 I resolv  : res_stats_usable_server: success rate 100
+11-12 10:17:57.709   369  7749 D resolv  : res_nsend: Querying server (# 1) address = 10.0.2.3:53
+11-12 10:17:57.709   369  7749 D resolv  : send_dg: new DG socket
+11-12 10:17:57.710   369  7750 D resolv  : res_nmkquery: (QUERY, IN, A)
+11-12 10:17:57.710   369  7749 I resolv  : get_timeout: using timeout of 5000 msec
+11-12 10:17:57.710   369  7750 D resolv  : res_nsend
+11-12 10:17:57.711   369  7750 I resolv  : resolv_cache_lookup: lookup
+11-12 10:17:57.711   369  7750 I resolv  : resolv_cache_lookup: NOT IN CACHE (STALE ENTRY 0x72053f2b4490DISCARDED)
+11-12 10:17:57.711   369  7750 I resolv  : _cache_remove_p: entry 48 removed (count=43)
+11-12 10:17:57.711   369  7749 I resolv  : retrying_poll: 55 retrying_poll
+11-12 10:17:57.711   369  7750 I resolv  : resolv_populate_res_for_net: netid=100
+11-12 10:17:57.714   369  7750 I resolv  : res_stats_usable_server: NS stats: S 64 + E 0 + T 0 + I 0 = 64, rtt = 54, min_samples = 8
+11-12 10:17:57.714   369  7750 I resolv  : res_stats_usable_server: success rate 100
+11-12 10:17:57.715   369  7750 D resolv  : res_nsend: Querying server (# 1) address = 10.0.2.3:53
+11-12 10:17:57.715   369  7750 D resolv  : send_dg: new DG socket
+11-12 10:17:57.715   369  7750 I resolv  : get_timeout: using timeout of 5000 msec
+11-12 10:17:57.715   369  7750 I resolv  : retrying_poll: 56 retrying_poll
+11-12 10:17:57.797   369  7749 I resolv  : retrying_poll: 55 retrying_poll returning 1
+11-12 10:17:57.797   369  7749 I resolv  : res_nsend: used send_dg 127 terrno: 0
+11-12 10:17:57.797   369  7749 I resolv  : res_stats_set_sample: rcode = 0, sec = 86
+11-12 10:17:57.797   369  7749 I resolv  : res_cache_add_stats_sample_locked: adding sample to stats, next = 30, count = 64
+11-12 10:17:57.797   369  7749 D resolv  : res_nsend: got answer:
+11-12 10:17:57.797   369  7749 I resolv  : answer_getTTL: TTL = 300
+11-12 10:17:57.797   369  7749 I resolv  : _cache_add_p: entry 73 added (count=44)
+11-12 10:17:57.797   369  7749 I resolv  : cache_dump_mru_locked: MRU LIST (44):  73 72 71 70 69 68 67 66 65 64 63 60 59 56 55 3 42 44 43 29 28 41 40 39 38 37 16 36 35 31 30 34 33 32 13 17 2 25 24 19 18 8 7 1
+11-12 10:17:57.797   369  7749 D resolv  : doQuery: rcode=0, ancount=3
+11-12 10:17:57.809   369  7750 I resolv  : retrying_poll: 56 retrying_poll returning 1
+11-12 10:17:57.809   369  7750 I resolv  : res_nsend: used send_dg 115 terrno: 0
+11-12 10:17:57.809   369  7750 I resolv  : res_stats_set_sample: rcode = 0, sec = 94
+11-12 10:17:57.809   369  7750 I resolv  : res_cache_add_stats_sample_locked: adding sample to stats, next = 31, count = 64
+11-12 10:17:57.809   369  7750 D resolv  : res_nsend: got answer:
+11-12 10:17:57.809   369  7750 I resolv  : answer_getTTL: TTL = 300
+11-12 10:17:57.809   369  7750 I resolv  : _cache_add_p: entry 74 added (count=45)
+11-12 10:17:57.809   369  7750 I resolv  : cache_dump_mru_locked: MRU LIST (45):  74 73 72 71 70 69 68 67 66 65 64 63 60 59 56 55 3 42 44 43 29 28 41 40 39 38 37 16 36 35 31 30 34 33 32 13 17 2 25 24 19 18 8 7 1
+11-12 10:17:57.809   369  7750 D resolv  : doQuery: rcode=0, ancount=3
+11-12 10:17:58.152  7699  7718 D EGL_emulation: app_time_stats: avg=16.46ms min=10.93ms max=19.66ms count=61
+11-12 10:17:58.591  7699  7737 I System.out: NOMINATIM: ✓ Response received: Royal Liver Building, Saint Nicholas Place, Pride Quarter, Vauxhall, Liverpool, Liverpool City Region, England, L3 1LL, United Kingdom
+11-12 10:17:58.591  7699  7737 I System.out: EXIF: ✓ Nominatim fallback succeeded: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:17:58.591  7699  7737 I System.out: EXIF: ✓ Reverse geocoded location: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:17:58.592  7699  7699 I System.out: Storing metadata for photo 2: camera=LM-Q910, gps=(53.40563201904297,-2.996284008026123,131.988), location=Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:17:58.604  7699  7737 I System.out: EXIF: Reading from content URI: content://media/external/images/media/208
+11-12 10:17:58.608  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120654.jpg. Uid: 10146
+11-12 10:17:58.610  7699  7737 I System.out: EXIF: Checking GPS attributes...
+11-12 10:17:58.610  7699  7737 I System.out: EXIF: GPS_LATITUDE_REF = 'N'
+11-12 10:17:58.611  7699  7737 I System.out: EXIF: GPS_LATITUDE = '53/1,24/1,2025/100'
+11-12 10:17:58.611  7699  7737 I System.out: EXIF: GPS_LONGITUDE_REF = 'W'
+11-12 10:17:58.611  7699  7737 I System.out: EXIF: GPS_LONGITUDE = '2/1,59/1,4671/100'
+11-12 10:17:58.611  7699  7737 I System.out: EXIF: ✓ Android ExifInterface GPS: lat=53.40562438964844, lng=-2.9963083267211914
+11-12 10:17:58.614  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120654.jpg. Uid: 10146
+11-12 10:17:58.625  7699  7737 I System.out: EXIF: ✓ Final GPS coordinates: lat=53.40562438964844, lng=-2.9963083267211914, alt=null
+11-12 10:17:58.627  7699  7737 I System.out: EXIF: Address components available:
+11-12 10:17:58.628  7699  7737 I System.out:   featureName: Pier Head
+11-12 10:17:58.628  7699  7737 I System.out:   locality: null
+11-12 10:17:58.628  7699  7737 I System.out:   subLocality: null
+11-12 10:17:58.628  7699  7737 I System.out:   subAdminArea: Merseyside
+11-12 10:17:58.628  7699  7737 I System.out:   adminArea: England
+11-12 10:17:58.628  7699  7737 I System.out:   countryName: United Kingdom
+11-12 10:17:58.628  7699  7737 I System.out:   thoroughfare: Georges Dockway
+11-12 10:17:58.629  7699  7737 I System.out:   subThoroughfare: null
+11-12 10:17:58.629  7699  7737 I System.out:   postalCode: L3 1DD
+11-12 10:17:58.629  7699  7737 I System.out: EXIF: No locality found in Android Geocoder, trying Nominatim fallback...
+11-12 10:17:58.629  7699  7737 I System.out: EXIF: Attempting Nominatim fallback...
+11-12 10:17:58.629  7699  7737 I System.out: NOMINATIM: Rate limiting - waiting 53ms
+11-12 10:17:58.684  7699  7737 I System.out: NOMINATIM: Requesting reverse geocode for lat=53.40562438964844, lon=-2.9963083267211914
+11-12 10:17:59.152  7699  7718 D EGL_emulation: app_time_stats: avg=16.54ms min=8.95ms max=24.90ms count=60
+11-12 10:17:59.235  7699  7738 I System.out: NOMINATIM: ✓ Response received: Royal Liver Building, Saint Nicholas Place, Pride Quarter, Vauxhall, Liverpool, Liverpool City Region, England, L3 1LL, United Kingdom
+11-12 10:17:59.236  7699  7738 I System.out: EXIF: ✓ Nominatim fallback succeeded: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:17:59.236  7699  7738 I System.out: EXIF: ✓ Reverse geocoded location: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:17:59.236  7699  7699 I System.out: Storing metadata for photo 3: camera=LM-Q910UM, gps=(53.40562438964844,-2.9963083267211914,null), location=Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:17:59.246  7699  7738 I System.out: EXIF: Reading from content URI: content://media/external/images/media/207
+11-12 10:17:59.253  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120538.jpg. Uid: 10146
+11-12 10:17:59.254  7699  7738 I System.out: EXIF: Checking GPS attributes...
+11-12 10:17:59.254  7699  7738 I System.out: EXIF: GPS_LATITUDE_REF = 'N'
+11-12 10:17:59.255  7699  7738 I System.out: EXIF: GPS_LATITUDE = '53/1,24/1,202535/10000'
+11-12 10:17:59.255  7699  7738 I System.out: EXIF: GPS_LONGITUDE_REF = 'W'
+11-12 10:17:59.255  7699  7738 I System.out: EXIF: GPS_LONGITUDE = '2/1,59/1,462623/10000'
+11-12 10:17:59.255  7699  7738 I System.out: EXIF: ✓ Android ExifInterface GPS: lat=53.40562438964844, lng=-2.9961838722229004
+11-12 10:17:59.255  7699  7738 I System.out: EXIF: Android ExifInterface altitude: 131.667 m
+11-12 10:17:59.258  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120538.jpg. Uid: 10146
+11-12 10:17:59.259  7699  7738 I System.out: EXIF: ✓ Final GPS coordinates: lat=53.40562438964844, lng=-2.9961838722229004, alt=131.667
+11-12 10:17:59.261  7699  7738 I System.out: EXIF: Address components available:
+11-12 10:17:59.261  7699  7738 I System.out:   featureName: Pier Head
+11-12 10:17:59.261  7699  7738 I System.out:   locality: null
+11-12 10:17:59.261  7699  7738 I System.out:   subLocality: null
+11-12 10:17:59.261  7699  7738 I System.out:   subAdminArea: Merseyside
+11-12 10:17:59.262  7699  7738 I System.out:   adminArea: England
+11-12 10:17:59.262  7699  7738 I System.out:   countryName: United Kingdom
+11-12 10:17:59.262  7699  7738 I System.out:   thoroughfare: Georges Dockway
+11-12 10:17:59.262  7699  7738 I System.out:   subThoroughfare: null
+11-12 10:17:59.262  7699  7738 I System.out:   postalCode: L3 1DD
+11-12 10:17:59.262  7699  7738 I System.out: EXIF: No locality found in Android Geocoder, trying Nominatim fallback...
+11-12 10:17:59.262  7699  7738 I System.out: EXIF: Attempting Nominatim fallback...
+11-12 10:17:59.262  7699  7738 I System.out: NOMINATIM: Rate limiting - waiting 422ms
+11-12 10:17:59.685  7699  7738 I System.out: NOMINATIM: Requesting reverse geocode for lat=53.40562438964844, lon=-2.9961838722229004
+11-12 10:18:00.020   894   964 D EGL_emulation: app_time_stats: avg=322.14ms min=15.53ms max=2765.39ms count=9
+11-12 10:18:00.167  7699  7718 D EGL_emulation: app_time_stats: avg=16.55ms min=13.60ms max=19.00ms count=61
+11-12 10:18:00.333  7699  7737 I System.out: NOMINATIM: ✓ Response received: Royal Liver Building, Saint Nicholas Place, Pride Quarter, Vauxhall, Liverpool, Liverpool City Region, England, L3 1LL, United Kingdom
+11-12 10:18:00.333  7699  7737 I System.out: EXIF: ✓ Nominatim fallback succeeded: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:00.333  7699  7737 I System.out: EXIF: ✓ Reverse geocoded location: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:00.333  7699  7699 I System.out: Storing metadata for photo 4: camera=LM-Q910, gps=(53.40562438964844,-2.9961838722229004,131.667), location=Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:00.345  7699  7737 I System.out: EXIF: Reading from content URI: content://media/external/images/media/206
+11-12 10:18:00.349  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120534.jpg. Uid: 10146
+11-12 10:18:00.352  7699  7737 I System.out: EXIF: Checking GPS attributes...
+11-12 10:18:00.352  7699  7737 I System.out: EXIF: GPS_LATITUDE_REF = 'N'
+11-12 10:18:00.352  7699  7737 I System.out: EXIF: GPS_LATITUDE = '53/1,24/1,202355/10000'
+11-12 10:18:00.352  7699  7737 I System.out: EXIF: GPS_LONGITUDE_REF = 'W'
+11-12 10:18:00.352  7699  7737 I System.out: EXIF: GPS_LONGITUDE = '2/1,59/1,462731/10000'
+11-12 10:18:00.353  7699  7737 I System.out: EXIF: ✓ Android ExifInterface GPS: lat=53.40562057495117, lng=-2.9961869716644287
+11-12 10:18:00.353  7699  7737 I System.out: EXIF: Android ExifInterface altitude: 131.429 m
+11-12 10:18:00.356  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120534.jpg. Uid: 10146
+11-12 10:18:00.358  7699  7737 I System.out: EXIF: ✓ Final GPS coordinates: lat=53.40562057495117, lng=-2.9961869716644287, alt=131.429
+11-12 10:18:00.359  7699  7737 I System.out: EXIF: Address components available:
+11-12 10:18:00.359  7699  7737 I System.out:   featureName: Pier Head
+11-12 10:18:00.359  7699  7737 I System.out:   locality: null
+11-12 10:18:00.359  7699  7737 I System.out:   subLocality: null
+11-12 10:18:00.359  7699  7737 I System.out:   subAdminArea: Merseyside
+11-12 10:18:00.360  7699  7737 I System.out:   adminArea: England
+11-12 10:18:00.360  7699  7737 I System.out:   countryName: United Kingdom
+11-12 10:18:00.360  7699  7737 I System.out:   thoroughfare: Georges Dockway
+11-12 10:18:00.360  7699  7737 I System.out:   subThoroughfare: null
+11-12 10:18:00.360  7699  7737 I System.out:   postalCode: L3 1DD
+11-12 10:18:00.360  7699  7737 I System.out: EXIF: No locality found in Android Geocoder, trying Nominatim fallback...
+11-12 10:18:00.360  7699  7737 I System.out: EXIF: Attempting Nominatim fallback...
+11-12 10:18:00.360  7699  7737 I System.out: NOMINATIM: Rate limiting - waiting 325ms
+11-12 10:18:00.686  7699  7737 I System.out: NOMINATIM: Requesting reverse geocode for lat=53.40562057495117, lon=-2.9961869716644287
+11-12 10:18:01.171  7699  7718 D EGL_emulation: app_time_stats: avg=16.52ms min=12.45ms max=20.23ms count=60
+11-12 10:18:02.185  7699  7718 D EGL_emulation: app_time_stats: avg=3.16ms min=0.91ms max=39.99ms count=61
+11-12 10:18:02.278   577  2799 I ActivityManager: Killing 7039:com.google.android.projection.gearhead:shared/u0a99 (adj 975): empty #17
+11-12 10:18:02.284   370   370 I Zygote  : Process 7039 exited due to signal 9 (Killed)
+11-12 10:18:02.324   577   699 I libprocessgroup: Successfully killed process cgroup uid 10099 pid 7039 in 46ms
+11-12 10:18:03.202  7699  7718 D EGL_emulation: app_time_stats: avg=1.38ms min=0.92ms max=1.95ms count=61
+11-12 10:18:03.760  7699  7756 I System.out: NOMINATIM: ✓ Response received: Royal Liver Building, Saint Nicholas Place, Pride Quarter, Vauxhall, Liverpool, Liverpool City Region, England, L3 1LL, United Kingdom
+11-12 10:18:03.761  7699  7756 I System.out: EXIF: ✓ Nominatim fallback succeeded: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:03.761  7699  7756 I System.out: EXIF: ✓ Reverse geocoded location: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:03.761  7699  7699 I System.out: Storing metadata for photo 5: camera=LM-Q910, gps=(53.40562057495117,-2.9961869716644287,131.429), location=Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:03.773  7699  7756 I System.out: EXIF: Reading from content URI: content://media/external/images/media/205
+11-12 10:18:03.777  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120518.jpg. Uid: 10146
+11-12 10:18:03.779  7699  7756 I System.out: EXIF: Checking GPS attributes...
+11-12 10:18:03.779  7699  7756 I System.out: EXIF: GPS_LATITUDE_REF = 'N'
+11-12 10:18:03.779  7699  7756 I System.out: EXIF: GPS_LATITUDE = '53/1,24/1,204551/10000'
+11-12 10:18:03.779  7699  7756 I System.out: EXIF: GPS_LONGITUDE_REF = 'W'
+11-12 10:18:03.779  7699  7756 I System.out: EXIF: GPS_LONGITUDE = '2/1,59/1,466800/10000'
+11-12 10:18:03.780  7699  7756 I System.out: EXIF: ✓ Android ExifInterface GPS: lat=53.40568161010742, lng=-2.996299982070923
+11-12 10:18:03.780  7699  7756 I System.out: EXIF: Android ExifInterface altitude: 132.781 m
+11-12 10:18:03.782  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120518.jpg. Uid: 10146
+11-12 10:18:03.784  7699  7756 I System.out: EXIF: ✓ Final GPS coordinates: lat=53.40568161010742, lng=-2.996299982070923, alt=132.781
+11-12 10:18:03.787  7699  7756 I System.out: EXIF: Address components available:
+11-12 10:18:03.787  7699  7756 I System.out:   featureName: Pier Head
+11-12 10:18:03.787  7699  7756 I System.out:   locality: null
+11-12 10:18:03.787  7699  7756 I System.out:   subLocality: null
+11-12 10:18:03.787  7699  7756 I System.out:   subAdminArea: Merseyside
+11-12 10:18:03.787  7699  7756 I System.out:   adminArea: England
+11-12 10:18:03.787  7699  7756 I System.out:   countryName: United Kingdom
+11-12 10:18:03.787  7699  7756 I System.out:   thoroughfare: Georges Dockway
+11-12 10:18:03.787  7699  7756 I System.out:   subThoroughfare: null
+11-12 10:18:03.787  7699  7756 I System.out:   postalCode: L3 1DD
+11-12 10:18:03.788  7699  7756 I System.out: EXIF: No locality found in Android Geocoder, trying Nominatim fallback...
+11-12 10:18:03.788  7699  7756 I System.out: EXIF: Attempting Nominatim fallback...
+11-12 10:18:03.788  7699  7756 I System.out: NOMINATIM: Requesting reverse geocode for lat=53.40568161010742, lon=-2.996299982070923
+11-12 10:18:03.792   369  7758 D resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10146 0}
+11-12 10:18:03.792   369  7758 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+11-12 10:18:03.793   369  7759 D resolv  : doQuery: (1, 28)
+11-12 10:18:03.793   369  7759 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+11-12 10:18:03.793   369  7760 D resolv  : doQuery: (1, 1)
+11-12 10:18:03.793   369  7759 D resolv  : res_nsend
+11-12 10:18:03.793   369  7759 I resolv  : resolv_cache_lookup: lookup
+11-12 10:18:03.793   369  7759 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72053f2b69b0
+11-12 10:18:03.793   369  7759 D resolv  : doQuery: rcode=0, ancount=3
+11-12 10:18:03.793   369  7760 D resolv  : res_nmkquery: (QUERY, IN, A)
+11-12 10:18:03.793   369  7760 D resolv  : res_nsend
+11-12 10:18:03.793   369  7760 I resolv  : resolv_cache_lookup: lookup
+11-12 10:18:03.793   369  7760 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72053f2b8390
+11-12 10:18:03.793   369  7760 D resolv  : doQuery: rcode=0, ancount=3
+11-12 10:18:04.220  7699  7718 D EGL_emulation: app_time_stats: avg=1.64ms min=1.17ms max=9.06ms count=61
+11-12 10:18:05.220  7699  7718 D EGL_emulation: app_time_stats: avg=1.46ms min=1.08ms max=1.93ms count=60
+11-12 10:18:05.874  7699  7737 I System.out: NOMINATIM: ✓ Response received: Royal Liver Building, Saint Nicholas Place, Pride Quarter, Vauxhall, Liverpool, Liverpool City Region, England, L3 1LL, United Kingdom
+11-12 10:18:05.875  7699  7737 I System.out: EXIF: ✓ Nominatim fallback succeeded: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:05.875  7699  7737 I System.out: EXIF: ✓ Reverse geocoded location: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:05.875  7699  7699 I System.out: Storing metadata for photo 6: camera=LM-Q910, gps=(53.40568161010742,-2.996299982070923,132.781), location=Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:05.887  7699  7737 I System.out: EXIF: Reading from content URI: content://media/external/images/media/204
+11-12 10:18:05.889  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120409.jpg. Uid: 10146
+11-12 10:18:05.892  7699  7737 I System.out: EXIF: Checking GPS attributes...
+11-12 10:18:05.892  7699  7737 I System.out: EXIF: GPS_LATITUDE_REF = 'N'
+11-12 10:18:05.892  7699  7737 I System.out: EXIF: GPS_LATITUDE = '53/1,24/1,2064/100'
+11-12 10:18:05.892  7699  7737 I System.out: EXIF: GPS_LONGITUDE_REF = 'W'
+11-12 10:18:05.892  7699  7737 I System.out: EXIF: GPS_LONGITUDE = '2/1,59/1,4701/100'
+11-12 10:18:05.892  7699  7737 I System.out: EXIF: ✓ Android ExifInterface GPS: lat=53.40573501586914, lng=-2.996391773223877
+11-12 10:18:05.897  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120409.jpg. Uid: 10146
+11-12 10:18:05.903  7699  7737 I System.out: EXIF: ✓ Final GPS coordinates: lat=53.40573501586914, lng=-2.996391773223877, alt=null
+11-12 10:18:05.904  7699  7737 I System.out: EXIF: Address components available:
+11-12 10:18:05.904  7699  7737 I System.out:   featureName: Pier Head
+11-12 10:18:05.904  7699  7737 I System.out:   locality: null
+11-12 10:18:05.904  7699  7737 I System.out:   subLocality: null
+11-12 10:18:05.904  7699  7737 I System.out:   subAdminArea: Merseyside
+11-12 10:18:05.904  7699  7737 I System.out:   adminArea: England
+11-12 10:18:05.904  7699  7737 I System.out:   countryName: United Kingdom
+11-12 10:18:05.904  7699  7737 I System.out:   thoroughfare: Georges Dockway
+11-12 10:18:05.904  7699  7737 I System.out:   subThoroughfare: null
+11-12 10:18:05.904  7699  7737 I System.out:   postalCode: L3 1DD
+11-12 10:18:05.904  7699  7737 I System.out: EXIF: No locality found in Android Geocoder, trying Nominatim fallback...
+11-12 10:18:05.904  7699  7737 I System.out: EXIF: Attempting Nominatim fallback...
+11-12 10:18:05.905  7699  7737 I System.out: NOMINATIM: Requesting reverse geocode for lat=53.40573501586914, lon=-2.996391773223877
+11-12 10:18:06.235  7699  7718 D EGL_emulation: app_time_stats: avg=1.31ms min=0.93ms max=6.59ms count=61
+11-12 10:18:06.287  7699  7738 I System.out: NOMINATIM: ✓ Response received: Royal Liver Building, Saint Nicholas Place, Pride Quarter, Vauxhall, Liverpool, Liverpool City Region, England, L3 1LL, United Kingdom
+11-12 10:18:06.287  7699  7738 I System.out: EXIF: ✓ Nominatim fallback succeeded: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:06.288  7699  7738 I System.out: EXIF: ✓ Reverse geocoded location: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:06.288  7699  7699 I System.out: Storing metadata for photo 7: camera=LM-Q910UM, gps=(53.40573501586914,-2.996391773223877,null), location=Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:06.297  7699  7738 I System.out: EXIF: Reading from content URI: content://media/external/images/media/203
+11-12 10:18:06.301  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120401.jpg. Uid: 10146
+11-12 10:18:06.303  7699  7738 I System.out: EXIF: Checking GPS attributes...
+11-12 10:18:06.303  7699  7738 I System.out: EXIF: GPS_LATITUDE_REF = 'N'
+11-12 10:18:06.303  7699  7738 I System.out: EXIF: GPS_LATITUDE = '53/1,24/1,205559/10000'
+11-12 10:18:06.303  7699  7738 I System.out: EXIF: GPS_LONGITUDE_REF = 'W'
+11-12 10:18:06.303  7699  7738 I System.out: EXIF: GPS_LONGITUDE = '2/1,59/1,468995/10000'
+11-12 10:18:06.304  7699  7738 I System.out: EXIF: ✓ Android ExifInterface GPS: lat=53.40570831298828, lng=-2.996361017227173
+11-12 10:18:06.304  7699  7738 I System.out: EXIF: Android ExifInterface altitude: 135.608 m
+11-12 10:18:06.307  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120401.jpg. Uid: 10146
+11-12 10:18:06.309  7699  7738 I System.out: EXIF: ✓ Final GPS coordinates: lat=53.40570831298828, lng=-2.996361017227173, alt=135.608
+11-12 10:18:06.311  7699  7738 I System.out: EXIF: Address components available:
+11-12 10:18:06.311  7699  7738 I System.out:   featureName: Pier Head
+11-12 10:18:06.311  7699  7738 I System.out:   locality: null
+11-12 10:18:06.311  7699  7738 I System.out:   subLocality: null
+11-12 10:18:06.311  7699  7738 I System.out:   subAdminArea: Merseyside
+11-12 10:18:06.311  7699  7738 I System.out:   adminArea: England
+11-12 10:18:06.311  7699  7738 I System.out:   countryName: United Kingdom
+11-12 10:18:06.311  7699  7738 I System.out:   thoroughfare: Georges Dockway
+11-12 10:18:06.311  7699  7738 I System.out:   subThoroughfare: null
+11-12 10:18:06.311  7699  7738 I System.out:   postalCode: L3 1DD
+11-12 10:18:06.311  7699  7738 I System.out: EXIF: No locality found in Android Geocoder, trying Nominatim fallback...
+11-12 10:18:06.312  7699  7738 I System.out: EXIF: Attempting Nominatim fallback...
+11-12 10:18:06.312  7699  7738 I System.out: NOMINATIM: Rate limiting - waiting 593ms
+11-12 10:18:06.905  7699  7738 I System.out: NOMINATIM: Requesting reverse geocode for lat=53.40570831298828, lon=-2.996361017227173
+11-12 10:18:06.911   369  7762 D resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10146 0}
+11-12 10:18:06.911   369  7762 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+11-12 10:18:06.911   369  7763 D resolv  : doQuery: (1, 28)
+11-12 10:18:06.911   369  7763 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+11-12 10:18:06.911   369  7763 D resolv  : res_nsend
+11-12 10:18:06.911   369  7763 I resolv  : resolv_cache_lookup: lookup
+11-12 10:18:06.911   369  7764 D resolv  : doQuery: (1, 1)
+11-12 10:18:06.911   369  7763 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72053f2b69b0
+11-12 10:18:06.911   369  7764 D resolv  : res_nmkquery: (QUERY, IN, A)
+11-12 10:18:06.911   369  7763 D resolv  : doQuery: rcode=0, ancount=3
+11-12 10:18:06.911   369  7764 D resolv  : res_nsend
+11-12 10:18:06.911   369  7764 I resolv  : resolv_cache_lookup: lookup
+11-12 10:18:06.911   369  7764 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72053f2b8390
+11-12 10:18:06.911   369  7764 D resolv  : doQuery: rcode=0, ancount=3
+--------- beginning of kernel
+11-12 10:18:07.028     0     0 I logd    : start watching /data/system/packages.list ...
+11-12 10:18:07.030     0     0 I logd    : ReadPackageList, total packages: 153
+11-12 10:18:07.235  7699  7718 D EGL_emulation: app_time_stats: avg=1.30ms min=0.95ms max=3.67ms count=60
+11-12 10:18:07.761     0     0 I logd    : logdr: UID=2000 GID=2000 PID=7765 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-12 10:18:08.252  7699  7718 D EGL_emulation: app_time_stats: avg=1.39ms min=1.10ms max=2.57ms count=60
+11-12 10:18:09.268  7699  7718 D EGL_emulation: app_time_stats: avg=1.44ms min=1.02ms max=2.03ms count=61
+11-12 10:18:09.424  7699  7753 I System.out: NOMINATIM: ✓ Response received: Royal Liver Building, Saint Nicholas Place, Pride Quarter, Vauxhall, Liverpool, Liverpool City Region, England, L3 1LL, United Kingdom
+11-12 10:18:09.424  7699  7753 I System.out: EXIF: ✓ Nominatim fallback succeeded: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:09.424  7699  7753 I System.out: EXIF: ✓ Reverse geocoded location: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:09.424  7699  7699 I System.out: Storing metadata for photo 8: camera=LM-Q910, gps=(53.40570831298828,-2.996361017227173,135.608), location=Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:09.439  7699  7753 I System.out: EXIF: Reading from content URI: content://media/external/images/media/202
+11-12 10:18:09.446  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120355.jpg. Uid: 10146
+11-12 10:18:09.447  7699  7753 I System.out: EXIF: Checking GPS attributes...
+11-12 10:18:09.447  7699  7753 I System.out: EXIF: GPS_LATITUDE_REF = 'N'
+11-12 10:18:09.447  7699  7753 I System.out: EXIF: GPS_LATITUDE = '53/1,24/1,204443/10000'
+11-12 10:18:09.447  7699  7753 I System.out: EXIF: GPS_LONGITUDE_REF = 'W'
+11-12 10:18:09.447  7699  7753 I System.out: EXIF: GPS_LONGITUDE = '2/1,59/1,468923/10000'
+11-12 10:18:09.447  7699  7753 I System.out: EXIF: ✓ Android ExifInterface GPS: lat=53.405677795410156, lng=-2.996358871459961
+11-12 10:18:09.448  7699  7753 I System.out: EXIF: Android ExifInterface altitude: 136.56 m
+11-12 10:18:09.454  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120355.jpg. Uid: 10146
+11-12 10:18:09.456  7699  7753 I System.out: EXIF: ✓ Final GPS coordinates: lat=53.405677795410156, lng=-2.996358871459961, alt=136.56
+11-12 10:18:09.458  7699  7753 I System.out: EXIF: Address components available:
+11-12 10:18:09.458  7699  7753 I System.out:   featureName: Pier Head
+11-12 10:18:09.458  7699  7753 I System.out:   locality: null
+11-12 10:18:09.458  7699  7753 I System.out:   subLocality: null
+11-12 10:18:09.458  7699  7753 I System.out:   subAdminArea: Merseyside
+11-12 10:18:09.458  7699  7753 I System.out:   adminArea: England
+11-12 10:18:09.458  7699  7753 I System.out:   countryName: United Kingdom
+11-12 10:18:09.459  7699  7753 I System.out:   thoroughfare: Georges Dockway
+11-12 10:18:09.459  7699  7753 I System.out:   subThoroughfare: null
+11-12 10:18:09.459  7699  7753 I System.out:   postalCode: L3 1DD
+11-12 10:18:09.459  7699  7753 I System.out: EXIF: No locality found in Android Geocoder, trying Nominatim fallback...
+11-12 10:18:09.459  7699  7753 I System.out: EXIF: Attempting Nominatim fallback...
+11-12 10:18:09.459  7699  7753 I System.out: NOMINATIM: Requesting reverse geocode for lat=53.405677795410156, lon=-2.996358871459961
+11-12 10:18:09.814  7699  7753 I System.out: NOMINATIM: ✓ Response received: Royal Liver Building, Saint Nicholas Place, Pride Quarter, Vauxhall, Liverpool, Liverpool City Region, England, L3 1LL, United Kingdom
+11-12 10:18:09.814  7699  7753 I System.out: EXIF: ✓ Nominatim fallback succeeded: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:09.815  7699  7753 I System.out: EXIF: ✓ Reverse geocoded location: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:09.817  7699  7699 I System.out: Storing metadata for photo 9: camera=LM-Q910, gps=(53.405677795410156,-2.996358871459961,136.56), location=Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:09.827  7699  7753 I System.out: EXIF: Reading from content URI: content://media/external/images/media/201
+11-12 10:18:09.830  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120324.jpg. Uid: 10146
+11-12 10:18:09.835  7699  7753 I System.out: EXIF: Checking GPS attributes...
+11-12 10:18:09.835  7699  7753 I System.out: EXIF: GPS_LATITUDE_REF = 'N'
+11-12 10:18:09.835  7699  7753 I System.out: EXIF: GPS_LATITUDE = '53/1,24/1,203723/10000'
+11-12 10:18:09.835  7699  7753 I System.out: EXIF: GPS_LONGITUDE_REF = 'W'
+11-12 10:18:09.835  7699  7753 I System.out: EXIF: GPS_LONGITUDE = '2/1,59/1,469679/10000'
+11-12 10:18:09.835  7699  7753 I System.out: EXIF: ✓ Android ExifInterface GPS: lat=53.40565872192383, lng=-2.996380090713501
+11-12 10:18:09.835  7699  7753 I System.out: EXIF: Android ExifInterface altitude: 135.099 m
+11-12 10:18:09.838  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120324.jpg. Uid: 10146
+11-12 10:18:09.840  7699  7753 I System.out: EXIF: ✓ Final GPS coordinates: lat=53.40565872192383, lng=-2.996380090713501, alt=135.099
+11-12 10:18:09.842  7699  7753 I System.out: EXIF: Address components available:
+11-12 10:18:09.842  7699  7753 I System.out:   featureName: Pier Head
+11-12 10:18:09.842  7699  7753 I System.out:   locality: null
+11-12 10:18:09.842  7699  7753 I System.out:   subLocality: null
+11-12 10:18:09.842  7699  7753 I System.out:   subAdminArea: Merseyside
+11-12 10:18:09.842  7699  7753 I System.out:   adminArea: England
+11-12 10:18:09.842  7699  7753 I System.out:   countryName: United Kingdom
+11-12 10:18:09.842  7699  7753 I System.out:   thoroughfare: Georges Dockway
+11-12 10:18:09.842  7699  7753 I System.out:   subThoroughfare: null
+11-12 10:18:09.842  7699  7753 I System.out:   postalCode: L3 1DD
+11-12 10:18:09.842  7699  7753 I System.out: EXIF: No locality found in Android Geocoder, trying Nominatim fallback...
+11-12 10:18:09.842  7699  7753 I System.out: EXIF: Attempting Nominatim fallback...
+11-12 10:18:09.842  7699  7753 I System.out: NOMINATIM: Rate limiting - waiting 617ms
+11-12 10:18:10.270  7699  7718 D EGL_emulation: app_time_stats: avg=1.39ms min=1.01ms max=7.41ms count=60
+11-12 10:18:10.461  7699  7753 I System.out: NOMINATIM: Requesting reverse geocode for lat=53.40565872192383, lon=-2.996380090713501
+11-12 10:18:10.466   369  7770 D resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10146 0}
+11-12 10:18:10.466   369  7770 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+11-12 10:18:10.466   369  7771 D resolv  : doQuery: (1, 28)
+11-12 10:18:10.466   369  7771 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+11-12 10:18:10.466   369  7772 D resolv  : doQuery: (1, 1)
+11-12 10:18:10.466   369  7772 D resolv  : res_nmkquery: (QUERY, IN, A)
+11-12 10:18:10.466   369  7771 D resolv  : res_nsend
+11-12 10:18:10.466   369  7772 D resolv  : res_nsend
+11-12 10:18:10.466   369  7771 I resolv  : resolv_cache_lookup: lookup
+11-12 10:18:10.466   369  7772 I resolv  : resolv_cache_lookup: lookup
+11-12 10:18:10.466   369  7772 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72053f2b8390
+11-12 10:18:10.466   369  7772 D resolv  : doQuery: rcode=0, ancount=3
+11-12 10:18:10.466   369  7771 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72053f2b69b0
+11-12 10:18:10.466   369  7771 D resolv  : doQuery: rcode=0, ancount=3
+11-12 10:18:11.285  7699  7718 D EGL_emulation: app_time_stats: avg=1.26ms min=1.03ms max=2.13ms count=61
+11-12 10:18:11.913  7699  7753 I System.out: NOMINATIM: ✓ Response received: Royal Liver Building, Saint Nicholas Place, Pride Quarter, Vauxhall, Liverpool, Liverpool City Region, England, L3 1LL, United Kingdom
+11-12 10:18:11.913  7699  7753 I System.out: EXIF: ✓ Nominatim fallback succeeded: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:11.913  7699  7753 I System.out: EXIF: ✓ Reverse geocoded location: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:11.914  7699  7699 I System.out: Storing metadata for photo 10: camera=LM-Q910, gps=(53.40565872192383,-2.996380090713501,135.099), location=Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:11.927  7699  7753 I System.out: EXIF: Reading from content URI: content://media/external/images/media/200
+11-12 10:18:11.931  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120306_HDR.jpg. Uid: 10146
+11-12 10:18:11.934  7699  7753 I System.out: EXIF: Checking GPS attributes...
+11-12 10:18:11.935  7699  7753 I System.out: EXIF: GPS_LATITUDE_REF = 'N'
+11-12 10:18:11.935  7699  7753 I System.out: EXIF: GPS_LATITUDE = '53/1,24/1,203472/10000'
+11-12 10:18:11.935  7699  7753 I System.out: EXIF: GPS_LONGITUDE_REF = 'W'
+11-12 10:18:11.935  7699  7753 I System.out: EXIF: GPS_LONGITUDE = '2/1,59/1,468527/10000'
+11-12 10:18:11.935  7699  7753 I System.out: EXIF: ✓ Android ExifInterface GPS: lat=53.4056510925293, lng=-2.9963479042053223
+11-12 10:18:11.935  7699  7753 I System.out: EXIF: Android ExifInterface altitude: 134.957 m
+11-12 10:18:11.939  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120306_HDR.jpg. Uid: 10146
+11-12 10:18:11.941  7699  7753 I System.out: EXIF: ✓ Final GPS coordinates: lat=53.4056510925293, lng=-2.9963479042053223, alt=134.957
+11-12 10:18:11.942  7699  7753 I System.out: EXIF: Address components available:
+11-12 10:18:11.942  7699  7753 I System.out:   featureName: Pier Head
+11-12 10:18:11.942  7699  7753 I System.out:   locality: null
+11-12 10:18:11.942  7699  7753 I System.out:   subLocality: null
+11-12 10:18:11.942  7699  7753 I System.out:   subAdminArea: Merseyside
+11-12 10:18:11.942  7699  7753 I System.out:   adminArea: England
+11-12 10:18:11.942  7699  7753 I System.out:   countryName: United Kingdom
+11-12 10:18:11.942  7699  7753 I System.out:   thoroughfare: Georges Dockway
+11-12 10:18:11.942  7699  7753 I System.out:   subThoroughfare: null
+11-12 10:18:11.942  7699  7753 I System.out:   postalCode: L3 1DD
+11-12 10:18:11.942  7699  7753 I System.out: EXIF: No locality found in Android Geocoder, trying Nominatim fallback...
+11-12 10:18:11.943  7699  7753 I System.out: EXIF: Attempting Nominatim fallback...
+11-12 10:18:11.943  7699  7753 I System.out: NOMINATIM: Requesting reverse geocode for lat=53.4056510925293, lon=-2.9963479042053223
+11-12 10:18:12.286  7699  7718 D EGL_emulation: app_time_stats: avg=1.44ms min=1.06ms max=13.46ms count=60
+11-12 10:18:12.642  7699  7753 I System.out: NOMINATIM: ✓ Response received: Royal Liver Building, Saint Nicholas Place, Pride Quarter, Vauxhall, Liverpool, Liverpool City Region, England, L3 1LL, United Kingdom
+11-12 10:18:12.642  7699  7753 I System.out: EXIF: ✓ Nominatim fallback succeeded: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:12.642  7699  7753 I System.out: EXIF: ✓ Reverse geocoded location: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:12.643  7699  7699 I System.out: Storing metadata for photo 11: camera=LM-Q910, gps=(53.4056510925293,-2.9963479042053223,134.957), location=Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:12.657  7699  7753 I System.out: EXIF: Reading from content URI: content://media/external/images/media/199
+11-12 10:18:12.661  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120227.jpg. Uid: 10146
+11-12 10:18:12.662  7699  7753 I System.out: EXIF: Checking GPS attributes...
+11-12 10:18:12.662  7699  7753 I System.out: EXIF: GPS_LATITUDE_REF = 'N'
+11-12 10:18:12.662  7699  7753 I System.out: EXIF: GPS_LATITUDE = '53/1,24/1,2034/100'
+11-12 10:18:12.662  7699  7753 I System.out: EXIF: GPS_LONGITUDE_REF = 'W'
+11-12 10:18:12.662  7699  7753 I System.out: EXIF: GPS_LONGITUDE = '2/1,59/1,4686/100'
+11-12 10:18:12.662  7699  7753 I System.out: EXIF: ✓ Android ExifInterface GPS: lat=53.4056510925293, lng=-2.996350049972534
+11-12 10:18:12.666  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120227.jpg. Uid: 10146
+11-12 10:18:12.669  7699  7753 I System.out: EXIF: ✓ Final GPS coordinates: lat=53.4056510925293, lng=-2.996350049972534, alt=null
+11-12 10:18:12.671  7699  7753 I System.out: EXIF: Address components available:
+11-12 10:18:12.671  7699  7753 I System.out:   featureName: Pier Head
+11-12 10:18:12.671  7699  7753 I System.out:   locality: null
+11-12 10:18:12.671  7699  7753 I System.out:   subLocality: null
+11-12 10:18:12.671  7699  7753 I System.out:   subAdminArea: Merseyside
+11-12 10:18:12.671  7699  7753 I System.out:   adminArea: England
+11-12 10:18:12.671  7699  7753 I System.out:   countryName: United Kingdom
+11-12 10:18:12.671  7699  7753 I System.out:   thoroughfare: Georges Dockway
+11-12 10:18:12.671  7699  7753 I System.out:   subThoroughfare: null
+11-12 10:18:12.671  7699  7753 I System.out:   postalCode: L3 1DD
+11-12 10:18:12.672  7699  7753 I System.out: EXIF: No locality found in Android Geocoder, trying Nominatim fallback...
+11-12 10:18:12.672  7699  7753 I System.out: EXIF: Attempting Nominatim fallback...
+11-12 10:18:12.672  7699  7753 I System.out: NOMINATIM: Rate limiting - waiting 271ms
+11-12 10:18:12.945  7699  7753 I System.out: NOMINATIM: Requesting reverse geocode for lat=53.4056510925293, lon=-2.996350049972534
+11-12 10:18:12.951   369  7774 D resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10146 0}
+11-12 10:18:12.951   369  7774 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+11-12 10:18:12.952   369  7776 D resolv  : doQuery: (1, 1)
+11-12 10:18:12.952   369  7775 D resolv  : doQuery: (1, 28)
+11-12 10:18:12.952   369  7775 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+11-12 10:18:12.952   369  7775 D resolv  : res_nsend
+11-12 10:18:12.952   369  7775 I resolv  : resolv_cache_lookup: lookup
+11-12 10:18:12.952   369  7775 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72053f2b69b0
+11-12 10:18:12.952   369  7775 D resolv  : doQuery: rcode=0, ancount=3
+11-12 10:18:12.952   369  7776 D resolv  : res_nmkquery: (QUERY, IN, A)
+11-12 10:18:12.952   369  7776 D resolv  : res_nsend
+11-12 10:18:12.952   369  7776 I resolv  : resolv_cache_lookup: lookup
+11-12 10:18:12.952   369  7776 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72053f2b8390
+11-12 10:18:12.952   369  7776 D resolv  : doQuery: rcode=0, ancount=3
+11-12 10:18:13.301  7699  7718 D EGL_emulation: app_time_stats: avg=1.38ms min=1.06ms max=8.21ms count=61
+11-12 10:18:13.959  7699  7757 I System.out: NOMINATIM: ✓ Response received: Royal Liver Building, Saint Nicholas Place, Pride Quarter, Vauxhall, Liverpool, Liverpool City Region, England, L3 1LL, United Kingdom
+11-12 10:18:13.959  7699  7757 I System.out: EXIF: ✓ Nominatim fallback succeeded: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:13.959  7699  7757 I System.out: EXIF: ✓ Reverse geocoded location: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:13.959  7699  7699 I System.out: Storing metadata for photo 12: camera=LM-Q910UM, gps=(53.4056510925293,-2.996350049972534,null), location=Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:13.970  7699  7757 I System.out: EXIF: Reading from content URI: content://media/external/images/media/198
+11-12 10:18:13.974  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120143.jpg. Uid: 10146
+11-12 10:18:13.975  7699  7757 I System.out: EXIF: Checking GPS attributes...
+11-12 10:18:13.975  7699  7757 I System.out: EXIF: GPS_LATITUDE_REF = 'N'
+11-12 10:18:13.976  7699  7757 I System.out: EXIF: GPS_LATITUDE = '53/1,24/1,2037/100'
+11-12 10:18:13.976  7699  7757 I System.out: EXIF: GPS_LONGITUDE_REF = 'W'
+11-12 10:18:13.976  7699  7757 I System.out: EXIF: GPS_LONGITUDE = '2/1,59/1,4661/100'
+11-12 10:18:13.976  7699  7757 I System.out: EXIF: ✓ Android ExifInterface GPS: lat=53.40565872192383, lng=-2.9962806701660156
+11-12 10:18:13.979  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120143.jpg. Uid: 10146
+11-12 10:18:13.981  7699  7757 I System.out: EXIF: ✓ Final GPS coordinates: lat=53.40565872192383, lng=-2.9962806701660156, alt=null
+11-12 10:18:13.984  7699  7757 I System.out: EXIF: Address components available:
+11-12 10:18:13.985  7699  7757 I System.out:   featureName: Pier Head
+11-12 10:18:13.985  7699  7757 I System.out:   locality: null
+11-12 10:18:13.985  7699  7757 I System.out:   subLocality: null
+11-12 10:18:13.985  7699  7757 I System.out:   subAdminArea: Merseyside
+11-12 10:18:13.985  7699  7757 I System.out:   adminArea: England
+11-12 10:18:13.986  7699  7757 I System.out:   countryName: United Kingdom
+11-12 10:18:13.986  7699  7757 I System.out:   thoroughfare: Georges Dockway
+11-12 10:18:13.986  7699  7757 I System.out:   subThoroughfare: null
+11-12 10:18:13.986  7699  7757 I System.out:   postalCode: L3 1DD
+11-12 10:18:13.986  7699  7757 I System.out: EXIF: No locality found in Android Geocoder, trying Nominatim fallback...
+11-12 10:18:13.986  7699  7757 I System.out: EXIF: Attempting Nominatim fallback...
+11-12 10:18:13.986  7699  7757 I System.out: NOMINATIM: Requesting reverse geocode for lat=53.40565872192383, lon=-2.9962806701660156
+11-12 10:18:14.302  7699  7718 D EGL_emulation: app_time_stats: avg=1.34ms min=1.06ms max=5.08ms count=60
+11-12 10:18:15.302  7699  7718 D EGL_emulation: app_time_stats: avg=1.26ms min=1.00ms max=1.86ms count=60
+11-12 10:18:16.319  7699  7718 D EGL_emulation: app_time_stats: avg=1.11ms min=0.94ms max=1.56ms count=61
+11-12 10:18:17.335  7699  7718 D EGL_emulation: app_time_stats: avg=1.12ms min=0.95ms max=1.50ms count=61
+11-12 10:18:17.426  7699  7754 I System.out: NOMINATIM: ✓ Response received: Royal Liver Building, Saint Nicholas Place, Pride Quarter, Vauxhall, Liverpool, Liverpool City Region, England, L3 1LL, United Kingdom
+11-12 10:18:17.426  7699  7754 I System.out: EXIF: ✓ Nominatim fallback succeeded: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:17.426  7699  7754 I System.out: EXIF: ✓ Reverse geocoded location: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:17.427  7699  7699 I System.out: Storing metadata for photo 13: camera=LM-Q910UM, gps=(53.40565872192383,-2.9962806701660156,null), location=Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:17.437  7699  7754 I System.out: EXIF: Reading from content URI: content://media/external/images/media/197
+11-12 10:18:17.441  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120123.jpg. Uid: 10146
+11-12 10:18:17.442  7699  7754 I System.out: EXIF: Checking GPS attributes...
+11-12 10:18:17.443  7699  7754 I System.out: EXIF: GPS_LATITUDE_REF = 'N'
+11-12 10:18:17.443  7699  7754 I System.out: EXIF: GPS_LATITUDE = '53/1,24/1,204443/10000'
+11-12 10:18:17.443  7699  7754 I System.out: EXIF: GPS_LONGITUDE_REF = 'W'
+11-12 10:18:17.443  7699  7754 I System.out: EXIF: GPS_LONGITUDE = '2/1,59/1,466403/10000'
+11-12 10:18:17.443  7699  7754 I System.out: EXIF: ✓ Android ExifInterface GPS: lat=53.405677795410156, lng=-2.996289014816284
+11-12 10:18:17.443  7699  7754 I System.out: EXIF: Android ExifInterface altitude: 133.452 m
+11-12 10:18:17.446  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120123.jpg. Uid: 10146
+11-12 10:18:17.447  7699  7754 I System.out: EXIF: ✓ Final GPS coordinates: lat=53.405677795410156, lng=-2.996289014816284, alt=133.452
+11-12 10:18:17.454  7699  7754 I System.out: EXIF: Address components available:
+11-12 10:18:17.454  7699  7754 I System.out:   featureName: Pier Head
+11-12 10:18:17.454  7699  7754 I System.out:   locality: null
+11-12 10:18:17.454  7699  7754 I System.out:   subLocality: null
+11-12 10:18:17.454  7699  7754 I System.out:   subAdminArea: Merseyside
+11-12 10:18:17.454  7699  7754 I System.out:   adminArea: England
+11-12 10:18:17.454  7699  7754 I System.out:   countryName: United Kingdom
+11-12 10:18:17.454  7699  7754 I System.out:   thoroughfare: Georges Dockway
+11-12 10:18:17.454  7699  7754 I System.out:   subThoroughfare: null
+11-12 10:18:17.454  7699  7754 I System.out:   postalCode: L3 1DD
+11-12 10:18:17.454  7699  7754 I System.out: EXIF: No locality found in Android Geocoder, trying Nominatim fallback...
+11-12 10:18:17.454  7699  7754 I System.out: EXIF: Attempting Nominatim fallback...
+11-12 10:18:17.455  7699  7754 I System.out: NOMINATIM: Requesting reverse geocode for lat=53.405677795410156, lon=-2.996289014816284
+11-12 10:18:17.458   369  7777 D resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10146 0}
+11-12 10:18:17.458   369  7777 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+11-12 10:18:17.458   369  7778 D resolv  : doQuery: (1, 28)
+11-12 10:18:17.459   369  7779 D resolv  : doQuery: (1, 1)
+11-12 10:18:17.459   369  7779 D resolv  : res_nmkquery: (QUERY, IN, A)
+11-12 10:18:17.459   369  7779 D resolv  : res_nsend
+11-12 10:18:17.459   369  7778 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+11-12 10:18:17.459   369  7778 D resolv  : res_nsend
+11-12 10:18:17.459   369  7778 I resolv  : resolv_cache_lookup: lookup
+11-12 10:18:17.459   369  7778 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72053f2b69b0
+11-12 10:18:17.459   369  7778 D resolv  : doQuery: rcode=0, ancount=3
+11-12 10:18:17.460   369  7779 I resolv  : resolv_cache_lookup: lookup
+11-12 10:18:17.460   369  7779 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72053f2b8390
+11-12 10:18:17.460   369  7779 D resolv  : doQuery: rcode=0, ancount=3
+11-12 10:18:17.719  7699  7754 I System.out: NOMINATIM: ✓ Response received: Royal Liver Building, Saint Nicholas Place, Pride Quarter, Vauxhall, Liverpool, Liverpool City Region, England, L3 1LL, United Kingdom
+11-12 10:18:17.719  7699  7754 I System.out: EXIF: ✓ Nominatim fallback succeeded: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:17.719  7699  7754 I System.out: EXIF: ✓ Reverse geocoded location: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:17.720  7699  7699 I System.out: Storing metadata for photo 14: camera=LM-Q910, gps=(53.405677795410156,-2.996289014816284,133.452), location=Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:17.735  7699  7754 I System.out: EXIF: Reading from content URI: content://media/external/images/media/196
+11-12 10:18:17.739  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120106.jpg. Uid: 10146
+11-12 10:18:17.741  7699  7754 I System.out: EXIF: Checking GPS attributes...
+11-12 10:18:17.741  7699  7754 I System.out: EXIF: GPS_LATITUDE_REF = 'N'
+11-12 10:18:17.741  7699  7754 I System.out: EXIF: GPS_LATITUDE = '53/1,24/1,205416/10000'
+11-12 10:18:17.741  7699  7754 I System.out: EXIF: GPS_LONGITUDE_REF = 'W'
+11-12 10:18:17.741  7699  7754 I System.out: EXIF: GPS_LONGITUDE = '2/1,59/1,464783/10000'
+11-12 10:18:17.741  7699  7754 I System.out: EXIF: ✓ Android ExifInterface GPS: lat=53.405704498291016, lng=-2.996243953704834
+11-12 10:18:17.741  7699  7754 I System.out: EXIF: Android ExifInterface altitude: 134.02 m
+11-12 10:18:17.744  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120106.jpg. Uid: 10146
+11-12 10:18:17.746  7699  7754 I System.out: EXIF: ✓ Final GPS coordinates: lat=53.405704498291016, lng=-2.996243953704834, alt=134.02
+11-12 10:18:17.747  7699  7754 I System.out: EXIF: Address components available:
+11-12 10:18:17.748  7699  7754 I System.out:   featureName: Pier Head
+11-12 10:18:17.748  7699  7754 I System.out:   locality: null
+11-12 10:18:17.748  7699  7754 I System.out:   subLocality: null
+11-12 10:18:17.748  7699  7754 I System.out:   subAdminArea: Merseyside
+11-12 10:18:17.748  7699  7754 I System.out:   adminArea: England
+11-12 10:18:17.748  7699  7754 I System.out:   countryName: United Kingdom
+11-12 10:18:17.748  7699  7754 I System.out:   thoroughfare: Georges Dockway
+11-12 10:18:17.748  7699  7754 I System.out:   subThoroughfare: null
+11-12 10:18:17.748  7699  7754 I System.out:   postalCode: L3 1DD
+11-12 10:18:17.748  7699  7754 I System.out: EXIF: No locality found in Android Geocoder, trying Nominatim fallback...
+11-12 10:18:17.748  7699  7754 I System.out: EXIF: Attempting Nominatim fallback...
+11-12 10:18:17.748  7699  7754 I System.out: NOMINATIM: Rate limiting - waiting 706ms
+11-12 10:18:18.336  7699  7718 D EGL_emulation: app_time_stats: avg=1.20ms min=0.87ms max=5.87ms count=60
+11-12 10:18:18.456  7699  7754 I System.out: NOMINATIM: Requesting reverse geocode for lat=53.405704498291016, lon=-2.996243953704834
+11-12 10:18:18.744  7699  7754 I System.out: NOMINATIM: ✓ Response received: Royal Liver Building, Saint Nicholas Place, Pride Quarter, Vauxhall, Liverpool, Liverpool City Region, England, L3 1LL, United Kingdom
+11-12 10:18:18.744  7699  7754 I System.out: EXIF: ✓ Nominatim fallback succeeded: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:18.744  7699  7754 I System.out: EXIF: ✓ Reverse geocoded location: Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:18.744  7699  7699 I System.out: Storing metadata for photo 15: camera=LM-Q910, gps=(53.405704498291016,-2.996243953704834,134.02), location=Royal Liver Building, Liverpool, England, United Kingdom
+11-12 10:18:18.758  7699  7754 I System.out: EXIF: Reading from content URI: content://media/external/images/media/195
+11-12 10:18:18.762  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120102.jpg. Uid: 10146
+11-12 10:18:18.769  7699  7754 I System.out: EXIF: Checking GPS attributes...
+11-12 10:18:18.769  7699  7754 I System.out: EXIF: GPS_LATITUDE_REF = 'N'
+11-12 10:18:18.769  7699  7754 I System.out: EXIF: GPS_LATITUDE = '53/1,24/1,204659/10000'
+11-12 10:18:18.769  7699  7754 I System.out: EXIF: GPS_LONGITUDE_REF = 'W'
+11-12 10:18:18.770  7699  7754 I System.out: EXIF: GPS_LONGITUDE = '2/1,59/1,464639/10000'
+11-12 10:18:18.770  7699  7754 I System.out: EXIF: ✓ Android ExifInterface GPS: lat=53.40568542480469, lng=-2.9962399005889893
+11-12 10:18:18.770  7699  7754 I System.out: EXIF: Android ExifInterface altitude: 133.822 m
+11-12 10:18:18.774  1593  5736 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/UKTrip/20190820_120102.jpg. Uid: 10146
+11-12 10:18:18.776  7699  7754 I System.out: EXIF: ✓ Final GPS coordinates: lat=53.40568542480469, lng=-2.9962399005889893, alt=133.822
+11-12 10:18:18.778  7699  7754 I System.out: EXIF: Address components available:
+11-12 10:18:18.778  7699  7754 I System.out:   featureName: Pier Head
+11-12 10:18:18.778  7699  7754 I System.out:   locality: null
+11-12 10:18:18.778  7699  7754 I System.out:   subLocality: null
+11-12 10:18:18.778  7699  7754 I System.out:   subAdminArea: Merseyside
+11-12 10:18:18.778  7699  7754 I System.out:   adminArea: England
+11-12 10:18:18.778  7699  7754 I System.out:   countryName: United Kingdom
+11-12 10:18:18.778  7699  7754 I System.out:   thoroughfare: Georges Dockway
+11-12 10:18:18.779  7699  7754 I System.out:   subThoroughfare: null
+11-12 10:18:18.779  7699  7754 I System.out:   postalCode: L3 1DD
+11-12 10:18:18.779  7699  7754 I System.out: EXIF: No locality found in Android Geocoder, trying Nominatim fallback...
+11-12 10:18:18.779  7699  7754 I System.out: EXIF: Attempting Nominatim fallback...
+11-12 10:18:18.779  7699  7754 I System.out: NOMINATIM: Rate limiting - waiting 677ms
+11-12 10:18:19.353  7699  7718 D EGL_emulation: app_time_stats: avg=1.68ms min=0.84ms max=8.18ms count=56
+11-12 10:18:19.457  7699  7754 I System.out: NOMINATIM: Requesting reverse geocode for lat=53.40568542480469, lon=-2.9962399005889893
+11-12 10:18:19.461   369  7781 D resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10146 0}
+11-12 10:18:19.461   369  7781 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+11-12 10:18:19.462   369  7782 D resolv  : doQuery: (1, 28)
+11-12 10:18:19.462   369  7783 D resolv  : doQuery: (1, 1)
+11-12 10:18:19.462   369  7783 D resolv  : res_nmkquery: (QUERY, IN, A)
+11-12 10:18:19.462   369  7783 D resolv  : res_nsend
+11-12 10:18:19.462   369  7783 I resolv  : resolv_cache_lookup: lookup
+11-12 10:18:19.462   369  7783 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72053f2b8390
+11-12 10:18:19.462   369  7783 D resolv  : doQuery: rcode=0, ancount=3
+11-12 10:18:19.462   369  7782 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+11-12 10:18:19.462   369  7782 D resolv  : res_nsend
+11-12 10:18:19.462   369  7782 I resolv  : resolv_cache_lookup: lookup
+11-12 10:18:19.462   369  7782 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72053f2b69b0
+11-12 10:18:19.462   369  7782 D resolv  : doQuery: rcode=0, ancount=3
+11-12 10:18:19.460     0     0 I logd    : logdr: UID=2000 GID=2000 PID=7784 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns

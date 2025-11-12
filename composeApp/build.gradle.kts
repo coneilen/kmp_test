@@ -59,6 +59,9 @@ kotlin {
             implementation(libs.ktor.client.android)
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.serialization.kotlinx.json)
+            
+            // MapLibre Android SDK
+            implementation(libs.maplibre.android)
         }
         
         commonMain.dependencies {
@@ -131,6 +134,13 @@ android {
         versionName = "1.0"
         
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        
+        // Add MapTiler API key as BuildConfig field
+        buildConfigField("String", "MAPTILER_API_KEY", project.findProperty("MAPTILER_API_KEY") as String? ?: "\"\"")
+    }
+    
+    buildFeatures {
+        buildConfig = true
     }
     
     packaging {

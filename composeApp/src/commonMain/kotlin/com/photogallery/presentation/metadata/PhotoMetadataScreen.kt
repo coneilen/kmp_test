@@ -176,6 +176,19 @@ private fun MetadataContent(
                     }
                 )
             }
+            
+            // Map view
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    LocationMap(
+                        latitude = metadata.latitude,
+                        longitude = metadata.longitude,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
         }
 
         // File Path
