@@ -1,12 +1,12 @@
 # Project Progress Tracker
 
-**Last Updated**: November 12, 2025 (Automatic Photo Refresh!)
+**Last Updated**: November 12, 2025 (Background Geolocation Worker!)
 
 ## Current Status
 **Phase**: Phase 7 - Polish & Optimization 🚀 **IN PROGRESS**  
-**Status**: **Automatic photo refresh complete!** Implemented ContentObserver-based photo library monitoring that automatically detects and displays new photos within ~2 seconds. When users take photos or add images to their device, the app seamlessly refreshes the gallery with a 2-second debounce to prevent excessive re-indexing. Combined with static map, GPS marker, async geolocation, and interactive MapLibre rendering, the app now provides instant, rich, and self-updating photo management experience.
+**Status**: **Background geolocation worker complete!** Implemented automatic background service that updates location names for photos with GPS coordinates. Worker starts on app startup and when new photos are detected, processes photos sequentially at 1 request per second to respect API limits, and displays progress banner on search screen showing "Processing photo X of Y". Combined with previous optimizations (lazy loading, async non-blocking, static map, GPS marker, interactive MapLibre), the app now provides complete automatic location management with visual feedback!
 
-**Latest Enhancement**: Automatic photo refresh - ContentObserver monitors MediaStore changes with 2-second debouncing for seamless gallery updates!
+**Latest Enhancement**: Background geolocation worker with progress tracking - automatic location name updates with real-time progress indication!
 
 ### Phase 5 Breakdown
 - ✅ Phase 5.1: Image Editing Infrastructure (Platform review complete - 26 integration tests documented)
@@ -1059,6 +1059,48 @@
 - [ ] Performance profiling
 
 ## Milestone History
+- **2025-11-12 (Background Geolocation Worker Complete!)**: 🎉 **AUTOMATIC LOCATION UPDATES NOW LIVE!**
+  * Implemented GeolocationWorker background service
+  * Problem: Photos with GPS coordinates need manual viewing to get location names
+  * Solution: Automatic background processing that respects API rate limits
+  * Key features:
+    - Sequential processing at 1 request per second (Nominatim API requirement)
+    - Integrated with 3 trigger points:
+      1. App startup (if photos exist)
+      2. After initial photo indexing completes
+      3. When new photos detected via PhotoLibraryObserver
+    - Real-time progress tracking via StateFlow
+    - Visual progress banner on search screen: "Processing photo X of Y"
+  * Files created:
+    - GeolocationWorker.kt (commonMain service)
+    - GeolocationProgressBanner.kt (search screen UI component)
+    - BACKGROUND_GEOLOCATION_WORKER.md (comprehensive documentation)
+  * Files modified:
+    - PhotoMetadata.sq (added getPhotosNeedingGeolocation query)
+    - PhotoRepository.kt/PhotoRepositoryImpl.kt (new interface method)
+    - PhotoGalleryViewModel.kt (lifecycle integration)
+    - SearchViewModel.kt (progress state exposure)
+    - SearchScreen.kt (progress banner integration)
+    - KoinModules.kt (DI registration)
+    - 6 test files (GeolocationWorker mock setup)
+  * Technical achievements:
+    - WorkerProgress sealed class (Idle, Started, Processing, Completed, Error)
+    - Accurate total progress tracking (not batch-based)
+    - SQL query finds photos with GPS but no location names
+    - Rate limiting with 1000ms delay between requests
+    - Cancellable coroutines for clean lifecycle management
+  * Optimization journey:
+    - Initial: Sequential processing (slow)
+    - Attempted: Concurrent (3 parallel) - user clarified API limit
+    - Final: Sequential with proper 1-second delays
+  * Bug fixes:
+    - Progress counter initially showed batch numbers (1 of 10, 11 of 20)
+    - Fixed by calculating total upfront, tracking overall progress
+  * User confirmation: "great!" ✅
+  * Build successful in 8s, all 278 tests passing
+  * App installed and tested on device
+  * Git commit: c6e2945
+  * 16 files changed, 516 insertions(+), 7 deletions(-)
 - **2025-11-11 (Afternoon - NOMINATIM GEOCODING INTEGRATION COMPLETE!)**: 🎉 **BETTER LOCATION NAMES WITH NOMINATIM!**
   * Integrated OpenStreetMap Nominatim API as fallback for reverse geocoding
   * Problem: Android Geocoder doesn't provide city names for many UK locations

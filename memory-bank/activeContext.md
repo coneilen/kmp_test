@@ -1,10 +1,115 @@
 # Active Context
 
-**Last Updated**: November 12, 2025 (FTS4 Auto-Update & Location Search!)
+**Last Updated**: November 12, 2025 (Background Geolocation Worker with Progress Tracking!)
 
 ## Current Work Focus
 
-### FTS4 Automatic Index Updates with Location Search: ✅ **COMPLETE!** 🎉🔍
+### Background Geolocation Worker: ✅ **COMPLETE!** 🎉🌍
+
+**Status**: Automatic background geolocation updates fully implemented with user-visible progress!
+
+**Enhancement**: Built GeolocationWorker service that automatically updates location names for photos with GPS coordinates in the background, respecting API rate limits with visual progress indication.
+
+**Problem**: Photos with GPS coordinates but missing location names required manual viewing to trigger geolocation fetch. This was slow and required user action for each photo.
+
+**Solution**: Implemented background worker service that automatically processes all photos needing geolocation updates, with 1-second delay per request to respect API limits and progress banner on search screen.
+
+**Implementation**:
+1. **GeolocationWorker Service**:
+   - Kotlin coroutines-based background worker
+   - Processes photos with GPS but missing location names
+   - Sequential processing with 1 second delay (respects API rate limit)
+   - Batch processing (10 photos per batch)
+   - Progress tracking: Started, Processing(current, total), Completed, Error states
+   - Can be started/stopped on demand
+
+2. **SQL Query**:
+   - `getPhotosNeedingGeolocation` query finds photos with GPS but no location names
+   - JOINs Photo with PhotoMetadata
+   - Filters for latitude/longitude NOT NULL and locationName NULL
+   - Orders by dateTaken DESC, supports LIMIT for batching
+
+3. **PhotoRepository Extension**:
+   - Added `getPhotosNeedingGeolocation(limit)` method
+   - Returns photos sorted by date taken
+   - Used by worker to get batches for processing
+
+4. **PhotoGalleryViewModel Integration**:
+   - Worker starts automatically on app startup (if photos exist)
+   - Worker starts after initial photo indexing completes
+   - Worker restarts when new photos are detected (PhotoLibraryObserver)
+   - Worker stops when ViewModel is cleared
+
+5. **SearchViewModel Integration**:
+   - Exposes `workerProgress: StateFlow<WorkerProgress>` for UI observation
+   - Injects GeolocationWorker singleton from Koin
+   - Banner displays on search screen during processing
+
+6. **Search Screen Progress Banner**:
+   - `GeolocationProgressBanner` composable
+   - Shows "Updating location data" with progress indicator
+   - Displays "Processing photo X of Y" (total photos, not batches)
+   - Material3 primaryContainer color with proper theming
+   - Only visible when worker is Started or Processing
+
+7. **Dependency Injection**:
+   - GeolocationWorker registered as singleton in Koin
+   - Injected into PhotoGalleryViewModel (for lifecycle)
+   - Injected into SearchViewModel (for progress display)
+
+**Technical Details**:
+- Rate limiting: 1 request per second (RATE_LIMIT_DELAY_MS = 1000L)
+- Batch size: 10 photos per batch
+- Progress tracking: Calculates total upfront with `getPhotosNeedingGeolocation(Int.MAX_VALUE).size`
+- Progress counter: Tracks overall progress across all batches (not per-batch)
+- Three trigger points: app startup, post-indexing, new photos detected
+- Uses existing `extractLocationName()` method from ExifExtractor
+- Location names cached in database after first fetch
+
+**User Experience**:
+1. User launches app or adds new photos
+2. Worker automatically starts processing in background
+3. Navigate to Search tab to see progress banner
+4. Banner shows: "Updating location data" + "Processing photo X of Y"
+5. Worker processes 1 photo per second
+6. Banner disappears when all photos processed
+7. Location names now available in photo metadata without manual action
+
+**Files Created**:
+- `GeolocationWorker.kt` (background service)
+- `BACKGROUND_GEOLOCATION_WORKER.md` (documentation)
+
+**Files Modified**:
+- `PhotoMetadata.sq` (new query: getPhotosNeedingGeolocation)
+- `PhotoRepository.kt` (new interface method)
+- `PhotoRepositoryImpl.kt` (implementation)
+- `PhotoGalleryViewModel.kt` (worker lifecycle integration)
+- `SearchViewModel.kt` (progress state exposure)
+- `SearchScreen.kt` (progress banner UI)
+- `KoinModules.kt` (DI registration)
+- `SearchViewModelTest.kt` (mock worker)
+- 5 other test files (mock repository methods)
+
+**Git Commit**:
+- Commit: "Add geolocation worker with progress tracking"
+- 16 files changed, 516 insertions(+), 7 deletions(-)
+
+**Performance Impact**:
+- Processing 100 photos: ~100 seconds (1 photo per second)
+- Non-blocking: runs in background coroutine
+- Memory efficient: processes in batches of 10
+- Battery friendly: controlled rate limiting
+- No UI blocking: progress visible but not disruptive
+
+**Testing**:
+- All test mocks updated with GeolocationWorker
+- All 278 tests passing
+- Manual testing: Banner appears and updates in real-time
+- Progress counter shows accurate total count
+
+---
+
+### Previous: FTS4 Auto-Update & Location Search: ✅ **COMPLETE!** 🎉🔍
 
 **Status**: Full-text search now automatically stays in sync and includes location-based search!
 
