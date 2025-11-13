@@ -9,6 +9,7 @@ import com.photogallery.domain.repository.PreferencesRepository
 import com.photogallery.domain.repository.SortBy
 import com.photogallery.domain.service.PhotoIndexer
 import com.photogallery.domain.service.GeolocationWorker
+import com.photogallery.domain.service.AITaggingWorker
 import com.photogallery.domain.usecase.IPhotoDiscoveryUseCase
 import com.photogallery.platform.IPermissionHandler
 import com.photogallery.platform.PermissionStatus
@@ -40,6 +41,8 @@ class PhotoGalleryViewModelTest {
     private lateinit var mockPhotoIndexer: PhotoIndexer
     private lateinit var mockObserver: MockPhotoLibraryObserver
     private lateinit var mockGeolocationWorker: GeolocationWorker
+    private lateinit var mockAITaggingWorker: AITaggingWorker
+    private lateinit var mockWorkerManager: com.photogallery.domain.service.WorkerManager
     
     @BeforeTest
     fun setup() {
@@ -49,6 +52,9 @@ class PhotoGalleryViewModelTest {
         mockPhotoIndexer = PhotoIndexer(mockDiscovery, mockPermission)
         mockObserver = MockPhotoLibraryObserver()
         mockGeolocationWorker = createMockGeolocationWorker()
+        mockAITaggingWorker = createMockAITaggingWorker()
+        mockPreferences = MockPreferencesRepository()
+        mockWorkerManager = com.photogallery.domain.service.WorkerManager(mockPreferences, mockAITaggingWorker, mockGeolocationWorker)
     }
     
     @AfterTest
@@ -63,7 +69,7 @@ class PhotoGalleryViewModelTest {
         mockPreferences = MockPreferencesRepository()
         
         // When
-        viewModel = PhotoGalleryViewModel(mockRepository, mockPreferences, mockPhotoIndexer, mockObserver, mockGeolocationWorker)
+        viewModel = PhotoGalleryViewModel(mockRepository, mockPreferences, mockPhotoIndexer, mockObserver, mockGeolocationWorker, mockAITaggingWorker, mockWorkerManager)
         
         // Then
         viewModel.uiState.test {
@@ -79,7 +85,7 @@ class PhotoGalleryViewModelTest {
         mockPreferences = MockPreferencesRepository()
         
         // When
-        viewModel = PhotoGalleryViewModel(mockRepository, mockPreferences, mockPhotoIndexer, mockObserver, mockGeolocationWorker)
+        viewModel = PhotoGalleryViewModel(mockRepository, mockPreferences, mockPhotoIndexer, mockObserver, mockGeolocationWorker, mockAITaggingWorker, mockWorkerManager)
         testDispatcher.scheduler.advanceUntilIdle()
         
         // Then
@@ -130,6 +136,9 @@ private class MockPhotoRepository(
     override suspend fun recreateFtsTable() {}
     override suspend fun rebuildFtsIndex() {}
     override suspend fun getPhotosNeedingGeolocation(limit: Int): List<Photo> = emptyList()
+    override suspend fun getPhotosNeedingAITags(limit: Int): List<Photo> = emptyList()
+    override suspend fun markPhotoAsAITagged(photoId: Long): Result<Unit> = Result.success(Unit)
+    override suspend fun countPhotosNeedingAITags(): Long = 0L
 }
 
 private class MockPreferencesRepository(
@@ -138,6 +147,7 @@ private class MockPreferencesRepository(
 ) : PreferencesRepository {
     private val columnsFlow = MutableStateFlow(initialColumns)
     private val viewModeFlow = MutableStateFlow(initialViewMode)
+    private val aiTaggingEnabledFlow = MutableStateFlow(true)
     
     override suspend fun setGridColumns(columns: GridColumns) {
         columnsFlow.value = columns
@@ -150,6 +160,12 @@ private class MockPreferencesRepository(
 
     override suspend fun getGridColumns(): GridColumns = columnsFlow.value
     override suspend fun getViewMode(): ViewMode = viewModeFlow.value
+    
+    override suspend fun getAITaggingEnabled(): Boolean = aiTaggingEnabledFlow.value
+    override suspend fun setAITaggingEnabled(enabled: Boolean) {
+        aiTaggingEnabledFlow.value = enabled
+    }
+    override fun observeAITaggingEnabled(): Flow<Boolean> = aiTaggingEnabledFlow
 }
 
 // Mocks needed for PhotoIndexer dependency
@@ -173,6 +189,46 @@ private fun createMockGeolocationWorker(): GeolocationWorker {
         photoRepository = MockPhotoRepository(),
         exifExtractor = MockExifExtractor()
     )
+}
+
+// Create a test-specific instance with mocked dependencies
+private fun createMockAITaggingWorker(): AITaggingWorker {
+    return object : AITaggingWorker(
+        photoRepository = MockPhotoRepository(),
+        generateAITagsUseCase = createMockGenerateAITagsUseCase()
+    ) {
+        // Override to prevent actual worker execution in tests
+    }
+}
+
+private fun createMockGenerateAITagsUseCase(): com.photogallery.domain.usecase.GenerateAITagsUseCase {
+    return com.photogallery.domain.usecase.GenerateAITagsUseCase(
+        imageTagger = MockImageTagger(),
+        tagRepository = MockTagRepository(),
+        photoRepository = MockPhotoRepository()
+    )
+}
+
+private class MockImageTagger : com.photogallery.platform.IImageTagger {
+    override val confidenceThreshold: Float = 0.7f
+    
+    override suspend fun analyzeImage(imagePath: String): Result<List<com.photogallery.platform.TagSuggestion>> {
+        return Result.success(emptyList())
+    }
+}
+
+private class MockTagRepository : com.photogallery.domain.repository.TagRepository {
+    override suspend fun getAllTags(): List<com.photogallery.domain.model.Tag> = emptyList()
+    override suspend fun getTagById(id: Long): com.photogallery.domain.model.Tag? = null
+    override suspend fun createTag(name: String, color: String): Result<com.photogallery.domain.model.Tag> {
+        return Result.success(com.photogallery.domain.model.Tag(1L, name, color, System.currentTimeMillis()))
+    }
+    override suspend fun updateTag(tag: com.photogallery.domain.model.Tag): Result<Unit> = Result.success(Unit)
+    override suspend fun deleteTag(id: Long): Result<Unit> = Result.success(Unit)
+    override suspend fun addTagToPhoto(photoId: Long, tagId: Long): Result<Unit> = Result.success(Unit)
+    override suspend fun removeTagFromPhoto(photoId: Long, tagId: Long): Result<Unit> = Result.success(Unit)
+    override suspend fun getTagsForPhoto(photoId: Long): List<com.photogallery.domain.model.Tag> = emptyList()
+    override suspend fun getPhotosForTag(tagId: Long, limit: Int, offset: Int): List<Photo> = emptyList()
 }
 
 private class MockExifExtractor : com.photogallery.platform.IExifExtractor {

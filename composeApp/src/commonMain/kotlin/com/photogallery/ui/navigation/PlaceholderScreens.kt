@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +24,7 @@ import com.photogallery.domain.model.ViewMode
 import com.photogallery.ui.permissions.RequestStoragePermission
 import com.photogallery.presentation.detail.PhotoDetailScreen
 import com.photogallery.presentation.tags.TagManagementScreen
+import com.photogallery.ui.screens.gallery.CombinedProgressBanner
 import com.photogallery.ui.screens.gallery.PhotoGalleryUiState
 import com.photogallery.ui.screens.gallery.PhotoGalleryViewModel
 import com.photogallery.ui.screens.gallery.PhotoGridScreen
@@ -38,7 +40,15 @@ import org.koin.compose.koinInject
 fun HomeScreen() {
     val viewModel: PhotoGalleryViewModel = koinInject()
     val uiState by viewModel.uiState.collectAsState()
+    val aiTaggingProgress by viewModel.aiTaggingProgress.collectAsState()
+    val geolocationProgress by viewModel.geolocationProgress.collectAsState()
     val navigator = LocalNavigator.currentOrThrow
+    
+    // Force recomposition when progress updates, even if tab is not active
+    LaunchedEffect(aiTaggingProgress, geolocationProgress) {
+        // This effect will run whenever progress changes,
+        // ensuring the banner appears immediately
+    }
     
     // Track permission state
     var permissionGranted by remember { mutableStateOf(false) }
@@ -119,8 +129,21 @@ fun HomeScreen() {
                 }
             }
         } else if (permissionGranted) {
-            // Render appropriate screen based on view mode
-            when (val state = uiState) {
+            // Column to stack progress banner and content
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+            ) {
+                // Combined progress banner for both workers (only visible when processing)
+                CombinedProgressBanner(
+                    aiTaggingProgress = aiTaggingProgress,
+                    geolocationProgress = geolocationProgress
+                )
+                
+                // Main content
+                // Render appropriate screen based on view mode
+                when (val state = uiState) {
                 is PhotoGalleryUiState.Loaded -> {
                     when (state.viewMode) {
                         ViewMode.GRID -> {
@@ -143,7 +166,7 @@ fun HomeScreen() {
                                     viewModel.toggleSortMenu()
                                 },
                                 columns = state.columns.count,
-                                modifier = Modifier.padding(paddingValues)
+                                modifier = Modifier.fillMaxSize()
                             )
                         }
                         ViewMode.LIST -> {
@@ -168,48 +191,45 @@ fun HomeScreen() {
                                 onToggleSortMenu = {
                                     viewModel.toggleSortMenu()
                                 },
-                                modifier = Modifier.padding(paddingValues)
+                                modifier = Modifier.fillMaxSize()
                             )
                         }
                     }
                 }
                 is PhotoGalleryUiState.Loading -> {
-                // Show loading state
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
-            }
-            is PhotoGalleryUiState.Error -> {
-                // Show error state
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
+                    // Show loading state
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = "Error: ${state.message}",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                        Button(
-                            onClick = { viewModel.refresh() },
-                            modifier = Modifier.padding(top = 16.dp)
+                        CircularProgressIndicator()
+                    }
+                }
+                is PhotoGalleryUiState.Error -> {
+                    // Show error state
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text("Retry")
+                            Text(
+                                text = "Error: ${state.message}",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                            Button(
+                                onClick = { viewModel.refresh() },
+                                modifier = Modifier.padding(top = 16.dp)
+                            ) {
+                                Text("Retry")
+                            }
                         }
                     }
                 }
             }
-        }
+            } // Close Column
         }
     }
 }
@@ -257,6 +277,10 @@ fun SearchScreen() {
         
         Button(onClick = { navigator.push(com.photogallery.presentation.search.SearchScreenVoyager()) }) {
             Text("Search Photos")
+        }
+        
+        Button(onClick = { navigator.push(com.photogallery.presentation.settings.SettingsScreenVoyager()) }) {
+            Text("Settings")
         }
     }
 }

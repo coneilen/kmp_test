@@ -37,6 +37,8 @@ class KoinModulesTest : KoinTest {
         single<com.photogallery.platform.IFileSystemAccess> {
             object : com.photogallery.platform.IFileSystemAccess {
                 override suspend fun getPhotos(): List<com.photogallery.platform.PhotoFile> = emptyList()
+                override fun streamPhotos(): kotlinx.coroutines.flow.Flow<com.photogallery.platform.PhotoFile> = 
+                    kotlinx.coroutines.flow.emptyFlow()
                 override suspend fun readPhotoBytes(path: String): ByteArray = ByteArray(0)
             }
         }

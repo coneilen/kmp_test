@@ -15,9 +15,11 @@ import com.photogallery.platform.ExifExtractor
 import com.photogallery.platform.FileSystemAccess
 import com.photogallery.platform.IExifExtractor
 import com.photogallery.platform.IFileSystemAccess
+import com.photogallery.platform.IImageTagger
 import com.photogallery.platform.IPermissionHandler
 import com.photogallery.platform.IShareHandler
 import com.photogallery.platform.ImageEditor
+import com.photogallery.platform.ImageTagger
 import com.photogallery.platform.PermissionHandler
 import com.photogallery.platform.PhotoLibraryObserver
 import com.photogallery.platform.ShareHandler
@@ -62,6 +64,7 @@ fun androidPlatformModule(context: Context) = module {
     single<IPermissionHandler> { PermissionHandler(get()) }
     single<IShareHandler> { ShareHandler(context) }
     single<IExifExtractor> { ExifExtractor(get()) }
+    single<IImageTagger> { ImageTagger(get()) }
     single { ImageEditor(context) }
     single<IImageEditor> { ImageEditorWrapper(get()) }
     single<PhotoLibraryObserver> { createPhotoLibraryObserver(get()) }

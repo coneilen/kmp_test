@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
  * - Updates location names asynchronously in the background
  * - Respects API rate limits (1 second per request)
  */
-class GeolocationWorker(
+open class GeolocationWorker(
     private val photoRepository: PhotoRepository,
     private val exifExtractor: IExifExtractor
 ) {
@@ -74,8 +74,9 @@ class GeolocationWorker(
                     // Process photos sequentially with rate limiting
                     photosToProcess.forEachIndexed { index, photo ->
                         try {
+                            // Update progress with correct count (totalProcessed already includes previous batches)
                             _progress.value = WorkerProgress.Processing(
-                                current = totalProcessed + index + 1,
+                                current = totalProcessed + 1,  // Current photo being processed (1-based)
                                 total = totalPhotos
                             )
                             

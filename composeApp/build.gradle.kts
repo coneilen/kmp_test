@@ -62,6 +62,9 @@ kotlin {
             
             // MapLibre Android SDK
             implementation(libs.maplibre.android)
+            
+            // ML Kit Image Labeling (AI Tagging)
+            implementation(libs.mlkit.image.labeling)
         }
         
         commonMain.dependencies {

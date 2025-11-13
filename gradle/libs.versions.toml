@@ -17,6 +17,7 @@ turbine = "1.1.0"
 metadata-extractor = "2.19.0"
 ktor = "2.3.12"
 maplibre = "11.5.1"
+mlkit-image-labeling = "17.0.8"
 
 [libraries]
 # Kotlin
@@ -71,6 +72,9 @@ turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 
 # MapLibre
 maplibre-android = { module = "org.maplibre.gl:android-sdk", version.ref = "maplibre" }
+
+# ML Kit
+mlkit-image-labeling = { module = "com.google.mlkit:image-labeling", version.ref = "mlkit-image-labeling" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

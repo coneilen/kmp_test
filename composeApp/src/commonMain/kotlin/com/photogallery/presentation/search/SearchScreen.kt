@@ -78,11 +78,6 @@ fun SearchScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            // Geolocation worker progress banner
-            if (workerProgress is WorkerProgress.Processing || workerProgress is WorkerProgress.Started) {
-                GeolocationProgressBanner(workerProgress)
-            }
-            
             // Search bar
             SearchBar(
                 query = searchQuery,

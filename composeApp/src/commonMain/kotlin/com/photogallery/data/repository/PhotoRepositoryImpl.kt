@@ -232,6 +232,25 @@ class PhotoRepositoryImpl(
             .executeAsList()
             .map { it.toDomainModel() }
     }
+    
+    override suspend fun getPhotosNeedingAITags(limit: Int): List<Photo> {
+        return queries.getPhotosNeedingAITags(limit.toLong())
+            .executeAsList()
+            .map { it.toDomainModel() }
+    }
+    
+    override suspend fun markPhotoAsAITagged(photoId: Long): Result<Unit> {
+        return try {
+            queries.markPhotoAsAITagged(photoId)
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+    
+    override suspend fun countPhotosNeedingAITags(): Long {
+        return queries.countPhotosNeedingAITags().executeAsOne()
+    }
 }
 
 /**

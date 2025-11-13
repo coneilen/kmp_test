@@ -121,4 +121,7 @@ private class MockPhotoRepository : com.photogallery.domain.repository.PhotoRepo
     override suspend fun recreateFtsTable() {}
     override suspend fun rebuildFtsIndex() {}
     override suspend fun getPhotosNeedingGeolocation(limit: Int): List<Photo> = emptyList()
+    override suspend fun getPhotosNeedingAITags(limit: Int): List<Photo> = emptyList()
+    override suspend fun markPhotoAsAITagged(photoId: Long): Result<Unit> = Result.success(Unit)
+    override suspend fun countPhotosNeedingAITags(): Long = 0L
 }

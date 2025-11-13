@@ -37,4 +37,19 @@ interface PreferencesRepository {
      * Observes changes to the view mode preference.
      */
     fun observeViewMode(): Flow<ViewMode>
+    
+    /**
+     * Gets whether AI tagging is enabled.
+     */
+    suspend fun getAITaggingEnabled(): Boolean
+    
+    /**
+     * Sets whether AI tagging is enabled.
+     */
+    suspend fun setAITaggingEnabled(enabled: Boolean)
+    
+    /**
+     * Observes changes to the AI tagging enabled preference.
+     */
+    fun observeAITaggingEnabled(): Flow<Boolean>
 }

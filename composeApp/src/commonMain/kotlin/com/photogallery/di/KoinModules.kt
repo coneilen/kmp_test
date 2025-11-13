@@ -61,12 +61,17 @@ val domainModule: Module = module {
     single { com.photogallery.domain.tag.RemoveTagFromPhotoUseCase(get()) }
     single { com.photogallery.domain.tag.DeleteTagUseCase(get()) }
     
+    // AI tagging use cases
+    single { com.photogallery.domain.usecase.GenerateAITagsUseCase(get(), get(), get()) }
+    
     // Services
     single { com.photogallery.domain.service.PhotoIndexer(get(), get()) }
     single { com.photogallery.domain.service.GeolocationWorker(get(), get()) }
+    single { com.photogallery.domain.service.AITaggingWorker(get(), get()) }
+    single { com.photogallery.domain.service.WorkerManager(get(), get(), get()) }
     
     // Photo ViewModels
-    factory { com.photogallery.ui.screens.gallery.PhotoGalleryViewModel(get(), get(), get(), get(), get()) }
+    factory { com.photogallery.ui.screens.gallery.PhotoGalleryViewModel(get(), get(), get(), get(), get(), get(), get()) }
     factory { com.photogallery.presentation.detail.PhotoDetailViewModel(get()) }
     
     // Album ViewModels

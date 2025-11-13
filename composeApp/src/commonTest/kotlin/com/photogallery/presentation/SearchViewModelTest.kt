@@ -468,6 +468,9 @@ class SearchViewModelTest {
     override suspend fun recreateFtsTable() {}
     override suspend fun rebuildFtsIndex() {}
     override suspend fun getPhotosNeedingGeolocation(limit: Int): List<Photo> = emptyList()
+    override suspend fun getPhotosNeedingAITags(limit: Int): List<Photo> = emptyList()
+    override suspend fun markPhotoAsAITagged(photoId: Long): Result<Unit> = Result.success(Unit)
+    override suspend fun countPhotosNeedingAITags(): Long = 0L
     }
     
     class MockTagRepository : TagRepository {
@@ -508,12 +511,14 @@ class SearchViewModelTest {
             override suspend fun recreateFtsTable() {}
             override suspend fun rebuildFtsIndex() {}
             override suspend fun getPhotosNeedingGeolocation(limit: Int): List<Photo> = emptyList()
+            override suspend fun getPhotosNeedingAITags(limit: Int): List<Photo> = emptyList()
+            override suspend fun markPhotoAsAITagged(photoId: Long): Result<Unit> = Result.success(Unit)
+            override suspend fun countPhotosNeedingAITags(): Long = 0L
         },
         exifExtractor = object : com.photogallery.platform.IExifExtractor {
-            override suspend fun extractExifData(filePath: String): com.photogallery.domain.model.ExifData? = null
-            override suspend fun updateExifData(filePath: String, exifData: com.photogallery.domain.model.ExifData): Boolean = false
+            override suspend fun extractMetadata(path: String): com.photogallery.platform.ExifMetadata = 
+                com.photogallery.platform.ExifMetadata()
             override suspend fun extractLocationName(latitude: Double, longitude: Double): String? = null
-            override suspend fun fetchAndUpdateLocation(photoId: Long, latitude: Double, longitude: Double) {}
         }
     )
 }

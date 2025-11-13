@@ -154,4 +154,7 @@ private class MockPhotoRepository(val photos: List<Photo> = emptyList()) : Photo
     override suspend fun recreateFtsTable() {}
     override suspend fun rebuildFtsIndex() {}
     override suspend fun getPhotosNeedingGeolocation(limit: Int): List<Photo> = emptyList()
+    override suspend fun getPhotosNeedingAITags(limit: Int): List<Photo> = emptyList()
+    override suspend fun markPhotoAsAITagged(photoId: Long): Result<Unit> = Result.success(Unit)
+    override suspend fun countPhotosNeedingAITags(): Long = 0L
 }

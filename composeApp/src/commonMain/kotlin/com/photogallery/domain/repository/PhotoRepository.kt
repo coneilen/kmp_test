@@ -157,4 +157,24 @@ interface PhotoRepository {
      * @return List of photos needing geolocation updates
      */
     suspend fun getPhotosNeedingGeolocation(limit: Int = 50): List<Photo>
+    
+    /**
+     * Get photos that haven't been processed by AI tagging yet.
+     * Used by the AI tagging worker to process photos in batches.
+     * @param limit Maximum number of photos to return
+     * @return List of photos needing AI tag generation
+     */
+    suspend fun getPhotosNeedingAITags(limit: Int = 50): List<Photo>
+    
+    /**
+     * Mark a photo as having been processed by AI tagging.
+     * @param photoId The ID of the photo to mark
+     */
+    suspend fun markPhotoAsAITagged(photoId: Long): Result<Unit>
+    
+    /**
+     * Count how many photos need AI tagging.
+     * @return Number of photos that haven't been AI-tagged yet
+     */
+    suspend fun countPhotosNeedingAITags(): Long
 }

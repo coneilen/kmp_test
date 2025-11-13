@@ -152,6 +152,12 @@ private class MockFileSystemAccess(
         return photos
     }
 
+    override fun streamPhotos(): kotlinx.coroutines.flow.Flow<PhotoFile> {
+        if (shouldThrowError) throw Exception("File system error")
+        // Sort photos by date descending to match expected behavior from file system
+        return kotlinx.coroutines.flow.flowOf(*photos.sortedByDescending { it.dateTaken }.toTypedArray())
+    }
+
     override suspend fun readPhotoBytes(path: String): ByteArray {
         return ByteArray(0)
     }
@@ -189,4 +195,7 @@ private class MockPhotoRepository(
     override suspend fun recreateFtsTable() {}
     override suspend fun rebuildFtsIndex() {}
     override suspend fun getPhotosNeedingGeolocation(limit: Int): List<Photo> = emptyList()
+    override suspend fun getPhotosNeedingAITags(limit: Int): List<Photo> = emptyList()
+    override suspend fun markPhotoAsAITagged(photoId: Long): Result<Unit> = Result.success(Unit)
+    override suspend fun countPhotosNeedingAITags(): Long = 0L
 }

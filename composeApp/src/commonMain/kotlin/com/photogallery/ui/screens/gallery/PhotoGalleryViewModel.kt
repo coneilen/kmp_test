@@ -9,12 +9,14 @@ import com.photogallery.domain.repository.PreferencesRepository
 import com.photogallery.domain.repository.SortBy
 import com.photogallery.domain.service.PhotoIndexer
 import com.photogallery.domain.service.GeolocationWorker
+import com.photogallery.domain.service.AITaggingWorker
 import com.photogallery.platform.PhotoLibraryObserver
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 /**
@@ -27,11 +29,19 @@ class PhotoGalleryViewModel(
     private val preferencesRepository: PreferencesRepository,
     private val photoIndexer: PhotoIndexer,
     private val photoLibraryObserver: PhotoLibraryObserver,
-    private val geolocationWorker: GeolocationWorker
+    private val geolocationWorker: GeolocationWorker,
+    private val aiTaggingWorker: AITaggingWorker,
+    private val workerManager: com.photogallery.domain.service.WorkerManager
 ) : ViewModel() {
     
     private val _uiState = MutableStateFlow<PhotoGalleryUiState>(PhotoGalleryUiState.Loading)
     val uiState: StateFlow<PhotoGalleryUiState> = _uiState.asStateFlow()
+    
+    // Expose AI tagging worker progress for UI
+    val aiTaggingProgress = aiTaggingWorker.progress
+    
+    // Expose geolocation worker progress for UI
+    val geolocationProgress = geolocationWorker.progress
     
     private var currentPage = 0
     private var currentSortBy = SortBy.DATE_DESC
@@ -51,6 +61,9 @@ class PhotoGalleryViewModel(
     
     init {
         viewModelScope.launch {
+            // Initialize worker manager FIRST (sets up preference observation)
+            workerManager.initialize()
+            
             // Load saved preferences
             currentColumns = preferencesRepository.getGridColumns()
             currentViewMode = preferencesRepository.getViewMode()
@@ -67,8 +80,8 @@ class PhotoGalleryViewModel(
                 isIndexed = true
                 loadPhotos()
                 
-                // Start geolocation worker to update any missing location names
-                geolocationWorker.start(viewModelScope)
+                // Notify worker manager that photos are already indexed
+                workerManager.onPhotosIndexed()
             } else {
                 // Need to index first (will request permissions)
                 indexPhotosIfNeeded()
@@ -131,8 +144,8 @@ class PhotoGalleryViewModel(
                         photos = loadedPhotos.toList()
                     )
                     
-                    // Restart geolocation worker after new photos detected
-                    geolocationWorker.start(viewModelScope)
+                    // Notify worker manager of new photos
+                    workerManager.onNewPhotosDetected()
                 }
             }
         } catch (e: Exception) {
@@ -147,6 +160,8 @@ class PhotoGalleryViewModel(
         photoLibraryObserver.stopObserving()
         // Stop geolocation worker
         geolocationWorker.stop()
+        // Stop AI tagging worker
+        aiTaggingWorker.stop()
     }
     
     /**
@@ -162,6 +177,9 @@ class PhotoGalleryViewModel(
             try {
                 _uiState.value = PhotoGalleryUiState.Loading
                 
+                // Track if we've started the worker yet
+                var workerStarted = false
+                
                 // Start observing photos immediately so UI updates as photos are discovered
                 val observeJob = viewModelScope.launch {
                     photoRepository.observePhotos().collect { photos ->
@@ -174,6 +192,13 @@ class PhotoGalleryViewModel(
                                 viewMode = currentViewMode,
                                 currentSort = currentSortBy
                             )
+                            
+                            // Start worker as soon as we have some photos (don't wait for all photos)
+                            if (!workerStarted && photos.size >= 5) {
+                                workerStarted = true
+                                isIndexed = true
+                                workerManager.onPhotosIndexed()
+                            }
                         }
                     }
                 }
@@ -189,8 +214,10 @@ class PhotoGalleryViewModel(
                     // Load photos with proper pagination after indexing completes
                     loadPhotos()
                     
-                    // Start geolocation worker after initial indexing
-                    geolocationWorker.start(viewModelScope)
+                    // Notify worker manager if we haven't already
+                    if (!workerStarted) {
+                        workerManager.onPhotosIndexed()
+                    }
                 } else {
                     _uiState.value = PhotoGalleryUiState.Error(
                         message = result.exceptionOrNull()?.message ?: "Failed to index photos"

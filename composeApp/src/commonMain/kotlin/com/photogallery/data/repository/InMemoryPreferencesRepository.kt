@@ -14,6 +14,7 @@ class InMemoryPreferencesRepository : PreferencesRepository {
     
     private val gridColumnsFlow = MutableStateFlow(GridColumns.THREE)
     private val viewModeFlow = MutableStateFlow(ViewMode.DEFAULT)
+    private val aiTaggingEnabledFlow = MutableStateFlow(true) // Default: enabled
     
     override suspend fun getGridColumns(): GridColumns {
         return gridColumnsFlow.value
@@ -37,6 +38,18 @@ class InMemoryPreferencesRepository : PreferencesRepository {
     
     override fun observeViewMode(): Flow<ViewMode> {
         return viewModeFlow
+    }
+    
+    override suspend fun getAITaggingEnabled(): Boolean {
+        return aiTaggingEnabledFlow.value
+    }
+    
+    override suspend fun setAITaggingEnabled(enabled: Boolean) {
+        aiTaggingEnabledFlow.value = enabled
+    }
+    
+    override fun observeAITaggingEnabled(): Flow<Boolean> {
+        return aiTaggingEnabledFlow
     }
 }
 
