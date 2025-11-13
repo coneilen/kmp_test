@@ -5,6 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.*
@@ -14,6 +18,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import com.photogallery.domain.model.ViewMode
+import com.photogallery.domain.repository.PreferencesRepository
 import com.photogallery.ui.permissions.RequestStoragePermission
 import com.photogallery.presentation.detail.PhotoDetailScreen
 import com.photogallery.presentation.tags.TagManagementScreen
@@ -30,6 +36,7 @@ import com.photogallery.ui.screens.gallery.PhotoGalleryViewModel
 import com.photogallery.ui.screens.gallery.PhotoGridScreen
 import com.photogallery.ui.screens.gallery.PhotoListScreen
 import org.koin.compose.koinInject
+import kotlinx.coroutines.launch
 
 /**
  * Home/Gallery tab screen.
@@ -257,30 +264,151 @@ fun AlbumsScreen() {
  */
 @Composable
 fun SearchScreen() {
+    // Directly show the search screen content
+    val viewModel: com.photogallery.presentation.search.SearchViewModel = koinInject()
     val navigator = LocalNavigator.currentOrThrow
+    
+    com.photogallery.presentation.search.SearchScreen(
+        viewModel = viewModel,
+        onPhotoClick = { photo ->
+            navigator.push(PhotoDetailScreen(photo.id))
+        }
+    )
+}
+
+/**
+ * Settings tab screen.
+ * Displays app settings and tag management.
+ */
+@Composable
+fun SettingsScreen() {
+    val navigator = LocalNavigator.currentOrThrow
+    val preferencesRepository: PreferencesRepository = koinInject()
+    val scope = rememberCoroutineScope()
+    
+    // Observe AI tagging preference
+    val aiTaggingEnabled by preferencesRepository.observeAITaggingEnabled()
+        .collectAsState(initial = true)
     
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = "Search & Organization",
+            text = "Settings",
             style = MaterialTheme.typography.headlineMedium
         )
         
-        Button(onClick = { navigator.push(TagManagementScreen()) }) {
-            Text("Manage Tags")
+        // AI Features Section
+        Card(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp)
+            ) {
+                Text(
+                    text = "AI Features",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+                
+                // AI Auto-Tagging Toggle
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            text = "AI Auto-Tagging",
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        Text(
+                            text = "Automatically analyze and tag photos in background",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                    }
+                    
+                    Switch(
+                        checked = aiTaggingEnabled,
+                        onCheckedChange = { enabled ->
+                            scope.launch {
+                                preferencesRepository.setAITaggingEnabled(enabled)
+                            }
+                        },
+                        modifier = Modifier.padding(start = 16.dp)
+                    )
+                }
+            }
         }
         
-        Button(onClick = { navigator.push(com.photogallery.presentation.search.SearchScreenVoyager()) }) {
-            Text("Search Photos")
+        // Tag Management Section
+        Card(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp)
+            ) {
+                Text(
+                    text = "Organization",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+                
+                Button(
+                    onClick = { navigator.push(TagManagementScreen()) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Manage Tags")
+                }
+            }
         }
         
-        Button(onClick = { navigator.push(com.photogallery.presentation.settings.SettingsScreenVoyager()) }) {
-            Text("Settings")
+        // About Section
+        Card(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp)
+            ) {
+                Text(
+                    text = "About",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+                
+                Text(
+                    text = "Photo Gallery App",
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(vertical = 4.dp)
+                )
+                
+                Text(
+                    text = "Version 1.0.0",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = 4.dp)
+                )
+                
+                Spacer(modifier = Modifier.height(8.dp))
+                
+                Text(
+                    text = "AI tagging uses on-device machine learning to automatically identify and tag photos. All processing happens locally on your device for privacy.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }

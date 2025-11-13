@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
@@ -84,6 +85,15 @@ class MainNavigationScreen : Screen {
                             },
                             text = { Text("Search") },
                             icon = { Icon(rememberVectorPainter(Icons.Filled.Search), "Search") }
+                        )
+                        Tab(
+                            selected = tabNavigator.current == SettingsTab,
+                            onClick = {
+                                selectedIndex = 3
+                                tabNavigator.current = SettingsTab
+                            },
+                            text = { Text("Settings") },
+                            icon = { Icon(rememberVectorPainter(Icons.Filled.Settings), "Settings") }
                         )
                     }
                 }
@@ -197,5 +207,41 @@ object SearchTabScreen : Screen {
     @Composable
     override fun Content() {
         SearchScreen()
+    }
+}
+
+/**
+ * Settings tab - displays app settings and tag management.
+ * Wraps content in a Navigator with slide transitions to support navigation to various settings screens.
+ */
+object SettingsTab : VoyagerTab {
+    override val options: TabOptions
+        @Composable
+        get() {
+            val icon = rememberVectorPainter(Icons.Filled.Settings)
+            return TabOptions(
+                index = 3u,
+                title = "Settings",
+                icon = icon
+            )
+        }
+
+    @Composable
+    override fun Content() {
+        // Wrap in Navigator with SlideTransition for smooth screen transitions
+        Navigator(SettingsTabScreen) { navigator ->
+            SlideTransition(navigator)
+        }
+    }
+}
+
+/**
+ * Screen for the settings tab content.
+ * Allows navigation to settings and tag management screens.
+ */
+object SettingsTabScreen : Screen {
+    @Composable
+    override fun Content() {
+        SettingsScreen()
     }
 }

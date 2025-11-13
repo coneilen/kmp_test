@@ -1,8 +1,70 @@
 # Active Context
 
-**Last Updated**: November 12, 2025 (AI Image Tagging - PRODUCTION READY! 🚀)
+**Last Updated**: November 12, 2025 (Navigation Reorganization - Settings Tab Added! ⚙️)
 
 ## Current Work Focus
+
+### Latest: Navigation Structure Reorganization (Complete! ✅)
+
+**Enhancement**: Reorganized bottom navigation to separate settings and tag management from search functionality.
+
+**Changes Made**:
+1. **Added Settings Tab** (4th bottom navigation tab):
+   - New tab with Settings icon (Material Icons.Filled.Settings)
+   - Index: 3 in bottom navigation
+   - Created SettingsTab and SettingsTabScreen objects in AppNavigation.kt
+   - Wrapped in Navigator with SlideTransition for navigation support
+
+2. **Created SettingsScreen** in PlaceholderScreens.kt:
+   - Clean, organized settings interface with Material3 Cards
+   - **AI Features Card**: 
+     * AI Auto-Tagging toggle switch (visible immediately!)
+     * Description: "Automatically analyze and tag photos in background"
+     * Uses PreferencesRepository.observeAITaggingEnabled()
+     * Toggle updates via rememberCoroutineScope
+   - **Organization Card**:
+     * "Manage Tags" button → navigates to TagManagementScreen
+   - **About Card**:
+     * App name: "Photo Gallery App"
+     * Version: "1.0.0"
+     * Privacy note about on-device AI processing
+
+3. **Simplified SearchScreen**:
+   - Removed "Manage Tags" button (moved to Settings)
+   - Removed "Settings" button (now a dedicated tab)
+   - Now directly shows the search interface (SearchScreenVoyager)
+   - Clean, focused search experience
+
+**Benefits**:
+- ✅ Better information architecture - settings logically grouped
+- ✅ AI toggle immediately visible (no hidden in sub-menu)
+- ✅ Search tab focused purely on searching
+- ✅ Settings easily discoverable via bottom navigation
+- ✅ Cleaner, more intuitive user experience
+
+**Files Modified**:
+- `AppNavigation.kt`: Added SettingsTab + SettingsTabScreen, updated TabRow
+- `PlaceholderScreens.kt`: Created SettingsScreen with cards, simplified SearchScreen
+
+**Technical Achievements**:
+- Added import for Icons.Filled.Settings
+- Proper Material3 Card layouts with sections
+- Reactive Flow-based AI toggle state
+- Navigation integration with LocalNavigator
+- All 298 tests passing
+- Zero compilation errors
+- Build successful
+
+**User Experience**:
+1. User launches app → sees 4 tabs: Gallery, Albums, Search, Settings
+2. Tap Settings → immediately see AI toggle, Manage Tags, About
+3. Toggle AI switch → instantly updates worker state
+4. Tap Manage Tags → navigate to tag management
+5. Tap Search → directly start searching (no intermediate button)
+
+---
+
+### Previous: AI-Driven Automatic Image Tagging - ✅ **PRODUCTION READY!** 🚀 (All Issues Resolved - 19/19 subtasks - 100%)
 
 ### AI-Driven Automatic Image Tagging: ✅ **PRODUCTION READY!** - All Issues Resolved (19/19 subtasks - 100%)
 
