@@ -63,9 +63,10 @@ val domainModule: Module = module {
     
     // Services
     single { com.photogallery.domain.service.PhotoIndexer(get(), get()) }
+    single { com.photogallery.domain.service.GeolocationWorker(get(), get()) }
     
     // Photo ViewModels
-    factory { com.photogallery.ui.screens.gallery.PhotoGalleryViewModel(get(), get(), get(), get()) }
+    factory { com.photogallery.ui.screens.gallery.PhotoGalleryViewModel(get(), get(), get(), get(), get()) }
     factory { com.photogallery.presentation.detail.PhotoDetailViewModel(get()) }
     
     // Album ViewModels
@@ -94,7 +95,7 @@ val domainModule: Module = module {
     factory { com.photogallery.presentation.tags.PhotoTaggingViewModel(get(), get(), get(), get(), get(), get()) }
     
     // Search ViewModels
-    factory { com.photogallery.presentation.search.SearchViewModel(get(), get()) }
+    factory { com.photogallery.presentation.search.SearchViewModel(get(), get(), get()) }
     
     // Editor ViewModels
     factory { (photoId: Long) ->

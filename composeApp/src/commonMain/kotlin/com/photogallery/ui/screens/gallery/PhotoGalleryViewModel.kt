@@ -8,6 +8,7 @@ import com.photogallery.domain.repository.PhotoRepository
 import com.photogallery.domain.repository.PreferencesRepository
 import com.photogallery.domain.repository.SortBy
 import com.photogallery.domain.service.PhotoIndexer
+import com.photogallery.domain.service.GeolocationWorker
 import com.photogallery.platform.PhotoLibraryObserver
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -25,7 +26,8 @@ class PhotoGalleryViewModel(
     private val photoRepository: PhotoRepository,
     private val preferencesRepository: PreferencesRepository,
     private val photoIndexer: PhotoIndexer,
-    private val photoLibraryObserver: PhotoLibraryObserver
+    private val photoLibraryObserver: PhotoLibraryObserver,
+    private val geolocationWorker: GeolocationWorker
 ) : ViewModel() {
     
     private val _uiState = MutableStateFlow<PhotoGalleryUiState>(PhotoGalleryUiState.Loading)
@@ -64,6 +66,9 @@ class PhotoGalleryViewModel(
                 // Already indexed, load photos directly
                 isIndexed = true
                 loadPhotos()
+                
+                // Start geolocation worker to update any missing location names
+                geolocationWorker.start(viewModelScope)
             } else {
                 // Need to index first (will request permissions)
                 indexPhotosIfNeeded()
@@ -125,6 +130,9 @@ class PhotoGalleryViewModel(
                     _uiState.value = currentState.copy(
                         photos = loadedPhotos.toList()
                     )
+                    
+                    // Restart geolocation worker after new photos detected
+                    geolocationWorker.start(viewModelScope)
                 }
             }
         } catch (e: Exception) {
@@ -137,6 +145,8 @@ class PhotoGalleryViewModel(
         super.onCleared()
         // Stop observing when ViewModel is cleared
         photoLibraryObserver.stopObserving()
+        // Stop geolocation worker
+        geolocationWorker.stop()
     }
     
     /**
@@ -157,6 +167,9 @@ class PhotoGalleryViewModel(
                 if (result.isSuccess) {
                     isIndexed = true
                     loadPhotos()
+                    
+                    // Start geolocation worker after initial indexing
+                    geolocationWorker.start(viewModelScope)
                 } else {
                     _uiState.value = PhotoGalleryUiState.Error(
                         message = result.exceptionOrNull()?.message ?: "Failed to index photos"

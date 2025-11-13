@@ -6,6 +6,8 @@ import com.photogallery.domain.model.Tag
 import com.photogallery.domain.repository.PhotoRepository
 import com.photogallery.domain.repository.TagRepository
 import com.photogallery.domain.repository.SortBy
+import com.photogallery.domain.service.GeolocationWorker
+import com.photogallery.domain.service.WorkerProgress
 import com.photogallery.presentation.search.SearchViewModel
 import com.photogallery.presentation.search.SearchUiState
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +32,7 @@ class SearchViewModelTest {
     
     private lateinit var photoRepository: MockPhotoRepository
     private lateinit var tagRepository: MockTagRepository
+    private lateinit var geolocationWorker: MockGeolocationWorker
     private lateinit var viewModel: SearchViewModel
     private val testDispatcher = StandardTestDispatcher()
     
@@ -38,7 +41,8 @@ class SearchViewModelTest {
         Dispatchers.setMain(testDispatcher)
         photoRepository = MockPhotoRepository()
         tagRepository = MockTagRepository()
-        viewModel = SearchViewModel(photoRepository, tagRepository)
+        geolocationWorker = MockGeolocationWorker()
+        viewModel = SearchViewModel(photoRepository, tagRepository, geolocationWorker)
     }
 
     @AfterTest
@@ -461,6 +465,9 @@ class SearchViewModelTest {
         }
 
         override suspend fun getPhotoMetadata(photoId: Long): com.photogallery.domain.model.PhotoMetadata? = null
+    override suspend fun recreateFtsTable() {}
+    override suspend fun rebuildFtsIndex() {}
+    override suspend fun getPhotosNeedingGeolocation(limit: Int): List<Photo> = emptyList()
     }
     
     class MockTagRepository : TagRepository {
@@ -479,4 +486,34 @@ class SearchViewModelTest {
         override suspend fun getTagsForPhoto(photoId: Long): List<Tag> = emptyList()
         override suspend fun getPhotosForTag(tagId: Long, limit: Int, offset: Int): List<Photo> = emptyList()
     }
+    
+    class MockGeolocationWorker : GeolocationWorker(
+        photoRepository = object : PhotoRepository {
+            override suspend fun getPhotoById(id: Long): Photo? = null
+            override suspend fun insertPhoto(photo: Photo): Long = 0
+            override suspend fun updatePhoto(photo: Photo) {}
+            override suspend fun deletePhoto(id: Long) {}
+            override suspend fun getAllPhotos(): List<Photo> = emptyList()
+            override fun observePhotos(): Flow<List<Photo>> = flowOf(emptyList())
+            override suspend fun getPhotos(limit: Int, offset: Int, sortBy: SortBy): List<Photo> = emptyList()
+            override suspend fun searchPhotos(query: String, limit: Int, offset: Int): List<Photo> = emptyList()
+            override suspend fun filterByDate(startDate: Long?, endDate: Long?, limit: Int, offset: Int): List<Photo> = emptyList()
+            override suspend fun filterByCamera(cameraModel: String, limit: Int, offset: Int): List<Photo> = emptyList()
+            override suspend fun filterByTags(tagIds: List<Long>, limit: Int, offset: Int): List<Photo> = emptyList()
+            override suspend fun getCameraModels(): List<String> = emptyList()
+            override suspend fun getFavoritePhotos(): List<Photo> = emptyList()
+            override suspend fun toggleFavorite(photoId: Long) {}
+            override suspend fun insertPhotoMetadata(metadata: com.photogallery.domain.model.PhotoMetadata) {}
+            override suspend fun getPhotoMetadata(photoId: Long): com.photogallery.domain.model.PhotoMetadata? = null
+            override suspend fun recreateFtsTable() {}
+            override suspend fun rebuildFtsIndex() {}
+            override suspend fun getPhotosNeedingGeolocation(limit: Int): List<Photo> = emptyList()
+        },
+        exifExtractor = object : com.photogallery.platform.IExifExtractor {
+            override suspend fun extractExifData(filePath: String): com.photogallery.domain.model.ExifData? = null
+            override suspend fun updateExifData(filePath: String, exifData: com.photogallery.domain.model.ExifData): Boolean = false
+            override suspend fun extractLocationName(latitude: Double, longitude: Double): String? = null
+            override suspend fun fetchAndUpdateLocation(photoId: Long, latitude: Double, longitude: Double) {}
+        }
+    )
 }

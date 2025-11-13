@@ -19,6 +19,7 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import com.photogallery.domain.model.Photo
+import com.photogallery.domain.service.WorkerProgress
 import com.photogallery.presentation.detail.PhotoDetailScreen
 import com.photogallery.ui.components.PhotoThumbnail
 import org.koin.compose.koinInject
@@ -52,6 +53,7 @@ fun SearchScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val showFilterSheet by viewModel.showFilterSheet.collectAsState()
+    val workerProgress by viewModel.workerProgress.collectAsState()
     var searchQuery by remember { mutableStateOf("") }
     
     Scaffold(
@@ -76,6 +78,11 @@ fun SearchScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
+            // Geolocation worker progress banner
+            if (workerProgress is WorkerProgress.Processing || workerProgress is WorkerProgress.Started) {
+                GeolocationProgressBanner(workerProgress)
+            }
+            
             // Search bar
             SearchBar(
                 query = searchQuery,
@@ -320,6 +327,49 @@ fun ErrorState(
             )
             Button(onClick = onRetry) {
                 Text("Retry")
+            }
+        }
+    }
+}
+
+/**
+ * Geolocation worker progress banner
+ */
+@Composable
+fun GeolocationProgressBanner(progress: WorkerProgress) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.primaryContainer,
+        tonalElevation = 2.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(20.dp),
+                strokeWidth = 2.dp
+            )
+            
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = "Updating location data",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+                
+                if (progress is WorkerProgress.Processing) {
+                    Text(
+                        text = "Processing photo ${progress.current} of ${progress.total}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+                    )
+                }
             }
         }
     }

@@ -8,6 +8,7 @@ import com.photogallery.domain.repository.PhotoRepository
 import com.photogallery.domain.repository.PreferencesRepository
 import com.photogallery.domain.repository.SortBy
 import com.photogallery.domain.service.PhotoIndexer
+import com.photogallery.domain.service.GeolocationWorker
 import com.photogallery.domain.usecase.IPhotoDiscoveryUseCase
 import com.photogallery.platform.IPermissionHandler
 import com.photogallery.platform.PermissionStatus
@@ -38,6 +39,7 @@ class PhotoGalleryViewModelTest {
     private lateinit var mockPreferences: MockPreferencesRepository
     private lateinit var mockPhotoIndexer: PhotoIndexer
     private lateinit var mockObserver: MockPhotoLibraryObserver
+    private lateinit var mockGeolocationWorker: GeolocationWorker
     
     @BeforeTest
     fun setup() {
@@ -46,6 +48,7 @@ class PhotoGalleryViewModelTest {
         val mockPermission = MockPermissionHandler(PermissionStatus.Granted)
         mockPhotoIndexer = PhotoIndexer(mockDiscovery, mockPermission)
         mockObserver = MockPhotoLibraryObserver()
+        mockGeolocationWorker = createMockGeolocationWorker()
     }
     
     @AfterTest
@@ -60,7 +63,7 @@ class PhotoGalleryViewModelTest {
         mockPreferences = MockPreferencesRepository()
         
         // When
-        viewModel = PhotoGalleryViewModel(mockRepository, mockPreferences, mockPhotoIndexer, mockObserver)
+        viewModel = PhotoGalleryViewModel(mockRepository, mockPreferences, mockPhotoIndexer, mockObserver, mockGeolocationWorker)
         
         // Then
         viewModel.uiState.test {
@@ -76,7 +79,7 @@ class PhotoGalleryViewModelTest {
         mockPreferences = MockPreferencesRepository()
         
         // When
-        viewModel = PhotoGalleryViewModel(mockRepository, mockPreferences, mockPhotoIndexer, mockObserver)
+        viewModel = PhotoGalleryViewModel(mockRepository, mockPreferences, mockPhotoIndexer, mockObserver, mockGeolocationWorker)
         testDispatcher.scheduler.advanceUntilIdle()
         
         // Then
@@ -124,6 +127,9 @@ private class MockPhotoRepository(
     override suspend fun toggleFavorite(photoId: Long) {}
     override suspend fun insertPhotoMetadata(metadata: com.photogallery.domain.model.PhotoMetadata) {}
     override suspend fun getPhotoMetadata(photoId: Long): com.photogallery.domain.model.PhotoMetadata? = null
+    override suspend fun recreateFtsTable() {}
+    override suspend fun rebuildFtsIndex() {}
+    override suspend fun getPhotosNeedingGeolocation(limit: Int): List<Photo> = emptyList()
 }
 
 private class MockPreferencesRepository(
@@ -159,4 +165,22 @@ private class MockPhotoLibraryObserver : PhotoLibraryObserver {
     override val changes: Flow<Boolean> = flowOf()
     override fun startObserving() {}
     override fun stopObserving() {}
+}
+
+// Create a test-specific instance with mocked dependencies
+private fun createMockGeolocationWorker(): GeolocationWorker {
+    return GeolocationWorker(
+        photoRepository = MockPhotoRepository(),
+        exifExtractor = MockExifExtractor()
+    )
+}
+
+private class MockExifExtractor : com.photogallery.platform.IExifExtractor {
+    override suspend fun extractMetadata(path: String): com.photogallery.platform.ExifMetadata {
+        return com.photogallery.platform.ExifMetadata()
+    }
+    
+    override suspend fun extractLocationName(latitude: Double, longitude: Double): String? {
+        return null
+    }
 }

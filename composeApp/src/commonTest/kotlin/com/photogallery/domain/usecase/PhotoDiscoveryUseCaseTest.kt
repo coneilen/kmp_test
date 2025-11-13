@@ -186,4 +186,7 @@ private class MockPhotoRepository(
     override suspend fun toggleFavorite(photoId: Long) {}
     override suspend fun insertPhotoMetadata(metadata: com.photogallery.domain.model.PhotoMetadata) {}
     override suspend fun getPhotoMetadata(photoId: Long): com.photogallery.domain.model.PhotoMetadata? = null
+    override suspend fun recreateFtsTable() {}
+    override suspend fun rebuildFtsIndex() {}
+    override suspend fun getPhotosNeedingGeolocation(limit: Int): List<Photo> = emptyList()
 }

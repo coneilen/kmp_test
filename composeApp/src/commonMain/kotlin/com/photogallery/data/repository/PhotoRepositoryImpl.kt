@@ -226,6 +226,12 @@ class PhotoRepositoryImpl(
     override suspend fun rebuildFtsIndex() {
         photoFtsQueries.rebuildFtsIndex()
     }
+    
+    override suspend fun getPhotosNeedingGeolocation(limit: Int): List<Photo> {
+        return database.photoMetadataQueries.getPhotosNeedingGeolocation(limit.toLong())
+            .executeAsList()
+            .map { it.toDomainModel() }
+    }
 }
 
 /**

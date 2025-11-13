@@ -149,4 +149,12 @@ interface PhotoRepository {
      * This should be called after app updates or when FTS index is out of sync.
      */
     suspend fun rebuildFtsIndex()
+    
+    /**
+     * Get photos that have GPS coordinates but are missing location names.
+     * Used by the geolocation worker to update location data in the background.
+     * @param limit Maximum number of photos to return
+     * @return List of photos needing geolocation updates
+     */
+    suspend fun getPhotosNeedingGeolocation(limit: Int = 50): List<Photo>
 }

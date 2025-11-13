@@ -6,6 +6,8 @@ import com.photogallery.domain.model.Photo
 import com.photogallery.domain.model.Tag
 import com.photogallery.domain.repository.PhotoRepository
 import com.photogallery.domain.repository.TagRepository
+import com.photogallery.domain.service.GeolocationWorker
+import com.photogallery.domain.service.WorkerProgress
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,7 +20,8 @@ import kotlinx.coroutines.launch
  */
 class SearchViewModel(
     private val photoRepository: PhotoRepository,
-    private val tagRepository: TagRepository
+    private val tagRepository: TagRepository,
+    private val geolocationWorker: GeolocationWorker
 ) : ViewModel() {
     
     companion object {
@@ -31,6 +34,9 @@ class SearchViewModel(
     
     private val _showFilterSheet = MutableStateFlow(false)
     val showFilterSheet: StateFlow<Boolean> = _showFilterSheet.asStateFlow()
+    
+    // Expose geolocation worker progress
+    val workerProgress: StateFlow<WorkerProgress> = geolocationWorker.progress
     
     private var searchJob: Job? = null
     private var currentQuery: String = ""

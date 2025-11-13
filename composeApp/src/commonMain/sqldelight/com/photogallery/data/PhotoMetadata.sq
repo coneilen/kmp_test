@@ -70,3 +70,13 @@ ORDER BY cameraModel ASC;
 -- Check if metadata exists for photo
 metadataExistsForPhoto:
 SELECT COUNT(*) > 0 FROM PhotoMetadata WHERE photoId = ?;
+
+-- Get photos that have GPS coordinates but missing location names
+getPhotosNeedingGeolocation:
+SELECT Photo.* FROM Photo
+INNER JOIN PhotoMetadata ON Photo.id = PhotoMetadata.photoId
+WHERE PhotoMetadata.latitude IS NOT NULL 
+  AND PhotoMetadata.longitude IS NOT NULL
+  AND PhotoMetadata.locationName IS NULL
+ORDER BY Photo.dateTaken DESC
+LIMIT :limit;
