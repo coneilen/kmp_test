@@ -6,14 +6,19 @@ import com.photogallery.platform.ExifExtractor
 import com.photogallery.platform.IExifExtractor
 import com.photogallery.platform.IFileSystemAccess
 import com.photogallery.platform.PhotoFile
+import kotlinx.coroutines.flow.buffer
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 
 /**
  * Use case for discovering photos from device storage and syncing with the database.
  * 
  * This use case:
- * 1. Retrieves all photos from the device file system
+ * 1. Streams photos from the device file system as they are found
  * 2. Filters out photos that are already in the database (by path)
- * 3. Inserts new photos into the database
+ * 3. Inserts new photos into the database in batches for better performance
  * 4. Extracts and stores EXIF metadata for each photo
  * 5. Returns the count of newly discovered photos
  */
@@ -22,29 +27,61 @@ class PhotoDiscoveryUseCase(
     private val photoRepository: PhotoRepository,
     private val exifExtractor: IExifExtractor
 ) : IPhotoDiscoveryUseCase {
+    
+    companion object {
+        private const val BATCH_SIZE = 20 // Insert photos in batches to balance UI updates and performance
+    }
+    
     /**
-     * Execute photo discovery.
+     * Execute photo discovery using streaming approach.
+     * Photos are inserted in batches as they're discovered, allowing the UI to update incrementally.
      * 
      * @return Result<Int> containing the number of newly discovered photos,
      *         or a Failure if an error occurs.
      */
     override suspend fun execute(): Result<Int> {
         return try {
-            // Get all photos from file system
-            val photoFiles = fileSystemAccess.getPhotos()
-            
             // Get existing photos from database to filter duplicates
-            val existingPhotos = photoRepository.getAllPhotos()
-            val existingPaths = existingPhotos.map { it.path }.toSet()
+            val existingPaths = photoRepository.getAllPhotos().map { it.path }.toSet()
             
-            // Filter out duplicates and convert to domain models
-            val newPhotos = photoFiles
-                .filter { it.path !in existingPaths }
-                .map { it.toDomainModel() }
-                .sortedByDescending { it.dateTaken }
+            var discoveredCount = 0
+            val batch = mutableListOf<PhotoFile>()
             
-            // Insert new photos into database and extract EXIF metadata
-            newPhotos.forEach { photo ->
+            // Stream photos from file system and process in batches
+            fileSystemAccess.streamPhotos()
+                .filter { photoFile -> photoFile.path !in existingPaths }
+                .buffer(capacity = BATCH_SIZE) // Buffer to improve flow efficiency
+                .collect { photoFile ->
+                    batch.add(photoFile)
+                    
+                    // Process batch when it reaches the batch size
+                    if (batch.size >= BATCH_SIZE) {
+                        processBatch(batch)
+                        discoveredCount += batch.size
+                        batch.clear()
+                    }
+                }
+            
+            // Process remaining photos in the last batch
+            if (batch.isNotEmpty()) {
+                processBatch(batch)
+                discoveredCount += batch.size
+            }
+            
+            Result.success(discoveredCount)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+    
+    /**
+     * Process a batch of photos: insert into database and extract metadata.
+     */
+    private suspend fun processBatch(batch: List<PhotoFile>) {
+        batch.forEach { photoFile ->
+            try {
+                val photo = photoFile.toDomainModel()
+                
                 // Insert photo and get the generated ID
                 val photoId = photoRepository.insertPhoto(photo)
                 
@@ -68,20 +105,15 @@ class PhotoDiscoveryUseCase(
                             flash = exifData.flash,
                             orientation = exifData.orientation
                         )
-                        println("Storing metadata for photo $photoId: camera=${metadata.cameraModel}, gps=(${metadata.latitude},${metadata.longitude},${metadata.altitude}), location=${metadata.locationName}")
                         photoRepository.insertPhotoMetadata(metadata)
-                    } else {
-                        println("No metadata found for photo ${photo.fileName}")
                     }
                 } catch (e: Exception) {
                     // Continue even if EXIF extraction fails for a photo
                     println("Failed to extract EXIF for ${photo.path}: ${e.message}")
                 }
+            } catch (e: Exception) {
+                println("Failed to process photo ${photoFile.fileName}: ${e.message}")
             }
-            
-            Result.success(newPhotos.size)
-        } catch (e: Exception) {
-            Result.failure(e)
         }
     }
     

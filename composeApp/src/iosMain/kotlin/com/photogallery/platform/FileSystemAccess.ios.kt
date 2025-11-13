@@ -4,6 +4,9 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.refTo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 import platform.Foundation.NSData
 import platform.Foundation.NSFileManager
@@ -44,6 +47,49 @@ actual class FileSystemAccess actual constructor(private val context: PlatformCo
     /**
      * Reads photo bytes from the given path or URL.
      */
+    /**
+     * Stream photos from the photo library as they are discovered.
+     * Emits photos one by one to enable incremental loading.
+     */
+    override fun streamPhotos(): Flow<PhotoFile> = flow {
+        val fetchOptions = PHFetchOptions().apply {
+            sortDescriptors = listOf(
+                NSSortDescriptor(
+                    key = "creationDate",
+                    ascending = false
+                )
+            )
+        }
+        
+        val fetchResult = PHAsset.fetchAssetsWithMediaType(
+            PHAssetMediaType.PHAssetMediaTypeImage,
+            fetchOptions
+        )
+        
+        val count = fetchResult.count().toInt()
+        for (i in 0 until count) {
+            val asset = fetchResult.objectAtIndex(i.toULong()) as? PHAsset ?: continue
+            
+            val fileName = PHAssetResource.assetResourcesForAsset(asset)
+                .firstOrNull()
+                ?.originalFilename
+                ?: "IMG_${asset.localIdentifier}.jpg"
+            
+            // Emit each photo as it's discovered
+            emit(
+                PhotoFile(
+                    path = asset.localIdentifier,
+                    fileName = fileName,
+                    dateTaken = (asset.creationDate?.timeIntervalSince1970?.times(1000))?.toLong() ?: 0L,
+                    fileSize = 0L, // Size not readily available without requesting
+                    width = asset.pixelWidth.toInt(),
+                    height = asset.pixelHeight.toInt(),
+                    mimeType = "image/jpeg" // Simplified
+                )
+            )
+        }
+    }.flowOn(Dispatchers.IO)
+    
     override suspend fun readPhotoBytes(path: String): ByteArray = withContext(Dispatchers.IO) {
         try {
             val url = NSURL.fileURLWithPath(path)

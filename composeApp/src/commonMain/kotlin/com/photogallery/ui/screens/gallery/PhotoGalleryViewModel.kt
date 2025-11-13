@@ -162,10 +162,31 @@ class PhotoGalleryViewModel(
             try {
                 _uiState.value = PhotoGalleryUiState.Loading
                 
+                // Start observing photos immediately so UI updates as photos are discovered
+                val observeJob = viewModelScope.launch {
+                    photoRepository.observePhotos().collect { photos ->
+                        if (photos.isNotEmpty()) {
+                            // Update UI with photos as they're added to the database
+                            _uiState.value = PhotoGalleryUiState.Loaded(
+                                photos = photos.sortedByDescending { it.dateTaken },
+                                isLoadingMore = false,
+                                columns = currentColumns,
+                                viewMode = currentViewMode,
+                                currentSort = currentSortBy
+                            )
+                        }
+                    }
+                }
+                
+                // Start indexing in the background
                 val result = photoIndexer.indexPhotos()
+                
+                // Cancel observation once indexing is complete
+                observeJob.cancel()
                 
                 if (result.isSuccess) {
                     isIndexed = true
+                    // Load photos with proper pagination after indexing completes
                     loadPhotos()
                     
                     // Start geolocation worker after initial indexing

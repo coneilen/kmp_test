@@ -1,5 +1,7 @@
 package com.photogallery.platform
 
+import kotlinx.coroutines.flow.Flow
+
 /**
  * Result type for photo discovery operations.
  */
@@ -23,6 +25,13 @@ interface IFileSystemAccess {
      * @return List of photo files
      */
     suspend fun getPhotos(): List<PhotoFile>
+    
+    /**
+     * Stream photos from the device storage as they are discovered.
+     * This allows for incremental loading and better user experience with large photo libraries.
+     * @return Flow emitting photo files as they are found
+     */
+    fun streamPhotos(): Flow<PhotoFile>
     
     /**
      * Reads photo bytes from the given path.
