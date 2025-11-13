@@ -36,9 +36,21 @@
 ### Platform-Specific Dependencies
 
 #### Android
+- **Minimum SDK**: API 26 (Android 8.0 Oreo)
+- **Target SDK**: API 35
+- **Compile SDK**: API 35
+- **Java Version**: 11
 - AndroidX ExifInterface for EXIF metadata
 - Android MediaStore for photo access
 - Bitmap/Canvas for image editing
+- ML Kit Image Labeling for AI tagging
+- MapLibre Android SDK for interactive maps
+- **Advanced AI Capabilities** (SDK 26+):
+  * Neural Networks API (NNAPI) - Hardware-accelerated ML
+  * TensorFlow Lite with GPU delegation
+  * MediaPipe framework support
+  * Enhanced Camera2 API for real-time processing
+  * Downloadable ML models
 
 #### iOS
 - ImageIO framework for EXIF metadata
@@ -360,7 +372,10 @@ kotlin.native.ignoreDisabledTargets=true
 ## Technical Constraints
 
 ### Platform Minimums
-- **Android**: API 24 (Android 7.0)
+- **Android**: API 26 (Android 8.0 Oreo)
+  * Upgraded from API 24 to enable advanced AI capabilities
+  * Enables NNAPI, TensorFlow Lite GPU, MediaPipe
+  * Verified in manifest: minSdkVersion="26"
 - **iOS**: iOS 15.0
 
 ### Memory Targets
