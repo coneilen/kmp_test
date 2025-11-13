@@ -1,6 +1,7 @@
 # Tasks Index
 
 ## In Progress
+- [TASK008] Implement AI-Driven Image Tagging - Starting implementation (automatic background tagging with ML Kit + Vision Framework)
 
 ## Pending
 

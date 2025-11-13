@@ -1,6 +1,77 @@
 # Architecture & Design Decisions
 
-**Last Updated**: November 9, 2025 (Evening - Phase 2.5 Complete)
+**Last Updated**: November 12, 2025 (AI Image Tagging Technology Decision)
+
+---
+
+## Recent Decisions
+
+### AI Image Tagging Technology Choice (November 12, 2025)
+**Decision**: Use on-device ML with ML Kit (Android) + Vision Framework (iOS)
+
+**Context**:
+- User requested AI-driven automatic tagging to describe image content
+- Need to add descriptive tags like "landscape", "sunset", "person", "food"
+- Must work on both Android and iOS (KMP app)
+
+**Options Considered**:
+1. **On-device ML** (ML Kit + Vision) - SELECTED ✅
+2. Cloud Vision APIs (Google Cloud Vision)
+3. TensorFlow Lite + Custom Models
+4. CLIP or Multimodal Models
+
+**Why On-Device ML**:
+- ✅ Privacy-first: 100% on-device processing, no data sent to cloud
+- ✅ Offline: Works without internet connection
+- ✅ Free: No ongoing API costs
+- ✅ Fast: <100ms inference time per image
+- ✅ Proven: ML Kit and Vision are production-ready, mature frameworks
+- ✅ KMP-compatible: Fits perfectly with expect/actual pattern
+- ✅ Easy integration: Well-documented APIs
+
+**Trade-offs Accepted**:
+- Limited to general object categories (1000+ from ImageNet)
+- Platform-specific implementations required (expect/actual)
+- Cannot customize categories in MVP (vs custom TFLite models)
+- ~10MB model download on first use (Android)
+
+**Implementation**: 
+- Android: `com.google.mlkit:image-labeling:17.0.8`
+- iOS: Built-in Vision framework (no dependencies)
+- Confidence threshold: 0.7 (70%)
+
+**References**:
+- Research: `memory-bank/AI_IMAGE_TAGGING_RESEARCH.md` (40 pages)
+- Task: `memory-bank/tasks/TASK008-ai-image-tagging.md`
+
+---
+
+### Automatic Background Tagging Mode (November 12, 2025)
+**Decision**: Implement automatic background tagging (not on-demand)
+
+**Context**:
+- User chose automatic background tagging over manual on-demand approach
+- User wants auto-apply from the start (not suggestions-only)
+
+**Why Automatic**:
+- ✅ Zero user effort - tags appear automatically
+- ✅ Immediate searchability - can search by AI tags right away
+- ✅ Better UX - photos are organized without user action
+- ✅ Proven pattern - GeolocationWorker architecture already exists
+
+**Implementation Approach**:
+- **AITaggingWorker**: Background processor (similar to GeolocationWorker)
+- **Progress Banner**: Shows "Analyzing photos X of Y" in HomeScreen
+- **Rate Limiting**: 1 photo per second to prevent device overheating
+- **Batch Processing**: 10 photos per batch
+- **Auto-trigger**: Starts after photo indexing, on new photos detected
+- **Database Tracking**: `aiTagsGenerated` column prevents re-processing
+- **Settings**: Toggle to enable/disable (default: ON)
+
+**Complexity Increase**:
+- Original on-demand plan: 16 subtasks, 3-4 days
+- Automatic background: 19 subtasks, 4-5 days
+- Worth it for superior UX
 
 ---
 

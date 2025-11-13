@@ -1,10 +1,69 @@
 # Active Context
 
-**Last Updated**: November 12, 2025 (Incremental Photo Loading with Streaming!)
+**Last Updated**: November 12, 2025 (AI Image Tagging - Implementation Starting!)
 
 ## Current Work Focus
 
-### Incremental Photo Loading (Streaming): ✅ **COMPLETE!** 🎉📸
+### AI-Driven Automatic Image Tagging: 🚧 **IN PROGRESS** - Starting Implementation
+
+**Status**: Research complete, implementation plan approved, ready to begin TDD implementation!
+
+**Feature**: Automatic background AI tagging using on-device ML (ML Kit for Android, Vision Framework for iOS). Photos will be automatically analyzed and tagged in the background with descriptive labels like "landscape", "sunset", "person", "food", etc.
+
+**User Decisions**:
+1. ✅ **Approach**: On-device ML (ML Kit + Vision Framework) - privacy-first, offline-capable
+2. ✅ **Mode**: Automatic background tagging (not on-demand)
+3. ✅ **Scope**: Auto-tagging from the start (background worker integrated into indexing flow)
+
+**Architecture**:
+```
+IImageTagger (Common Interface)
+    ↓
+┌─────────────────┬──────────────────┐
+│  Android        │  iOS             │
+│  ML Kit         │  Vision          │
+│  Image Labeling │  Framework       │
+└─────────────────┴──────────────────┘
+    ↓
+GenerateAITagsUseCase (auto-apply)
+    ↓
+AITaggingWorker (background processor)
+    ↓
+Existing Tag System (Tag + PhotoTagJunction tables)
+```
+
+**Implementation Plan**:
+- **19 subtasks** identified and tracked in todo list
+- **Estimated effort**: 4-5 days (20-24 hours)
+- **Pattern**: Following proven GeolocationWorker architecture
+- **Testing**: TDD approach with 20+ unit tests, integration tests, manual testing
+
+**Key Features**:
+1. **Automatic Processing**: Worker starts after photo indexing, processes in background
+2. **Progress Tracking**: Banner shows "Analyzing photos X of Y" in HomeScreen
+3. **Rate Limiting**: 1 photo per second to respect device resources
+4. **Batch Processing**: 10 photos per batch (like GeolocationWorker)
+5. **Database Tracking**: `aiTagsGenerated` column prevents re-processing
+6. **User Control**: Settings toggle (default: ON), can remove AI tags manually
+7. **Non-blocking**: Users can browse gallery while tagging happens
+
+**Next Steps**:
+1. Create IImageTagger interface (commonMain) with TagSuggestion data class
+2. Add ML Kit dependency to Android build.gradle.kts
+3. Implement Android ImageTagger using ML Kit Image Labeling API
+4. Implement iOS ImageTagger using Vision Framework
+5. Create mock for unit tests
+6. Begin GenerateAITagsUseCase implementation (TDD)
+
+**Resources**:
+- Research document: `memory-bank/AI_IMAGE_TAGGING_RESEARCH.md` (comprehensive 40-page analysis)
+- Task tracker: `memory-bank/tasks/TASK008-ai-image-tagging.md` (19 subtasks)
+- ML Kit docs: https://developers.google.com/ml-kit/vision/image-labeling
+- Vision Framework: https://developer.apple.com/documentation/vision
+
+---
+
+### Previous: Incremental Photo Loading (Streaming): ✅ **COMPLETE!** 🎉📸
 
 **Status**: Photos now display immediately as discovered instead of waiting for complete scan!
 
