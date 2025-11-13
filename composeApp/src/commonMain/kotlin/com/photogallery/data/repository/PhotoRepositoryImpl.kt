@@ -19,6 +19,7 @@ class PhotoRepositoryImpl(
 ) : PhotoRepository {
     
     private val queries = database.photoQueries
+    private val photoFtsQueries = database.photoFtsQueries
     
     override suspend fun getAllPhotos(): List<Photo> {
         return queries.getAllPhotos().executeAsList().map { it.toDomainModel() }
@@ -67,6 +68,16 @@ class PhotoRepositoryImpl(
             flash = metadata.flash?.let { if (it) 1L else 0L },
             orientation = metadata.orientation?.toLong()
         )
+        
+        // Update FTS index with camera model
+        if (metadata.cameraModel != null) {
+            photoFtsQueries.updateCameraModelInFts(metadata.cameraModel, metadata.photoId)
+        }
+        
+        // Update FTS index with location name
+        if (metadata.locationName != null) {
+            photoFtsQueries.updateLocationNameInFts(metadata.locationName, metadata.photoId)
+        }
     }
     
     override suspend fun insertPhoto(photo: Photo): Long {
@@ -85,6 +96,13 @@ class PhotoRepositoryImpl(
             mimeType = photo.mimeType,
             isFavorite = if (photo.isFavorite) 1L else 0L
         )
+        
+        // Add to FTS index
+        photoFtsQueries.addPhotoToFts(
+            photoId = newId,
+            fileName = photo.fileName
+        )
+        
         return newId
     }
     
@@ -99,6 +117,9 @@ class PhotoRepositoryImpl(
     
     override suspend fun deletePhoto(id: Long) {
         queries.deletePhoto(id)
+        
+        // Remove from FTS index
+        photoFtsQueries.removePhotoFromFts(id)
     }
     
     override fun observePhotos(): Flow<List<Photo>> {
@@ -113,18 +134,12 @@ class PhotoRepositoryImpl(
         limit: Int,
         offset: Int
     ): List<Photo> {
-        // FTS5 disabled for now, using fallback LIKE search
-        return fallbackSearch(query, limit, offset)
-    }
-    
-    private suspend fun fallbackSearch(query: String, limit: Int, offset: Int): List<Photo> {
-        // Fallback LIKE-based search (searches fileName AND tag names)
-        // Query parameter is used twice: once for fileName, once for tag names
-        return queries.fallbackSearch(
-            query,           // First ? parameter (fileName)
-            query,           // Second ? parameter (tag name)
-            limit.toLong(),  // Third ? parameter (limit)
-            offset.toLong()  // Fourth ? parameter (offset)
+        // Use FTS4 full-text search
+        // SQLDelight generates odd parameter names for FTS queries
+        return photoFtsQueries.searchPhotos(
+            PhotoFts = query,
+            value_ = limit.toLong(),
+            value__ = offset.toLong()
         ).executeAsList().map { it.toDomainModel() }
     }
     
@@ -201,6 +216,15 @@ class PhotoRepositoryImpl(
             val newFavoriteStatus = if (photo.isFavorite == 1L) 0L else 1L
             queries.updateFavoriteStatus(newFavoriteStatus, photoId)
         }
+    }
+    
+    override suspend fun recreateFtsTable() {
+        photoFtsQueries.dropFtsTable()
+        photoFtsQueries.createFtsTable()
+    }
+    
+    override suspend fun rebuildFtsIndex() {
+        photoFtsQueries.rebuildFtsIndex()
     }
 }
 

@@ -12,6 +12,7 @@ class TagRepositoryImpl(
     private val tagQueries = database.tagQueries
     private val photoQueries = database.photoQueries
     private val photoTagQueries = database.photoTagJunctionQueries
+    private val photoFtsQueries = database.photoFtsQueries
     
     override suspend fun getAllTags(): List<Tag> {
         return tagQueries.getAllTags().executeAsList().map { it.toDomainModel() }
@@ -133,6 +134,11 @@ class TagRepositoryImpl(
             // Add tag to photo (INSERT OR REPLACE handles duplicates)
             photoTagQueries.addTagToPhoto(photoId, tagId)
             
+            // Update FTS index with all tags for this photo
+            val allTags = photoTagQueries.getTagsForPhoto(photoId).executeAsList()
+            val tagNames = allTags.joinToString(" ") { it.name }
+            photoFtsQueries.updateTagsInFts(tagNames, photoId)
+            
             Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e)
@@ -143,6 +149,11 @@ class TagRepositoryImpl(
         return try {
             // Remove tag from photo (succeeds even if not associated)
             photoTagQueries.removeTagFromPhoto(photoId, tagId)
+            
+            // Update FTS index with remaining tags for this photo
+            val allTags = photoTagQueries.getTagsForPhoto(photoId).executeAsList()
+            val tagNames = allTags.joinToString(" ") { it.name }
+            photoFtsQueries.updateTagsInFts(tagNames, photoId)
             
             Result.success(Unit)
         } catch (e: Exception) {

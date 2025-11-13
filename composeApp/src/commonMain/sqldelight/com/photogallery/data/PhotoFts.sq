@@ -1,0 +1,85 @@
+-- FTS4 Virtual Table for Photo Full-Text Search
+-- Indexes photoId (UNINDEXED), fileName, tags, cameraModel, and locationName
+CREATE VIRTUAL TABLE IF NOT EXISTS PhotoFts USING fts4(
+    photoId INTEGER UNINDEXED,
+    fileName TEXT,
+    tags TEXT,
+    cameraModel TEXT,
+    locationName TEXT
+);
+
+-- Drop FTS table (for schema changes)
+dropFtsTable:
+DROP TABLE IF EXISTS PhotoFts;
+
+-- Create FTS table with updated schema
+createFtsTable:
+CREATE VIRTUAL TABLE IF NOT EXISTS PhotoFts USING fts4(
+    photoId INTEGER UNINDEXED,
+    fileName TEXT,
+    tags TEXT,
+    cameraModel TEXT,
+    locationName TEXT
+);
+
+-- Search photos using FTS4 MATCH operator
+searchPhotos:
+SELECT Photo.* FROM Photo
+JOIN PhotoFts ON Photo.id = PhotoFts.photoId
+WHERE PhotoFts MATCH ?
+ORDER BY Photo.dateTaken DESC
+LIMIT ? OFFSET ?;
+
+-- Rebuild FTS index from existing photos
+-- Uses INSERT OR REPLACE to avoid duplicates
+rebuildFtsIndex:
+INSERT OR REPLACE INTO PhotoFts(photoId, fileName, tags, cameraModel, locationName)
+SELECT 
+    Photo.id,
+    Photo.fileName,
+    COALESCE(GROUP_CONCAT(Tag.name, ' '), ''),
+    COALESCE(PhotoMetadata.cameraModel, ''),
+    COALESCE(PhotoMetadata.locationName, '')
+FROM Photo
+LEFT JOIN PhotoTagJunction ON Photo.id = PhotoTagJunction.photoId
+LEFT JOIN Tag ON PhotoTagJunction.tagId = Tag.id
+LEFT JOIN PhotoMetadata ON Photo.id = PhotoMetadata.photoId
+GROUP BY Photo.id;
+
+-- Add photo to FTS index
+addPhotoToFts:
+INSERT INTO PhotoFts(photoId, fileName, tags, cameraModel, locationName)
+VALUES (?, ?, '', '', '');
+
+-- Update photo fileName in FTS index
+updatePhotoInFts:
+UPDATE PhotoFts 
+SET fileName = ?
+WHERE photoId = ?;
+
+-- Remove photo from FTS index
+removePhotoFromFts:
+DELETE FROM PhotoFts WHERE photoId = ?;
+
+-- Update camera model in FTS index
+updateCameraModelInFts:
+UPDATE PhotoFts 
+SET cameraModel = ?
+WHERE photoId = ?;
+
+-- Update tags in FTS index for a photo
+updateTagsInFts:
+UPDATE PhotoFts 
+SET tags = ?
+WHERE photoId = ?;
+
+-- Update location name in FTS index
+updateLocationNameInFts:
+UPDATE PhotoFts 
+SET locationName = ?
+WHERE photoId = ?;
+
+-- Clear FTS index
+clearFtsIndex:
+DELETE FROM PhotoFts;
+

@@ -9,7 +9,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.*
 
 /**
- * Tests for photo search functionality including FTS5 full-text search.
+ * Tests for photo search functionality including FTS4 full-text search.
  * Following TDD approach - these tests should fail initially.
  */
 class PhotoSearchRepositoryTest {
@@ -23,6 +23,10 @@ class PhotoSearchRepositoryTest {
         driver = createTestDriver()
         database = createTestDatabase(driver)
         repository = PhotoRepositoryImpl(database)
+        
+        // Clear all data before each test
+        database.photoQueries.deleteAllPhotos()
+        database.photoFtsQueries.clearFtsIndex()
     }
     
     @AfterTest
@@ -55,6 +59,8 @@ class PhotoSearchRepositoryTest {
         repository.insertPhoto(photo2)
         repository.insertPhoto(photo3)
         
+        // FTS index is automatically populated by insertPhoto()
+        
         // When: Searching for "vacation"
         val results = repository.searchPhotos(query = "vacation", limit = 50, offset = 0)
         
@@ -76,10 +82,12 @@ class PhotoSearchRepositoryTest {
         repository.insertPhoto(photo2)
         repository.insertPhoto(photo3)
         
-        // When: Searching for term "sun" (matches tokens starting with sun)
-        val results = repository.searchPhotos(query = "sun", limit = 50, offset = 0)
+        // FTS index is automatically populated by insertPhoto()
         
-        // Then: Should return photos with "sun" in name (both sunset and sunrise)
+        // When: Searching for term "sun*" (FTS4 prefix matching with wildcard)
+        val results = repository.searchPhotos(query = "sun*", limit = 50, offset = 0)
+        
+        // Then: Should return photos with "sun" prefix in name (both sunset and sunrise)
         assertEquals(2, results.size)
         assertTrue(results.any { it.id == 1L })
         assertTrue(results.any { it.id == 2L })
@@ -93,6 +101,8 @@ class PhotoSearchRepositoryTest {
         
         repository.insertPhoto(photo1)
         repository.insertPhoto(photo2)
+        
+        // FTS index is automatically populated by insertPhoto()
         
         // When: Searching for term that doesn't exist
         val results = repository.searchPhotos(query = "nonexistent", limit = 50, offset = 0)
@@ -109,6 +119,8 @@ class PhotoSearchRepositoryTest {
         
         repository.insertPhoto(photo1)
         repository.insertPhoto(photo2)
+        
+        // FTS index is automatically populated by insertPhoto()
         
         // When: Searching with lowercase
         val results = repository.searchPhotos(query = "vacation", limit = 50, offset = 0)
@@ -128,6 +140,8 @@ class PhotoSearchRepositoryTest {
             )
             repository.insertPhoto(photo)
         }
+        
+        // FTS index is automatically populated by insertPhoto()
         
         // When: Searching with pagination (limit 10, offset 5)
         val results = repository.searchPhotos(

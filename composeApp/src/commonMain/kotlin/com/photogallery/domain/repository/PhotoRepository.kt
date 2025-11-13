@@ -137,4 +137,16 @@ interface PhotoRepository {
      * Toggle favorite status of a photo.
      */
     suspend fun toggleFavorite(photoId: Long)
+    
+    /**
+     * Recreate the FTS table with updated schema.
+     * This should be called when the FTS schema changes.
+     */
+    suspend fun recreateFtsTable()
+    
+    /**
+     * Rebuild the FTS index from existing photo data.
+     * This should be called after app updates or when FTS index is out of sync.
+     */
+    suspend fun rebuildFtsIndex()
 }
