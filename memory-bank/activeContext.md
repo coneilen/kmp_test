@@ -1,10 +1,64 @@
 # Active Context
 
-**Last Updated**: November 12, 2025 (Automatic Photo Refresh!)
+**Last Updated**: November 12, 2025 (FTS4 Auto-Update & Location Search!)
 
 ## Current Work Focus
 
-### Automatic Photo Refresh Implementation: ✅ **COMPLETE!** 🎉🔄
+### FTS4 Automatic Index Updates with Location Search: ✅ **COMPLETE!** 🎉🔍
+
+**Status**: Full-text search now automatically stays in sync and includes location-based search!
+
+**Enhancement**: Implemented automatic FTS4 index updates and added location name search capability.
+
+**Problem**: FTS4 search wasn't returning results because:
+1. FTS index wasn't being populated when photos were added
+2. Index wasn't updated when metadata (camera, location) was added
+3. Index wasn't updated when tags were added/removed
+4. Location names weren't searchable
+
+**Solution**: Implemented automatic FTS index synchronization at all data modification points and added locationName field to FTS schema.
+
+**Implementation**:
+1. **PhotoRepositoryImpl Updates**:
+   - `insertPhoto()`: Calls `photoFtsQueries.addPhotoToFts()` after inserting photo
+   - `insertPhotoMetadata()`: Updates FTS with camera model and location name
+   - `deletePhoto()`: Calls `photoFtsQueries.removePhotoFromFts()`
+
+2. **TagRepositoryImpl Updates**:
+   - Added `photoFtsQueries` dependency
+   - `addTagToPhoto()`: Updates FTS with all tags for the photo
+   - `removeTagFromPhoto()`: Updates FTS with remaining tags
+
+3. **FTS Schema Enhancement**:
+   - Added `locationName TEXT` field to PhotoFts virtual table
+   - Updated `rebuildFtsIndex` query to include location data
+   - Added `updateLocationNameInFts` query
+
+4. **Database Migration**:
+   - Added `dropFtsTable()` and `createFtsTable()` queries
+   - `recreateFtsTable()` method drops and recreates table with new schema
+   - MainActivity calls migration on startup with error handling
+
+**FTS Index Now Includes**:
+- ✅ fileName
+- ✅ tags (space-separated)
+- ✅ cameraModel
+- ✅ locationName (decoded from GPS coordinates)
+
+**Searchable Terms**:
+- File names (e.g., "PXL_20251101", "IMG_2345")
+- Tags (e.g., "vacation", "family", "beach")
+- Camera models (e.g., "Pixel", "Canon", "iPhone")
+- **Location names** (e.g., "Liverpool", "England", "Royal Liver Building")
+
+**Technical Details**:
+- Manual index management (SQLDelight trigger limitations workaround)
+- Automatic rebuild on app startup ensures existing data indexed
+- FTS4 MATCH operator for fast full-text search
+- Case-insensitive search with wildcard support
+- All 278 tests passing
+
+### Previous: Automatic Photo Refresh Implementation: ✅ **COMPLETE!** 🎉🔄
 
 **Status**: App now automatically detects and displays new photos when they're added to the device!
 
