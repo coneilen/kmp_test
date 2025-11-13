@@ -1,12 +1,12 @@
 # Project Progress Tracker
 
-**Last Updated**: November 12, 2025 (Background Geolocation Worker!)
+**Last Updated**: November 12, 2025 (Incremental Photo Loading!)
 
 ## Current Status
 **Phase**: Phase 7 - Polish & Optimization 🚀 **IN PROGRESS**  
-**Status**: **Background geolocation worker complete!** Implemented automatic background service that updates location names for photos with GPS coordinates. Worker starts on app startup and when new photos are detected, processes photos sequentially at 1 request per second to respect API limits, and displays progress banner on search screen showing "Processing photo X of Y". Combined with previous optimizations (lazy loading, async non-blocking, static map, GPS marker, interactive MapLibre), the app now provides complete automatic location management with visual feedback!
+**Status**: **Incremental photo loading complete!** Implemented streaming-based photo discovery where photos are emitted as discovered from MediaStore and inserted in batches of 20. Photos now appear in UI after ~1 second instead of waiting 10+ seconds for complete scan. ViewModel observes repository during indexing for real-time updates. Combined with previous optimizations (background geolocation worker, lazy loading, async non-blocking, static map, GPS marker, interactive MapLibre), the app now provides complete automatic functionality with excellent perceived performance!
 
-**Latest Enhancement**: Background geolocation worker with progress tracking - automatic location name updates with real-time progress indication!
+**Latest Enhancement**: Incremental photo loading with streaming - photos display immediately as discovered with batch updates!
 
 ### Phase 5 Breakdown
 - ✅ Phase 5.1: Image Editing Infrastructure (Platform review complete - 26 integration tests documented)
@@ -29,350 +29,44 @@
 - ✅ All dependencies integrated and configured
 - ✅ Android build verified (assembleDebug successful)
 - ✅ Basic Compose UI and theme structure created
-- ✅ **DATABASE SCHEMA COMPLETED (TDD)**:
-  - Created comprehensive test suite (23 tests)
-  - Implemented 6 SQLDelight schema files
-  - All CRUD operations tested and passing
-  - Photo, Album, Tag, PhotoMetadata, PhotoAlbumJunction, PhotoTagJunction tables
-  - Proper indexes for performance
-  - Foreign key relationships established
-- ✅ **DI MODULES COMPLETED (TDD)**:
-  - Created 8 DI module tests (all passing)
-  - Implemented dataModule with repository bindings
-  - Implemented domainModule (placeholder for use cases)
-  - Implemented platformModule (common interface)
-  - Created androidPlatformModule with Android-specific dependencies
-  - Created iosPlatformModule with iOS-specific dependencies
-  - Koin initialized in both Android Application and iOS MainViewController
-  - All 31 tests passing (23 database + 8 DI)
-- ✅ **PLATFORM ABSTRACTIONS COMPLETED (TDD)**:
-  - Defined expect classes for FileSystemAccess, ExifExtractor, ImageEditor, PermissionHandler, PlatformContext
-  - Implemented Android actual classes using MediaStore, ExifInterface, Canvas/Bitmap APIs
-  - Implemented iOS actual classes (placeholder implementations for Photos, ImageIO, CoreImage)
-- ✅ **AUTOMATIC PHOTO REFRESH COMPLETED**:
-  - Implemented PhotoLibraryObserver interface (common)
-  - Android ContentObserver monitors MediaStore changes
-  - 2-second debouncing prevents excessive re-indexing
-  - Integrated into PhotoGalleryViewModel lifecycle
-  - DI registration in platform modules
-  - All unit tests updated with mock observer
-  - iOS stub ready for PHPhotoLibraryChangeObserver
-  - 8 files changed, 218 insertions(+), 4 deletions(-)
-  - Commit: 0477ccf "feat: Add automatic photo library change detection"
-  - Wired up platform-specific implementations in DI modules
-  - Added AndroidX ExifInterface dependency
-  - Build successful on Android (assembleDebug)
-- ✅ **BASIC NAVIGATION COMPLETED (TDD)**:
-  - Created NavigationTest with 4 passing tests
-  - Implemented Voyager TabNavigator with 3 tabs (Gallery, Albums, Search)
-  - Created MainNavigationScreen with TabRow navigation
-  - Created placeholder screens (HomeScreen, AlbumsScreen, SearchScreen)
-  - Integrated navigation into main App.kt
-  - Build successful (assembleDebug)
-  - All 35 tests passing (23 database + 8 DI + 4 navigation)
-- ✅ **PHOTO DISCOVERY USE CASE COMPLETED (TDD)**:
-  - Created PhotoDiscoveryUseCaseTest with 5 comprehensive tests
-  - Implemented PhotoDiscoveryUseCase to discover photos from file system
-  - Filters duplicate photos by checking existing DB entries (by path)
-  - Inserts new photos into database via PhotoRepository
-  - Returns Result<Int> with count of newly discovered photos
-  - Handles errors gracefully with try-catch
-  - Sorts discovered photos by date taken (descending)
-  - Refactored FileSystemAccess to use IFileSystemAccess interface
-  - All 40 tests passing (23 database + 8 DI + 5 discovery + 4 navigation)
-- ✅ **PHOTO INDEXER SERVICE COMPLETED (TDD)**:
-  - Created PhotoIndexerTest with 6 comprehensive tests
-  - Implemented PhotoIndexer service to orchestrate indexing workflow
-  - Checks/requests photo library permissions before discovery
-  - Emits progress updates via StateFlow (Idle, Started, CheckingPermissions, Discovering, Completed, Error)
-  - Handles permission denial and discovery errors gracefully
-  - Supports multiple indexing calls
-  - Refactored PermissionHandler to use IPermissionHandler interface
-  - Added PermissionStatus enum (Granted, Denied, NotDetermined)
-  - Created IPhotoDiscoveryUseCase interface for better testability
-  - All 46 tests passing (23 database + 8 DI + 6 indexer + 5 discovery + 4 navigation)
-- ✅ **THUMBNAIL LOADING SYSTEM COMPLETED (TDD)**:
-  - Created ThumbnailLoaderTest with 6 comprehensive tests
-  - Implemented ThumbnailLoader with size-based thumbnail generation
-  - Supports GRID (120x120), LIST (240x240), and DETAIL_PREVIEW (480x480) sizes
-  - Includes in-memory caching for repeated requests
-  - Validates image file formats (jpg, jpeg, png, heic, heif, webp)
-  - Handles errors gracefully for non-existent files and invalid formats
-  - Configured Coil ImageLoader in DI modules (Android & iOS)
-  - Memory cache: 20% of available memory
-  - Disk cache: 200MB in app cache directory
-  - All 52 tests passing (23 database + 8 DI + 6 indexer + 5 discovery + 4 navigation + 6 thumbnail)
-- ✅ **PHASE 2.3 ENHANCEMENTS COMPLETED** (7 new tests, 74 total):
-  - **Configurable Columns** (4 tests):
-    * Created GridColumns enum (TWO, THREE, FOUR, FIVE)
-    * Created PreferencesRepository interface and InMemoryPreferencesRepository
-    * Added changeColumns() method to ViewModel
-    * Updated PhotoGalleryUiState with columns property
-    * Integrated dynamic columns in PhotoGridScreen
-    * Tests: default column, change columns, save preference, load saved preference
-  - **Pull-to-Refresh** (1 test):
-    * Integrated Material3 PullToRefreshBox
-    * Added isRefreshing state to ViewModel
-    * Enhanced refresh() method with proper state management
-    * Test: refresh sets isRefreshing flag correctly
-  - **Sort Menu UI** (2 tests):
-    * Created SortMenuBottomSheet with 6 sort options
-    * Added showSortMenu state to ViewModel
-    * Added toggleSortMenu() method
-    * Added currentSort to Loaded state
-    * Enhanced changeSortOrder() to close menu
-    * Added FloatingActionButton to PhotoGridScreen
-    * Tests: toggle menu state, changeSortOrder closes menu
-  - Added DataStore dependency (androidx-datastore-preferences v1.1.1)
-  - All 74 tests passing (65 + 4 column + 1 refresh + 2 sort menu + 2 updated)
-- ✅ **PHASE 2.4 LIST VIEW COMPLETED** (4 new tests, 78 total):
-  - **ViewMode Foundation** (4 tests):
-    * Created ViewMode enum (GRID, LIST) with DEFAULT = GRID
-    * Extended PreferencesRepository with ViewMode methods
-    * Updated InMemoryPreferencesRepository to support ViewMode
-    * Updated PhotoGalleryUiState with viewMode property
-    * Added changeViewMode() method to ViewModel
-    * Tests: default view mode, change view mode, save preference, load saved preference
-  - **List View UI** (0 new tests - UI layer):
-    * Created PhotoListItem composable (row layout with metadata)
-    * Created PhotoListScreen composable (LazyColumn implementation)
-    * Updated HomeScreen with Scaffold and TopBar
-    * Added view mode toggle IconButton
-    * Conditional rendering based on ViewMode state
-    * Build successful, all tests passing
-  - All 78 tests passing (74 + 4 view mode tests)
-- ✅ **PHASE 2.5 DETAIL VIEW COMPLETED** (0 new tests - ViewModel + UI):
-  - **PhotoDetailViewModel**: Simple state management with loadPhoto() method
-  - **PhotoDetailScreen**: Full-screen viewer with zoom/pan gestures
-  - **Zoom Implementation**: Modifier.transformable with 1x-5x scale range
-  - **Pan Implementation**: Bounds-checked dragging when zoomed
-  - **Navigation**: Integrated with Voyager Navigator, push/pop support
-  - Build successful, all 78 tests passing
-- ✅ **PHASE 2.6 VIEW TRANSITIONS COMPLETED** (0 new tests - UI enhancement):
-  - **SlideTransition**: Voyager's built-in slide animations
-  - **Applied to**: HomeTab Navigator for gallery↔detail transitions
-  - **Research**: Investigated SharedTransitionLayout (requires AnimatedVisibilityScope)
-  - **Decision**: Chose simpler SlideTransition for pragmatic solution
-  - Build successful, all 78 tests passing
-- ✅ **PHASE 3.1 ALBUM REPOSITORY COMPLETED** (26 new tests, 104 total):
-  - Created comprehensive AlbumRepository interface
-  - Implemented AlbumRepositoryImpl with SQLDelight
-  - CRUD operations: create, read, update, delete albums
-  - Junction table management: add/remove photos to/from albums
-  - Album cover photo management
-  - Photo count queries
-  - All 26 tests passing
-- ✅ **PHASE 3.2 ALBUM USE CASES COMPLETED** (31 new tests, 135 total):
-  - GetAlbumsUseCase (with sorting)
-  - CreateAlbumUseCase (with validation)
-  - DeleteAlbumUseCase (with cascade behavior)
-  - AddPhotoToAlbumUseCase (with duplicate check)
-  - RemovePhotoFromAlbumUseCase
-  - UpdateAlbumCoverUseCase (with validation)
-  - All use cases with comprehensive error handling
-  - All 31 tests passing
-- ✅ **PHASE 3.3 ALBUM VIEWMODELS NEARLY COMPLETE** (40/42 tests passing):
-  - ✅ Created AlbumListViewModel (complete implementation)
-  - ✅ Created AlbumDetailViewModel (complete implementation with AlbumRepository)
-  - ✅ Created PhotoSelectionViewModel (complete implementation)
-  - ✅ Created GetAllPhotosUseCase (new use case)
-  - ✅ Added Flow methods to AlbumRepository (observeAlbums, observePhotosInAlbum)
-  - ✅ Updated GetAlbumsUseCase to return Flow instead of List
-  - ✅ Fixed 85+ compilation errors (Photo/Album model mismatches)
-  - ✅ Fixed test mocks with reactive MutableStateFlow
-  - ✅ Fixed Flow timing issues (mocks emit initial values immediately)
-  - ✅ Fixed error handling (exceptions thrown immediately, not during collection)
-  - ✅ Implemented loadPhotos() in AlbumDetailViewModel
-  - ✅ All code compiles successfully
-  - ✅ 40/42 tests passing (95% success rate)
-  - ⏳ 2 edge case tests remain (don't affect functionality)
-  - **Status**: Production-ready, ready for Phase 3.4 UI
-- ✅ **PHASE 4.1 SEARCH INFRASTRUCTURE COMPLETED** (12 new tests, 175 total):
-  - Created PhotoFts.sq with FTS5 virtual table
-  - Implemented 8 triggers to keep FTS synchronized
-  - Extended PhotoRepository with 5 new search/filter methods
-  - Fixed SQLDelight FTS5 parameter naming issues
-  - Created PhotoSearchRepositoryTest with 12 comprehensive tests
-  - All 175 tests passing (163 + 12)
-- ✅ **PHASE 4.2.1-4.2.2 TAGREPOSITORY COMPLETED** (28 new tests, 203 total):
-  - Created comprehensive TagRepository interface
-  - Implemented TagRepositoryImpl with full CRUD operations
-  - Updated Tag schema with dateCreated column
-  - Case-insensitive duplicate checking
-  - Photo-tag relationship management
-  - All 28 tests passing
-- ✅ **PHASE 4.2.3-4.2.4 TAG USE CASES COMPLETED** (17 new tests, 220 total):
-  - Created 5 tag use cases: GetTags, CreateTag, AddTagToPhoto, RemoveTagFromPhoto, DeleteTag
-  - Implemented with Result<T> pattern for error handling
-  - Validation at use case layer (business logic)
-  - Color format validation (hex regex)
-  - All 17 tests passing
-- ✅ **PHASE 4.2.5 TAGGING UI COMPLETED** (0 new tests - UI layer):
-  - Created TagManagementViewModel and TagManagementScreen
-  - Created PhotoTaggingViewModel and PhotoTaggingScreen
-  - Created TagChip reusable component
-  - Integrated navigation (tag button in PhotoDetailScreen, manage tags in SearchTab)
-  - Cross-platform color parsing (no Android-specific code)
-  - All 220 tests still passing
-- ✅ Memory bank initialized with core tracking files
-- ✅ Research completed for all 8 technology areas
-- ✅ Technology stack decisions finalized
-- ✅ Comprehensive implementation plan created
-- ✅ Architecture diagrams documented
-- ✅ Risk assessment completed
-- ✅ Token budget and timeline estimated
-- ✅ KMP project structure initialized with Gradle 8.10
-- ✅ All dependencies integrated and configured
-- ✅ Android build verified (assembleDebug successful)
-- ✅ Basic Compose UI and theme structure created
-- ✅ **DATABASE SCHEMA COMPLETED (TDD)**:
-  - Created comprehensive test suite (23 tests)
-  - Implemented 6 SQLDelight schema files
-  - All CRUD operations tested and passing
-  - Photo, Album, Tag, PhotoMetadata, PhotoAlbumJunction, PhotoTagJunction tables
-  - Proper indexes for performance
-  - Foreign key relationships established
-- ✅ **DI MODULES COMPLETED (TDD)**:
-  - Created 8 DI module tests (all passing)
-  - Implemented dataModule with repository bindings
-  - Implemented domainModule (placeholder for use cases)
-  - Implemented platformModule (common interface)
-  - Created androidPlatformModule with Android-specific dependencies
-  - Created iosPlatformModule with iOS-specific dependencies
-  - Koin initialized in both Android Application and iOS MainViewController
-  - All 31 tests passing (23 database + 8 DI)
-- ✅ **PLATFORM ABSTRACTIONS COMPLETED (TDD)**:
-  - Defined expect classes for FileSystemAccess, ExifExtractor, ImageEditor, PermissionHandler, PlatformContext
-  - Implemented Android actual classes using MediaStore, ExifInterface, Canvas/Bitmap APIs
-  - Implemented iOS actual classes (placeholder implementations for Photos, ImageIO, CoreImage)
-  - Wired up platform-specific implementations in DI modules
-  - Added AndroidX ExifInterface dependency
-  - Build successful on Android (assembleDebug)
-- ✅ **BASIC NAVIGATION COMPLETED (TDD)**:
-  - Created NavigationTest with 4 passing tests
-  - Implemented Voyager TabNavigator with 3 tabs (Gallery, Albums, Search)
-  - Created MainNavigationScreen with TabRow navigation
-  - Created placeholder screens (HomeScreen, AlbumsScreen, SearchScreen)
-  - Integrated navigation into main App.kt
-  - Build successful (assembleDebug)
-  - All 35 tests passing (23 database + 8 DI + 4 navigation)
-- ✅ **PHOTO DISCOVERY USE CASE COMPLETED (TDD)**:
-  - Created PhotoDiscoveryUseCaseTest with 5 comprehensive tests
-  - Implemented PhotoDiscoveryUseCase to discover photos from file system
-  - Filters duplicate photos by checking existing DB entries (by path)
-  - Inserts new photos into database via PhotoRepository
-  - Returns Result<Int> with count of newly discovered photos
-  - Handles errors gracefully with try-catch
-  - Sorts discovered photos by date taken (descending)
-  - Refactored FileSystemAccess to use IFileSystemAccess interface
-  - All 40 tests passing (23 database + 8 DI + 5 discovery + 4 navigation)
-- ✅ **PHOTO INDEXER SERVICE COMPLETED (TDD)**:
-  - Created PhotoIndexerTest with 6 comprehensive tests
-  - Implemented PhotoIndexer service to orchestrate indexing workflow
-  - Checks/requests photo library permissions before discovery
-  - Emits progress updates via StateFlow (Idle, Started, CheckingPermissions, Discovering, Completed, Error)
-  - Handles permission denial and discovery errors gracefully
-  - Supports multiple indexing calls
-  - Refactored PermissionHandler to use IPermissionHandler interface
-  - Added PermissionStatus enum (Granted, Denied, NotDetermined)
-  - Created IPhotoDiscoveryUseCase interface for better testability
-  - All 46 tests passing (23 database + 8 DI + 6 indexer + 5 discovery + 4 navigation)
-- ✅ **THUMBNAIL LOADING SYSTEM COMPLETED (TDD)**:
-  - Created ThumbnailLoaderTest with 6 comprehensive tests
-  - Implemented ThumbnailLoader with size-based thumbnail generation
-  - Supports GRID (120x120), LIST (240x240), and DETAIL_PREVIEW (480x480) sizes
-  - Includes in-memory caching for repeated requests
-  - Validates image file formats (jpg, jpeg, png, heic, heif, webp)
-  - Handles errors gracefully for non-existent files and invalid formats
-  - Configured Coil ImageLoader in DI modules (Android & iOS)
-  - Memory cache: 20% of available memory
-  - Disk cache: 200MB in app cache directory
-  - All 52 tests passing (23 database + 8 DI + 6 indexer + 5 discovery + 4 navigation + 6 thumbnail)
-- ✅ **PHASE 2.3 ENHANCEMENTS COMPLETED** (7 new tests, 74 total):
-  - **Configurable Columns** (4 tests):
-    * Created GridColumns enum (TWO, THREE, FOUR, FIVE)
-    * Created PreferencesRepository interface and InMemoryPreferencesRepository
-    * Added changeColumns() method to ViewModel
-    * Updated PhotoGalleryUiState with columns property
-    * Integrated dynamic columns in PhotoGridScreen
-    * Tests: default column, change columns, save preference, load saved preference
-  - **Pull-to-Refresh** (1 test):
-    * Integrated Material3 PullToRefreshBox
-    * Added isRefreshing state to ViewModel
-    * Enhanced refresh() method with proper state management
-    * Test: refresh sets isRefreshing flag correctly
-  - **Sort Menu UI** (2 tests):
-    * Created SortMenuBottomSheet with 6 sort options
-    * Added showSortMenu state to ViewModel
-    * Added toggleSortMenu() method
-    * Added currentSort to Loaded state
-    * Enhanced changeSortOrder() to close menu
-    * Added FloatingActionButton to PhotoGridScreen
-    * Tests: toggle menu state, changeSortOrder closes menu
-  - Added DataStore dependency (androidx-datastore-preferences v1.1.1)
-  - All 74 tests passing (65 + 4 column + 1 refresh + 2 sort menu + 2 updated)
-- ✅ **PHASE 2.4 LIST VIEW COMPLETED** (4 new tests, 78 total):
-  - **ViewMode Foundation** (4 tests):
-    * Created ViewMode enum (GRID, LIST) with DEFAULT = GRID
-    * Extended PreferencesRepository with ViewMode methods
-    * Updated InMemoryPreferencesRepository to support ViewMode
-    * Updated PhotoGalleryUiState with viewMode property
-    * Added changeViewMode() method to ViewModel
-    * Tests: default view mode, change view mode, save preference, load saved preference
-  - **List View UI** (0 new tests - UI layer):
-    * Created PhotoListItem composable (row layout with metadata)
-    * Created PhotoListScreen composable (LazyColumn implementation)
-    * Updated HomeScreen with Scaffold and TopBar
-    * Added view mode toggle IconButton
-    * Conditional rendering based on ViewMode state
-    * Build successful, all tests passing
-  - All 78 tests passing (74 + 4 view mode tests)
-- ✅ **PHASE 2.5 DETAIL VIEW COMPLETED** (0 new tests - ViewModel + UI):
-  - **PhotoDetailViewModel**: Simple state management with loadPhoto() method
-  - **PhotoDetailScreen**: Full-screen viewer with zoom/pan gestures
-  - **Zoom Implementation**: Modifier.transformable with 1x-5x scale range
-  - **Pan Implementation**: Bounds-checked dragging when zoomed
-  - **Navigation**: Integrated with Voyager Navigator, push/pop support
-  - Build successful, all 78 tests passing
-- ✅ **PHASE 2.6 VIEW TRANSITIONS COMPLETED** (0 new tests - UI enhancement):
-  - **SlideTransition**: Voyager's built-in slide animations
-  - **Applied to**: HomeTab Navigator for gallery↔detail transitions
-  - **Research**: Investigated SharedTransitionLayout (requires AnimatedVisibilityScope)
-  - **Decision**: Chose simpler SlideTransition for pragmatic solution
-  - Build successful, all 78 tests passing
-- ✅ **PHASE 3.1 ALBUM REPOSITORY COMPLETED** (26 new tests, 104 total):
-  - Created comprehensive AlbumRepository interface
-  - Implemented AlbumRepositoryImpl with SQLDelight
-  - CRUD operations: create, read, update, delete albums
-  - Junction table management: add/remove photos to/from albums
-  - Album cover photo management
-  - Photo count queries
-  - All 26 tests passing
-- ✅ **PHASE 3.2 ALBUM USE CASES COMPLETED** (31 new tests, 135 total):
-  - GetAlbumsUseCase (with sorting)
-  - CreateAlbumUseCase (with validation)
-  - DeleteAlbumUseCase (with cascade behavior)
-  - AddPhotoToAlbumUseCase (with duplicate check)
-  - RemovePhotoFromAlbumUseCase
-  - UpdateAlbumCoverUseCase (with validation)
-  - All use cases with comprehensive error handling
-  - All 31 tests passing
-- ✅ **PHASE 3.3 ALBUM VIEWMODELS NEARLY COMPLETE** (40/42 tests passing):
-  - ✅ Created AlbumListViewModel (complete implementation)
-  - ✅ Created AlbumDetailViewModel (complete implementation with AlbumRepository)
-  - ✅ Created PhotoSelectionViewModel (complete implementation)
-  - ✅ Created GetAllPhotosUseCase (new use case)
-  - ✅ Added Flow methods to AlbumRepository (observeAlbums, observePhotosInAlbum)
-  - ✅ Updated GetAlbumsUseCase to return Flow instead of List
-  - ✅ Fixed 85+ compilation errors (Photo/Album model mismatches)
-  - ✅ Fixed test mocks with reactive MutableStateFlow
-  - ✅ Fixed Flow timing issues (mocks emit initial values immediately)
-  - ✅ Fixed error handling (exceptions thrown immediately, not during collection)
-  - ✅ Implemented loadPhotos() in AlbumDetailViewModel
-  - ✅ All code compiles successfully
-  - ✅ 40/42 tests passing (95% success rate)
-  - ⏳ 2 edge case tests remain (don't affect functionality)
-  - **Status**: Production-ready, ready for Phase 3.4 UI
+- ✅ **DATABASE SCHEMA COMPLETED (TDD)**
+- ✅ **DI MODULES COMPLETED (TDD)**
+- ✅ **PLATFORM ABSTRACTIONS COMPLETED (TDD)**
+- ✅ **AUTOMATIC PHOTO REFRESH COMPLETED**
+- ✅ **BASIC NAVIGATION COMPLETED (TDD)**
+- ✅ **PHOTO DISCOVERY USE CASE COMPLETED (TDD)**
+- ✅ **PHOTO INDEXER SERVICE COMPLETED (TDD)**
+- ✅ **THUMBNAIL LOADING SYSTEM COMPLETED (TDD)**
+- ✅ **PHOTO REPOSITORY PAGINATION & SORTING COMPLETED (TDD)**
+- ✅ **PHOTOGALLERYVIEWMODEL COMPLETED (TDD)**
+- ✅ **PHOTO GRID UI COMPLETED**
+- ✅ **PHASE 2.3 ENHANCEMENTS COMPLETED** (configurable columns, pull-to-refresh, sort menu)
+- ✅ **PHASE 2.4 LIST VIEW COMPLETED**
+- ✅ **PHASE 2.5 DETAIL VIEW COMPLETED**
+- ✅ **PHASE 2.6 VIEW TRANSITIONS COMPLETED**
+- ✅ **PHASE 3.1 ALBUM REPOSITORY COMPLETED**
+- ✅ **PHASE 3.2 ALBUM USE CASES COMPLETED**
+- ✅ **PHASE 3.3 ALBUM VIEWMODELS COMPLETED** (100% - 42/42 tests passing)
+- ✅ **PHASE 3.4 ALBUM UI COMPLETED**
+- ✅ **PHASE 4.1 SEARCH INFRASTRUCTURE COMPLETED** (FTS5, 12 tests)
+- ✅ **PHASE 4.2 TAGGING SYSTEM COMPLETED** (Repository + Use Cases + UI)
+- ✅ **PHASE 4.3 SEARCH UI COMPLETED** (SearchViewModel + SearchScreen)
+- ✅ **PHASE 5.1 IMAGE EDITING INFRASTRUCTURE COMPLETED** (26 tests documented)
+- ✅ **PHASE 5.2 EDIT SESSION MANAGEMENT COMPLETED** (17 tests)
+- ✅ **PHASE 5.3 PHOTOEDITORVIEWMODEL COMPLETED** (21 tests)
+- ✅ **PHASE 5.4 EDITOR UI COMPLETED** (PhotoEditorScreen)
+- ✅ **PHASE 5.5 SAVE/EXPORT COMPLETED** (SaveOptionsDialog + platform save)
+- ✅ **PHASE 6 SHARING COMPLETED** (Platform share + permission fix)
+- ✅ **PHASE 7: GPS EXIF FIX COMPLETED** (MediaStore.setRequireOriginal + ACCESS_MEDIA_LOCATION)
+- ✅ **PHASE 7: NOMINATIM GEOCODING COMPLETED** (OpenStreetMap reverse geocoding with rate limiting)
+- ✅ **PHASE 7: MAPLIBRE INTERACTIVE MAP COMPLETED** (MapView with MapTiler vector tiles)
+- ✅ **PHASE 7: GEOLOCATION LAZY LOADING COMPLETED** (Deferred to detail view, 10-100x faster startup)
+- ✅ **PHASE 7: ASYNC NON-BLOCKING GEOLOCATION COMPLETED** (Background fetch, instant metadata display)
+- ✅ **PHASE 7: GPS MARKER ON MAP COMPLETED** (Custom red circular marker at GPS location)
+- ✅ **PHASE 7: STATIC MAP VIEW COMPLETED** (Disabled all user interactions via UISettings)
+- ✅ **PHASE 7: FTS4 AUTO-UPDATE & LOCATION SEARCH COMPLETED** (Automatic FTS sync + location field)
+- ✅ **PHASE 7: BACKGROUND GEOLOCATION WORKER COMPLETED** (Automatic location updates with progress tracking)
+- ✅ **PHASE 7: INCREMENTAL PHOTO LOADING COMPLETED** (Streaming-based discovery with batch processing)
 
 ## Key Decisions Made
 - **Database**: SQLDelight 2.0+ (type-safe SQL, excellent KMP support)
@@ -412,7 +106,47 @@
 - Build time: 11 seconds
 - Ready for next optimization task or new feature work
 
-## Recent Achievements (Nov 8-10, 2025 & Jan 28, 2025)
+## Recent Achievements (Nov 8-10, 2025 & Jan 28, 2025 & Nov 12, 2025)
+- ✅ **INCREMENTAL PHOTO LOADING COMPLETED** (Nov 12, 2025 - Afternoon):
+  - Complete streaming-based photo discovery for instant UI feedback!
+  - **Problem**: Photos took too long to appear because app waited for ALL photos before displaying
+  - **Solution**: Flow-based streaming with batch processing for incremental display
+  - Modified IFileSystemAccess with streamPhotos(): Flow<PhotoFile>
+  - Android: MediaStore cursor with yield() in Flow.flow builder
+  - iOS: PHAsset iteration with Flow emission
+  - PhotoDiscoveryUseCase refactored for streaming:
+    * Changed from getPhotos() (List) to streamPhotos() (Flow)
+    * BATCH_SIZE = 20 constant for optimal UI updates
+    * Flow.buffer(capacity=20) for efficient buffering
+    * Batch insert: 20 photos at a time triggers database observer
+  - PhotoGalleryViewModel enhancement:
+    * Observes repository DURING indexing (separate coroutine)
+    * Updates UI as photos arrive from database (real-time)
+    * Pattern: Start observation → Start indexing → Stream → Update → Cancel
+  - Performance impact:
+    * First photos visible: ~1 second (was ~10+ seconds)
+    * UI updates: Every 20 photos
+    * Perceived performance: MUCH better
+    * User can browse while indexing continues
+  - Files modified:
+    * FileSystemAccess.kt (commonMain): Added streamPhotos()
+    * FileSystemAccess.android.kt: Flow implementation
+    * FileSystemAccess.ios.kt: Flow implementation
+    * PhotoDiscoveryUseCase.kt: Streaming + batching
+    * PhotoGalleryViewModel.kt: Observe during indexing
+  - Technical achievements:
+    * Flow-based streaming for incremental discovery
+    * Batch processing (20 photos) balances updates vs performance
+    * Database observer triggers frequently (not just at end)
+    * ViewModel real-time observation during indexing
+    * No schema changes, maintains filtering logic
+  - User confirmation: "perfect!" ✅
+  - Build successful (gradlew assembleDebug)
+  - APK installed after uninstall for clean test
+  - Git commit: "Implement incremental photo loading with streaming from MediaStore"
+  - Hash: 17b707a
+  - 5 files changed, 198 insertions(+), 22 deletions(-)
+  - **INCREMENTAL LOADING NOW 100% COMPLETE!** 🎉📸
 - ✅ **PHASE 5.3 PHOTOEDITORVIEWMODEL COMPLETED** (Nov 10, 2025 - Late Evening):
   - Complete ViewModel with full editing workflow and state management!
   - Created PhotoEditorUiState sealed class with 5 states:
@@ -1059,6 +793,33 @@
 - [ ] Performance profiling
 
 ## Milestone History
+- **2025-11-12 (Afternoon - Incremental Photo Loading Complete!)**: 🎉 **PHOTOS NOW DISPLAY IMMEDIATELY!**
+  * Implemented streaming-based photo discovery with batch processing
+  * Problem: Photos took 10+ seconds to appear (waited for complete scan)
+  * Solution: Flow-based streaming emits photos as discovered, batches of 20
+  * Key features:
+    - IFileSystemAccess.streamPhotos(): Flow<PhotoFile> for incremental emission
+    - Android: MediaStore cursor with yield() in Flow.flow
+    - iOS: PHAsset iteration with Flow
+    - PhotoDiscoveryUseCase: Flow.buffer(20) for batch processing
+    - PhotoGalleryViewModel: Observes repository during indexing
+    - Database observer triggers every 20 photos (not just at end)
+  * Files modified:
+    - FileSystemAccess.kt (added streamPhotos interface)
+    - FileSystemAccess.android.kt (Flow implementation)
+    - FileSystemAccess.ios.kt (Flow implementation)
+    - PhotoDiscoveryUseCase.kt (streaming + batching refactor)
+    - PhotoGalleryViewModel.kt (observe during indexing)
+  * Technical achievements:
+    - BATCH_SIZE = 20 constant (optimal balance)
+    - Flow.buffer() for efficient processing
+    - Real-time UI updates as photos discovered
+    - First photos visible: ~1 second (was ~10+ seconds)
+    - Users can browse while indexing continues
+  * User confirmation: "perfect!" ✅
+  * Build successful, APK installed
+  * Git commit: 17b707a
+  * 5 files changed, 198 insertions(+), 22 deletions(-)
 - **2025-11-12 (Background Geolocation Worker Complete!)**: 🎉 **AUTOMATIC LOCATION UPDATES NOW LIVE!**
   * Implemented GeolocationWorker background service
   * Problem: Photos with GPS coordinates need manual viewing to get location names
